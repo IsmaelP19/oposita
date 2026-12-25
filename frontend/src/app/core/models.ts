@@ -1,0 +1,302 @@
+/** Shapes returned by the API. Keep in step with the backend views. */
+
+export type SessionMode = 'TOPICS' | 'RANDOM' | 'EXAM' | 'REVIEW' | 'BOOKMARKS' | 'CASE';
+export type SessionStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
+export type QuestionType = 'THEORETICAL' | 'PRACTICAL';
+export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
+export type ProgressStatus = 'NEW' | 'CORRECT' | 'FAILED' | 'CONSOLIDATED';
+
+export interface User {
+  id: string;
+  email: string;
+  displayName: string;
+  role: 'USER' | 'ADMIN';
+  activeOppositionId: string | null;
+}
+
+export interface OppositionSummary {
+  id: string;
+  slug: string;
+  name: string;
+  organization: string;
+  year: number;
+  group: string | null;
+  isPublished: boolean;
+}
+
+export interface TopicProgress {
+  id: string;
+  number: number;
+  title: string;
+  description: string | null;
+  questionCount: number;
+  newCount: number;
+  correctCount: number;
+  failedCount: number;
+  consolidatedCount: number;
+  correctAnswers: number;
+  wrongAnswers: number;
+}
+
+/** A practical case: its questions are answered together and in order. */
+export interface CaseProgress {
+  name: string;
+  source: string | null;
+  questionCount: number;
+  newCount: number;
+  failedCount: number;
+}
+
+export type ProgressTotals = Omit<TopicProgress, 'id' | 'number' | 'title' | 'description'>;
+
+export interface ExamSummary {
+  id: string;
+  name: string;
+  isDefault: boolean;
+  durationMinutes: number | null;
+  maxScore: number;
+  passScore: number;
+  penaltyNumerator: number;
+  penaltyDenominator: number;
+  sections: { name: string; questionType: QuestionType; questionCount: number }[];
+}
+
+export interface Study {
+  opposition: {
+    id: string;
+    name: string;
+    organization: string;
+    year: number;
+    officialReference: string | null;
+    officialUrl: string | null;
+  };
+  topics: TopicProgress[];
+  cases: CaseProgress[];
+  bookmarkedCount: number;
+  consolidationStreak: number;
+  availableByType: Partial<Record<QuestionType, number>>;
+  exams: ExamSummary[];
+}
+
+export interface SessionSummary {
+  id: string;
+  mode: SessionMode;
+  status: SessionStatus;
+  title: string;
+  totalQuestions: number;
+  correctCount: number;
+  wrongCount: number;
+  blankCount: number;
+  score: number | null;
+  maxScore: number | null;
+  passed: boolean | null;
+  startedAt: string;
+  deadlineAt: string | null;
+  finishedAt: string | null;
+}
+
+export interface Dashboard {
+  opposition: { id: string; name: string; organization: string; year: number };
+  totals: ProgressTotals;
+  exams: { count: number; averageScore: number | null };
+  topics: TopicProgress[];
+  recentSessions: SessionSummary[];
+  inProgress: (SessionSummary & { answeredCount: number }) | null;
+}
+
+export interface DailyResult {
+  day: string;
+  correct: number;
+  wrong: number;
+}
+
+export interface Statistics {
+  totals: ProgressTotals & { blankAnswers: number };
+  topics: TopicProgress[];
+  weakTopicIds: string[];
+  daily: DailyResult[];
+  exams: (SessionSummary & { passScore?: number })[];
+}
+
+export interface Correction {
+  isCorrect: boolean | null;
+  correctIndex: number;
+  explanation: string | null;
+  source: string | null;
+  reference: string | null;
+}
+
+export interface SessionQuestion {
+  id: string;
+  /** Null when the question has been deleted from the bank. */
+  questionId: string | null;
+  position: number;
+  sectionPosition: number;
+  topicNumber: number;
+  topicTitle: string;
+  type: QuestionType;
+  difficulty: Difficulty;
+  statement: string;
+  options: string[];
+  selectedIndex: number | null;
+  bookmarked: boolean;
+  correction: Correction | null;
+}
+
+export interface Session extends SessionSummary {
+  oppositionId: string;
+  immediateFeedback: boolean;
+  rules: {
+    maxScore: number;
+    passScore: number;
+    penaltyNumerator: number;
+    penaltyDenominator: number;
+    durationMinutes: number | null;
+    sections: { name: string; questionCount: number }[];
+  } | null;
+  serverTime: string;
+  questions: SessionQuestion[];
+}
+
+export interface CreateSession {
+  oppositionId: string;
+  mode: SessionMode;
+  topicIds?: string[];
+  caseName?: string;
+  questionCount?: number;
+  randomOrder?: boolean;
+  onlyNew?: boolean;
+  examConfigurationId?: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type MyQuestionsFilter = 'FAILED' | 'CONSOLIDATED' | 'BOOKMARKED';
+
+export interface MyQuestion {
+  id: string;
+  statement: string;
+  topicNumber: number;
+  topicTitle: string;
+  status: ProgressStatus;
+  correctCount: number;
+  wrongCount: number;
+  blankCount: number;
+  correctStreak: number;
+  lastAnsweredAt: string | null;
+  bookmarked: boolean;
+}
+
+// --- Administration ---------------------------------------------------------
+
+export interface OppositionData {
+  slug: string;
+  name: string;
+  organization: string;
+  year: number;
+  group: string | null;
+  description: string | null;
+  officialReference: string | null;
+  officialUrl: string | null;
+  optionsPerQuestion: number;
+  isPublished: boolean;
+}
+
+export interface AdminOpposition extends OppositionData {
+  id: string;
+  topicCount: number;
+  questionCount: number;
+}
+
+export interface TopicData {
+  number: number;
+  title: string;
+  description: string | null;
+}
+
+export interface AdminTopic extends TopicData {
+  id: string;
+  questionCount: number;
+}
+
+export interface ExamSectionData {
+  name: string;
+  questionType: QuestionType;
+  questionCount: number;
+  pointsPerQuestion: number;
+}
+
+export interface ExamData {
+  name: string;
+  isDefault: boolean;
+  durationMinutes: number | null;
+  maxScore: number;
+  passScore: number;
+  penaltyNumerator: number;
+  penaltyDenominator: number;
+  sections: ExamSectionData[];
+}
+
+export interface AdminOppositionDetail extends OppositionData {
+  id: string;
+  topics: AdminTopic[];
+  exams: (ExamData & { id: string })[];
+}
+
+export interface QuestionData {
+  topicId: string;
+  externalId: string | null;
+  type: QuestionType;
+  difficulty: Difficulty;
+  statement: string;
+  options: string[];
+  correctOptionIndex: number;
+  explanation: string | null;
+  source: string | null;
+  reference: string | null;
+  tags: string[];
+  shuffleOptions: boolean;
+  isActive: boolean;
+}
+
+export interface AdminQuestion extends QuestionData {
+  id: string;
+  oppositionId: string;
+  topic: { id: string; number: number; title: string };
+}
+
+export type ImportAction = 'CREATE' | 'UPDATE' | 'UNCHANGED' | 'DUPLICATE' | 'INVALID';
+export type ImportSummary = Record<ImportAction, number> & { total: number };
+
+export interface ImportRow {
+  index: number;
+  externalId: string | null;
+  action: ImportAction;
+  errors: string[];
+  warnings: string[];
+  changes: string[];
+  duplicateOf: string | null;
+  question: {
+    topicNumber: number;
+    type: QuestionType;
+    difficulty: Difficulty;
+    statement: string;
+    options: string[];
+    correctOptionIndex: number;
+    explanation: string | null;
+    source: string | null;
+    reference: string | null;
+    tags: string[];
+  } | null;
+}
+
+export interface ImportPreview {
+  errors: string[];
+  rows: ImportRow[];
+  summary: ImportSummary;
+}

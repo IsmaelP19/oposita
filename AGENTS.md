@@ -1,0 +1,70 @@
+# AGENTS.md
+
+Oposita is a PWA to prepare multiple-choice exams for Spanish public-service positions. Angular client, NestJS API,
+PostgreSQL. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing how something works.
+
+## Language
+
+- Code, identifiers, comments, commits and technical docs: English.
+- Everything the user reads, API error messages included: Spanish, informal "tú", short and concrete.
+
+## Commands
+
+Use Node 24.15 or later. The database comes from `docker compose up -d db`.
+
+| Where | Command |
+| --- | --- |
+| `backend` | `npm run start:dev`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`, `npm run build` |
+| `backend` | `npm run db:generate` after changing the schema or on a fresh clone |
+| `frontend` | `npm start`, `npm test`, `npm run build` |
+
+Before finishing a change, run the tests, `lint`, `typecheck` and `build` of the side you touched. Run `test:e2e` too
+if you touched the API.
+
+## Rules that protect the data
+
+- **Never send the answer key early.** `correctIndex` and `explanation` leave the API only after the question is
+  corrected, or after the exam is submitted. `session-view.ts` is the only place that builds that response. Other
+  routes expose answers to administrators only.
+- **Sessions are self-contained.** Read past results from `TestSessionQuestion`, never from `Question`.
+- **Correct on the server.** Exam marks come from `scoreExam` in `backend/src/exams/scoring.ts` and nowhere else.
+- **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.
+- **No opposition in the code.** Numbers such as 40, 10, 3 or 1/3 are data. Mairena appears only in `seed` and
+  `seed-data`.
+- **Filter by user.** Every query on sessions, progress or bookmarks takes the user from the cookie, never from the
+  request.
+- **Do not edit an applied migration.** Add another one.
+- **Do not run `prisma migrate reset`** or delete volumes without the owner's explicit consent.
+- **Do not commit `.env`**, certificates or dumps.
+
+## Backend conventions
+
+- ES modules: relative imports end in `.js`. Use `import type` for types in decorated signatures.
+- One folder per domain. Controllers only translate HTTP; services hold the logic; rules that need no database are
+  pure functions with a `.spec.ts` next to them.
+- Routes require a session by default. Open one with `@Public()`; restrict it to administrators with `@AdminOnly()`.
+- Every input has a DTO with `class-validator`. Unknown fields are rejected.
+- Throw `AppError` with a stable code and a Spanish message.
+- Changes to answers or to a finished session run inside `withUserLock`, which prevents double submissions.
+- Prisma stays on version 7: version 8 had no matching `@prisma/client` when this was written.
+
+## Frontend conventions
+
+- Standalone components, `OnPush`, signals, `httpResource` for reads. No state library.
+- `core/` holds services and models, `shared/` reusable components, `features/` one folder per area, loaded lazily.
+- Colours come from the tokens in `styles.css`, which cover light and dark. Do not use raw Tailwind colours.
+- Give every grid a base column (`grid-cols-1`). Without it, long text makes the page overflow on phones.
+- Every screen handles loading, error and empty states (`shared/states.ts`).
+- Touch targets of at least 44 px, visible focus, a label on every control, and never colour alone to convey a state.
+- No inline scripts or external resources: the Content Security Policy in `frontend/nginx/site.inc` blocks them.
+
+## Limits that must match
+
+| Limit | Places |
+| --- | --- |
+| Size of an import | `MAX_FILE_BYTES` (`import.page.ts`), JSON limit (`app.setup.ts`), `client_max_body_size` (`site.inc`) |
+| Import format | `import-validation.ts`, the example in `import.page.ts`, `README.md` |
+
+## Out of scope for now
+
+AI features, payments, advanced gamification and social features. Do not add filler questions.

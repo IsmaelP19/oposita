@@ -1,0 +1,288 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum QuestionType {
+  THEORETICAL
+  PRACTICAL
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum SessionMode {
+  TOPICS
+  RANDOM
+  EXAM
+  REVIEW
+  BOOKMARKS
+  CASE
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+/// A question with no progress row, or with status NEW, has never been answered.
+enum ProgressStatus {
+  NEW
+  CORRECT
+  FAILED
+  CONSOLIDATED
+}
+
+model User {
+  id                 String                 @id @default(uuid(7)) @db.Uuid
+  email              String                 @unique
+  passwordHash       String
+  displayName        String
+  role               UserRole               @default(USER)
+  activeOppositionId String?                @db.Uuid
+  activeOpposition   Opposition?            @relation(fields: [activeOppositionId], references: [id], onDelete: SetNull)
+  createdAt          DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @db.Timestamptz(3)
+  authSessions       AuthSession[]
+  testSessions       TestSession[]
+  progress           UserQuestionProgress[]
+  bookmarks          Bookmark[]
+}
+
+/// Login session. Only the SHA-256 of the cookie token is stored.
+model AuthSession {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tokenHash String   @unique
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Opposition {
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  slug               String              @unique
+  name               String
+  organization       String
+  year               Int
+  group              String?
+  description        String?
+  officialReference  String?
+  officialUrl        String?
+  optionsPerQuestion Int                 @default(3)
+  isPublished        Boolean             @default(true)
+  createdAt          DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime            @updatedAt @db.Timestamptz(3)
+  topics             Topic[]
+  questions          Question[]
+  examConfigurations ExamConfiguration[]
+  testSessions       TestSession[]
+  activeForUsers     User[]
+}
+
+model Topic {
+  id               String                @id @default(uuid(7)) @db.Uuid
+  oppositionId     String                @db.Uuid
+  opposition       Opposition            @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
+  number           Int
+  title            String
+  description      String?
+  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime              @updatedAt @db.Timestamptz(3)
+  questions        Question[]
+  sessionQuestions TestSessionQuestion[]
+
+  @@unique([oppositionId, number])
+}
+
+model Question {
+  id               String                 @id @default(uuid(7)) @db.Uuid
+  oppositionId     String                 @db.Uuid
+  opposition       Opposition             @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
+  topicId          String                 @db.Uuid
+  topic            Topic                  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  /// Stable identifier used by incremental imports.
+  externalId       String
+  type             QuestionType           @default(THEORETICAL)
+  difficulty       Difficulty             @default(MEDIUM)
+  statement        String
+  explanation      String?
+  source           String?
+  reference        String?
+  tags             String[]               @default([])
+  /// Practical case the question belongs to, if any. Questions with the same name form one case.
+  caseName         String?
+  /// Order inside the case.
+  casePosition     Int?
+  /// False for options that refer to each other by position ("A y B son correctas").
+  shuffleOptions   Boolean                @default(true)
+  /// Inactive questions are kept but never drawn for new tests.
+  isActive         Boolean                @default(true)
+  /// Hash of the normalised statement and options, used to detect duplicates.
+  contentHash      String
+  version          Int                    @default(1)
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime               @updatedAt @db.Timestamptz(3)
+  options          AnswerOption[]
+  sessionQuestions TestSessionQuestion[]
+  progress         UserQuestionProgress[]
+  bookmarks        Bookmark[]
+
+  @@unique([oppositionId, externalId])
+  @@index([oppositionId, contentHash])
+  @@index([oppositionId, caseName])
+  @@index([topicId, isActive])
+}
+
+model AnswerOption {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  questionId String   @db.Uuid
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  position   Int
+  text       String
+  isCorrect  Boolean  @default(false)
+
+  @@unique([questionId, position])
+}
+
+model ExamConfiguration {
+  id                 String        @id @default(uuid(7)) @db.Uuid
+  oppositionId       String        @db.Uuid
+  opposition         Opposition    @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
+  name               String
+  isDefault          Boolean       @default(false)
+  /// Null means no time limit.
+  durationMinutes    Int?
+  maxScore           Decimal       @default(10) @db.Decimal(6, 2)
+  passScore          Decimal       @default(5) @db.Decimal(6, 2)
+  /// A wrong answer subtracts numerator/denominator of the value of a right one.
+  penaltyNumerator   Int           @default(1)
+  penaltyDenominator Int           @default(3)
+  createdAt          DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime      @updatedAt @db.Timestamptz(3)
+  sections           ExamSection[]
+
+  @@index([oppositionId])
+}
+
+/// A part of the exam, such as "40 theoretical questions worth one unit each".
+model ExamSection {
+  id                  String            @id @default(uuid(7)) @db.Uuid
+  examConfigurationId String            @db.Uuid
+  examConfiguration   ExamConfiguration @relation(fields: [examConfigurationId], references: [id], onDelete: Cascade)
+  position            Int
+  name                String
+  questionType        QuestionType
+  questionCount       Int
+  /// Relative weight. Marks are scaled so that a perfect exam equals maxScore.
+  pointsPerQuestion   Decimal           @default(1) @db.Decimal(8, 4)
+
+  @@unique([examConfigurationId, position])
+}
+
+model TestSession {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  userId         String                @db.Uuid
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oppositionId   String                @db.Uuid
+  opposition     Opposition            @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
+  mode           SessionMode
+  status         SessionStatus         @default(IN_PROGRESS)
+  title          String
+  /// Copy of the exam rules at the time the session started. Null in practice modes.
+  examRules      Json?
+  totalQuestions Int
+  correctCount   Int                   @default(0)
+  wrongCount     Int                   @default(0)
+  blankCount     Int                   @default(0)
+  score          Decimal?              @db.Decimal(6, 2)
+  passed         Boolean?
+  startedAt      DateTime              @default(now()) @db.Timestamptz(3)
+  deadlineAt     DateTime?             @db.Timestamptz(3)
+  finishedAt     DateTime?             @db.Timestamptz(3)
+  questions      TestSessionQuestion[]
+
+  @@index([userId, oppositionId, status, finishedAt])
+}
+
+/// Self-contained copy of a question as it was shown. The foreign keys only link
+/// back to the live bank and become null if the original is deleted.
+model TestSessionQuestion {
+  id                String       @id @default(uuid(7)) @db.Uuid
+  sessionId         String       @db.Uuid
+  session           TestSession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  position          Int
+  sectionPosition   Int          @default(0)
+  questionId        String?      @db.Uuid
+  question          Question?    @relation(fields: [questionId], references: [id], onDelete: SetNull)
+  questionVersion   Int
+  topicId           String?      @db.Uuid
+  topic             Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  topicNumber       Int
+  topicTitle        String
+  type              QuestionType
+  difficulty        Difficulty
+  statement         String
+  explanation       String?
+  source            String?
+  reference         String?
+  /// Option texts in the order shown.
+  options           String[]
+  correctIndex      Int
+  selectedIndex     Int?
+  /// Null until corrected, and for blank answers.
+  isCorrect         Boolean?
+  pointsPerQuestion Decimal      @default(1) @db.Decimal(8, 4)
+  answeredAt        DateTime?    @db.Timestamptz(3)
+
+  @@unique([sessionId, position])
+  @@index([topicId])
+  @@index([questionId])
+}
+
+model UserQuestionProgress {
+  userId         String         @db.Uuid
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId     String         @db.Uuid
+  question       Question       @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  status         ProgressStatus @default(NEW)
+  correctCount   Int            @default(0)
+  wrongCount     Int            @default(0)
+  blankCount     Int            @default(0)
+  /// Consecutive right answers since the last mistake.
+  correctStreak  Int            @default(0)
+  lastAnsweredAt DateTime?      @db.Timestamptz(3)
+  updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
+
+  @@id([userId, questionId])
+  @@index([questionId])
+  @@index([userId, status])
+}
+
+model Bookmark {
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String   @db.Uuid
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, questionId])
+  @@index([questionId])
+}

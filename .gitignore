@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+.angular/
+*.tsbuildinfo
+backend/src/generated/
+.env
+.env.*
+!.env.example
+certs/
+backups/
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Exam material for personal study: do not publish
+private/

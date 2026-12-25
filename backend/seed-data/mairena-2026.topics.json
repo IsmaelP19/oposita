@@ -1,0 +1,192 @@
+[
+  {
+    "number": 1,
+    "title": "Arquitectura de computadores",
+    "description": "Procesadores, memoria, almacenamiento, periféricos, servidores y estaciones de trabajo."
+  },
+  {
+    "number": 2,
+    "title": "Sistemas operativos de escritorio",
+    "description": "Instalación, configuración, perfiles, usuarios, permisos, servicios y diagnóstico."
+  },
+  {
+    "number": 3,
+    "title": "Actualización y mantenimiento de sistemas operativos",
+    "description": "Gestión de parches, reparación, recuperación y resolución de incidencias."
+  },
+  {
+    "number": 4,
+    "title": "Windows Server",
+    "description": "Administración de roles, servicios, almacenamiento, permisos, registros y administración remota."
+  },
+  {
+    "number": 5,
+    "title": "Sistemas GNU/Linux",
+    "description": "Usuarios y permisos, procesos, servicios, paquetes, sistemas de archivos, registros y administración básica."
+  },
+  {
+    "number": 6,
+    "title": "Directorios y gestión de usuarios",
+    "description": "Active Directory, dominios, unidades organizativas, grupos, políticas de grupo y autenticación."
+  },
+  {
+    "number": 7,
+    "title": "Servicios de infraestructura",
+    "description": "DNS, DHCP, NTP, directorio, resolución de nombres y diagnóstico de incidencias."
+  },
+  {
+    "number": 8,
+    "title": "Redes TCP/IP",
+    "description": "Modelos OSI y TCP/IP, IPv4 e IPv6, direccionamiento, subredes, enrutamiento y protocolos básicos."
+  },
+  {
+    "number": 9,
+    "title": "Redes de área local",
+    "description": "Ethernet, topologías, medios de transmisión, métodos de acceso y dispositivos de interconexión."
+  },
+  {
+    "number": 10,
+    "title": "Conmutación y segmentación de redes",
+    "description": "VLAN, enlaces troncales, STP, PoE y segmentación del tráfico."
+  },
+  {
+    "number": 11,
+    "title": "Redes inalámbricas",
+    "description": "Wi-Fi, bandas, canales, cobertura, redes de invitados y seguridad."
+  },
+  {
+    "number": 12,
+    "title": "Redes WAN y acceso remoto",
+    "description": "Enlaces entre sedes, VPN, teletrabajo y diagnóstico de conectividad."
+  },
+  {
+    "number": 13,
+    "title": "Administración y monitorización de redes",
+    "description": "Gestión de usuarios y dispositivos, control del tráfico, registros y disponibilidad."
+  },
+  {
+    "number": 14,
+    "title": "Virtualización de sistemas",
+    "description": "Máquinas virtuales, hipervisores, redes virtuales, almacenamiento, instantáneas y alta disponibilidad."
+  },
+  {
+    "number": 15,
+    "title": "Virtualización de puestos de usuario",
+    "description": "Escritorios virtuales, acceso remoto, perfiles y requisitos de disponibilidad."
+  },
+  {
+    "number": 16,
+    "title": "Bases de datos relacionales",
+    "description": "Tablas, relaciones, SQL, usuarios, permisos, copias de seguridad y recuperación."
+  },
+  {
+    "number": 17,
+    "title": "Almacenamiento de datos",
+    "description": "DAS, NAS, SAN, RAID, capacidad, rendimiento y redundancia."
+  },
+  {
+    "number": 18,
+    "title": "Copias de seguridad y recuperación",
+    "description": "Tipos de copia, retención, protección frente a borrado o ransomware y pruebas de restauración."
+  },
+  {
+    "number": 19,
+    "title": "Centros de procesamiento de datos",
+    "description": "Racks, cableado, alimentación, SAI, climatización, seguridad física y monitorización ambiental."
+  },
+  {
+    "number": 20,
+    "title": "Correo electrónico y calendarios",
+    "description": "Protocolos principales, configuración, gestión de cuentas, antispam y calendarios compartidos."
+  },
+  {
+    "number": 21,
+    "title": "Servidores web y servicios de aplicación",
+    "description": "HTTP/HTTPS, TLS, certificados, proxy inverso, registros y diagnóstico."
+  },
+  {
+    "number": 22,
+    "title": "Automatización de tareas",
+    "description": "PowerShell y Bash, scripts básicos, programación de tareas y uso de APIs."
+  },
+  {
+    "number": 23,
+    "title": "Seguridad de los sistemas de información",
+    "description": "Seguridad física y lógica, amenazas, vulnerabilidades y medidas preventivas."
+  },
+  {
+    "number": 24,
+    "title": "Principios de ciberseguridad",
+    "description": "Confidencialidad, integridad, disponibilidad, autenticidad, trazabilidad y control de acceso."
+  },
+  {
+    "number": 25,
+    "title": "Criptografía y protocolos seguros",
+    "description": "Cifrado, funciones hash, certificados y comunicaciones protegidas."
+  },
+  {
+    "number": 26,
+    "title": "Seguridad de redes y perímetro",
+    "description": "Cortafuegos, segmentación, acceso remoto seguro y filtrado del tráfico."
+  },
+  {
+    "number": 27,
+    "title": "Seguridad del puesto de trabajo",
+    "description": "Antivirus y herramientas de protección, actualizaciones, bloqueo, privilegios y uso seguro."
+  },
+  {
+    "number": 28,
+    "title": "Gestión de riesgos y ciberincidentes",
+    "description": "Identificación, valoración, tratamiento, detección, respuesta y recuperación."
+  },
+  {
+    "number": 29,
+    "title": "Esquema Nacional de Seguridad",
+    "description": "Real Decreto 311/2022: principios, categorización, medidas y responsabilidades."
+  },
+  {
+    "number": 30,
+    "title": "Registros de auditoría y monitorización de seguridad",
+    "description": "Logs, alertas, correlación de eventos y conceptos de SIEM."
+  },
+  {
+    "number": 31,
+    "title": "Seguridad del correo y fraude digital",
+    "description": "Phishing, suplantación, adjuntos maliciosos y nociones de SPF, DKIM y DMARC."
+  },
+  {
+    "number": 32,
+    "title": "Continuidad de los servicios TIC",
+    "description": "Planes de contingencia, recuperación ante desastres, objetivos RPO y RTO y pruebas."
+  },
+  {
+    "number": 33,
+    "title": "Interoperabilidad en la Administración electrónica",
+    "description": "Esquema Nacional de Interoperabilidad, documentos, metadatos y formatos."
+  },
+  {
+    "number": 34,
+    "title": "Soporte a usuarios",
+    "description": "Gestión de incidencias, diagnóstico, atención, escalado y documentación de soluciones."
+  },
+  {
+    "number": 35,
+    "title": "Gestión de servicios TIC",
+    "description": "Peticiones, problemas, cambios, activos, catálogo de servicios y niveles de servicio."
+  },
+  {
+    "number": 36,
+    "title": "Inventario y ciclo de vida de los activos informáticos",
+    "description": "Asignación, garantías, mantenimiento, renovación y baja de equipos y software."
+  },
+  {
+    "number": 37,
+    "title": "Accesibilidad digital y servicios electrónicos",
+    "description": "Principios de accesibilidad aplicables a webs, aplicaciones y trámites públicos."
+  },
+  {
+    "number": 38,
+    "title": "Protección y reutilización de la información municipal",
+    "description": "Datos abiertos, formatos reutilizables, anonimización y compatibilidad con la protección de datos."
+  }
+]

@@ -1,0 +1,1053 @@
+{
+  "schemaVersion": 1,
+  "oppositionSlug": "mairena-informatica-2026",
+  "questions": [
+    {
+      "externalId": "SAMPLE-T01-0001",
+      "topicNumber": 1,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué memoria se sitúa entre la CPU y la memoria principal para reducir el tiempo medio de acceso a los datos?",
+      "options": [
+        "La memoria caché",
+        "La memoria ROM",
+        "La memoria de intercambio (swap)"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "La caché es una memoria pequeña y muy rápida que guarda copias de los datos usados con más frecuencia, de modo que la CPU no tenga que esperar a la RAM.",
+      "source": "Red Hat Developer, «Reducing Memory Access Times with Caches»",
+      "reference": "Introducción",
+      "tags": [
+        "memoria",
+        "CPU",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T02-0001",
+      "topicNumber": 2,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En Windows, ¿qué consola permite ver, iniciar, detener y configurar los servicios del sistema?",
+      "options": [
+        "eventvwr.msc",
+        "devmgmt.msc",
+        "services.msc"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "services.msc abre la consola de servicios. eventvwr.msc es el Visor de eventos y devmgmt.msc, el Administrador de dispositivos.",
+      "source": "Microsoft Learn, «Tutorial: Create a Windows service app»",
+      "reference": "Apartado «Start and run the service»",
+      "tags": [
+        "Windows",
+        "servicios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T03-0001",
+      "topicNumber": 3,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué comando de Windows comprueba la integridad de los archivos protegidos del sistema y repara los dañados?",
+      "options": [
+        "chkdsk /f",
+        "sfc /scannow",
+        "diskpart"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "SFC (System File Checker) verifica los archivos protegidos y sustituye los dañados. chkdsk revisa el sistema de archivos del volumen y diskpart gestiona particiones.",
+      "source": "Microsoft Learn, Windows Commands: «sfc»",
+      "reference": "Parámetro /scannow",
+      "tags": [
+        "Windows",
+        "reparación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T04-0001",
+      "topicNumber": 4,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué cmdlet de PowerShell instala un rol o una característica en Windows Server?",
+      "options": [
+        "Install-WindowsFeature",
+        "New-ServerRole",
+        "Enable-WindowsRole"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Install-WindowsFeature instala roles y características. Con -IncludeManagementTools añade también sus herramientas de administración.",
+      "source": "Microsoft Learn, módulo ServerManager de PowerShell: «Install-WindowsFeature»",
+      "reference": "Sinopsis, descripción y parámetro -IncludeManagementTools",
+      "tags": [
+        "Windows Server",
+        "PowerShell",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T05-0001",
+      "topicNumber": 5,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En GNU/Linux con systemd, ¿qué orden muestra los registros de una unidad concreta?",
+      "options": [
+        "systemctl enable <unidad>",
+        "journalctl -u <unidad>",
+        "dmesg -u <unidad>"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "journalctl consulta el registro de systemd y la opción -u filtra por unidad. systemctl enable activa el arranque automático y dmesg muestra los mensajes del núcleo.",
+      "source": "man7.org, páginas de manual journalctl(1), systemctl(1) y dmesg(1)",
+      "reference": "journalctl(1), opción -u / --unit=",
+      "tags": [
+        "Linux",
+        "systemd",
+        "registros",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T06-0001",
+      "topicNumber": 6,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿En qué orden se aplican las directivas de grupo (GPO) en un dominio de Active Directory?",
+      "options": [
+        "Dominio, sitio, unidad organizativa y local",
+        "Unidad organizativa, dominio, sitio y local",
+        "Local, sitio, dominio y unidad organizativa"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El orden es local, sitio, dominio y unidad organizativa (LSDOU). En caso de conflicto prevalece la última aplicada, salvo que se fuerce o se bloquee la herencia.",
+      "source": "Microsoft Learn, «Group Policy processing»",
+      "reference": "Orden de procesamiento de los GPO; apartados «Enforced GPOs» y «Block Inheritance»",
+      "tags": [
+        "Active Directory",
+        "GPO",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0001",
+      "topicNumber": 7,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué tipo de registro DNS se utiliza para obtener el nombre asociado a una dirección IP?",
+      "options": [
+        "PTR",
+        "CNAME",
+        "MX"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los registros PTR se usan en la resolución inversa. CNAME define un alias y MX indica los servidores de correo de un dominio.",
+      "source": "RFC 1035, Domain Names - Implementation and Specification",
+      "reference": "Secciones 3.5 (IN-ADDR.ARPA), 3.3.12 (PTR), 3.3.1 (CNAME) y 3.3.9 (MX)",
+      "tags": [
+        "DNS",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T08-0001",
+      "topicNumber": 8,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cuántos bits tiene una dirección IPv6?",
+      "options": [
+        "64 bits",
+        "128 bits",
+        "256 bits"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Una dirección IPv6 tiene 128 bits y se escribe en ocho grupos de hasta cuatro cifras hexadecimales; los ceros iniciales pueden omitirse y una secuencia de grupos a cero puede abreviarse con «::». Una dirección IPv4 tiene 32 bits.",
+      "source": "RFC 4291, IP Version 6 Addressing Architecture",
+      "reference": "Secciones 2 y 2.2 (representación textual)",
+      "tags": [
+        "IPv6",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T08-0002",
+      "topicNumber": 8,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cuántas direcciones de equipo utilizables ofrece una subred IPv4 con prefijo /26?",
+      "options": [
+        "30",
+        "64",
+        "62"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Quedan 6 bits para equipos: 2^6 = 64 direcciones, menos la de red y la de difusión, son 62.",
+      "source": "RFC 4632, Classless Inter-domain Routing (CIDR)",
+      "reference": "Sección 3.1, tabla de prefijos",
+      "tags": [
+        "IPv4",
+        "subredes",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T09-0001",
+      "topicNumber": 9,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cuál es la longitud máxima de un canal Ethernet 1000BASE-T sobre par trenzado de cobre?",
+      "options": [
+        "55 metros",
+        "100 metros",
+        "500 metros"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El canal completo, incluidos los latiguillos, no debe superar los 100 metros. Para distancias mayores se recurre a fibra o a equipos intermedios.",
+      "source": "Cisco, Catalyst 9300 Series Switches Hardware Installation Guide",
+      "reference": "Capítulo «Product Overview», puertos 10/100/1000",
+      "tags": [
+        "Ethernet",
+        "cableado",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T10-0001",
+      "topicNumber": 10,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué estándar define el etiquetado de tramas para transportar varias VLAN por un enlace troncal?",
+      "options": [
+        "IEEE 802.1Q",
+        "IEEE 802.3af",
+        "IEEE 802.1D"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "802.1Q añade a la trama una etiqueta con el identificador de VLAN. 802.3af corresponde a PoE y 802.1D definió originalmente STP.",
+      "source": "Cisco, «Inter-Switch Link and IEEE 802.1Q Frame Format»",
+      "reference": "Apartado sobre la trama IEEE 802.1Q",
+      "tags": [
+        "VLAN",
+        "802.1Q",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T11-0001",
+      "topicNumber": 11,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué mecanismo de autenticación utiliza WPA3-Personal en lugar del intercambio PSK de WPA2?",
+      "options": [
+        "TKIP",
+        "WEP de clave abierta",
+        "SAE (Simultaneous Authentication of Equals)"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "SAE protege frente a ataques de diccionario sin conexión y aporta secreto hacia adelante. TKIP y WEP son mecanismos obsoletos e inseguros.",
+      "source": "Wi-Fi Alliance, «Wi-Fi Alliance introduces Wi-Fi CERTIFIED WPA3 security»",
+      "reference": "Apartado WPA3-Personal",
+      "tags": [
+        "Wi-Fi",
+        "WPA3",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T12-0001",
+      "topicNumber": 12,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué caracteriza a una VPN de sitio a sitio?",
+      "options": [
+        "Conecta un único equipo de un teletrabajador con la red corporativa",
+        "Conecta redes completas de distintas sedes mediante sus equipos de borde",
+        "Sustituye el direccionamiento IP de las sedes por direcciones públicas"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El túnel se establece entre los equipos de borde de cada sede, de forma transparente para los usuarios. El primer caso describe una VPN de acceso remoto.",
+      "source": "NIST SP 800-77 Rev. 1, Guide to IPsec VPNs",
+      "reference": "Secciones 2.4.1 (Gateway-to-Gateway) y 2.4.2 (Remote Access)",
+      "tags": [
+        "VPN",
+        "WAN",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T13-0001",
+      "topicNumber": 13,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En SNMP, ¿a qué puerto envían los agentes las notificaciones (traps) de forma predeterminada?",
+      "options": [
+        "UDP 162",
+        "UDP 161",
+        "TCP 514"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El gestor recibe las notificaciones en UDP 162. Las consultas a los agentes se dirigen a UDP 161.",
+      "source": "RFC 3417, Transport Mappings for SNMP",
+      "reference": "Sección 3.2 (Well-known Values)",
+      "tags": [
+        "SNMP",
+        "monitorización",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T14-0001",
+      "topicNumber": 14,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué distingue a un hipervisor de tipo 1?",
+      "options": [
+        "Se instala como una aplicación sobre un sistema operativo de escritorio",
+        "Solo admite una máquina virtual por servidor",
+        "Se ejecuta directamente sobre el hardware del servidor"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Los hipervisores de tipo 1 (bare metal), como VMware ESXi, se ejecutan sobre el hardware. Los de tipo 2 funcionan sobre un sistema operativo anfitrión.",
+      "source": "NIST SP 800-125, Guide to Security for Full Virtualization Technologies",
+      "reference": "Sección 2.2",
+      "tags": [
+        "virtualización",
+        "hipervisor",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T15-0001",
+      "topicNumber": 15,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En una infraestructura de escritorios virtuales (VDI), ¿qué ocurre en un escritorio no persistente al cerrar la sesión?",
+      "options": [
+        "Se descartan los cambios y el escritorio vuelve a su imagen base",
+        "Se guarda una copia completa del disco para ese usuario",
+        "Se convierte en un escritorio dedicado al último usuario"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los escritorios no persistentes se restauran desde la imagen base. Por eso los datos y perfiles de usuario deben guardarse fuera del escritorio.",
+      "source": "Citrix Virtual Apps and Desktops, «Create machine catalogs»",
+      "reference": "Apartado «Desktop types»",
+      "tags": [
+        "VDI",
+        "perfiles",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T16-0001",
+      "topicNumber": 16,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En una base de datos relacional, ¿qué garantiza una clave ajena (foreign key)?",
+      "options": [
+        "Que la columna no admite valores repetidos",
+        "La integridad referencial entre dos tablas",
+        "Que las consultas usan siempre un índice"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La clave ajena obliga a que cada valor no nulo exista en la tabla referenciada. La unicidad la aportan las claves primarias y las restricciones UNIQUE.",
+      "source": "PostgreSQL Documentation, «Constraints»",
+      "reference": "Apartado 5.5.5 (Foreign Keys); unicidad en 5.5.3 y 5.5.4",
+      "tags": [
+        "SQL",
+        "integridad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0001",
+      "topicNumber": 17,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cuántos discos pueden fallar simultáneamente en un RAID 6 sin perder datos?",
+      "options": [
+        "Un disco",
+        "Dos discos",
+        "Tres discos"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "RAID 6 utiliza doble paridad distribuida y tolera el fallo simultáneo de dos discos.",
+      "source": "SNIA Online Dictionary",
+      "reference": "Entrada «RAID 6»",
+      "tags": [
+        "RAID",
+        "almacenamiento",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T18-0001",
+      "topicNumber": 18,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué datos guarda una copia de seguridad incremental?",
+      "options": [
+        "Todos los datos, hayan cambiado o no",
+        "Los modificados desde la última copia completa",
+        "Los modificados desde la última copia realizada, sea completa o incremental"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La incremental parte de la última copia de cualquier tipo. La que guarda los cambios desde la última completa es la diferencial.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "reference": "Sección 5.1.2 (Full, Incremental, Differential)",
+      "tags": [
+        "copias de seguridad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T19-0001",
+      "topicNumber": 19,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué tipo de SAI alimenta la carga de forma continua desde el inversor, sin tiempo de conmutación?",
+      "options": [
+        "Online de doble conversión",
+        "Offline o standby",
+        "Interactivo"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "En el SAI online de doble conversión, en su modo normal, la energía llega a la carga a través del rectificador y el inversor. Si falla la red, el inversor sigue alimentándola desde la batería, sin tiempo de conmutación. En los modos bypass o eco, la carga se alimenta directamente de la red.",
+      "source": "Schneider Electric, White Paper 1 (versión 10), «The Different Types of UPS Systems»",
+      "reference": "Apartado «Double conversion on-line UPS», modos on-line, bypass y eco",
+      "tags": [
+        "SAI",
+        "CPD",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T20-0001",
+      "topicNumber": 20,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué protocolo de lectura de correo mantiene los mensajes y las carpetas sincronizados en el servidor?",
+      "options": [
+        "SMTP",
+        "IMAP",
+        "POP3"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "IMAP trabaja sobre el buzón del servidor y permite usar varios dispositivos. POP3 está pensado para descargar los mensajes y SMTP sirve para enviarlos.",
+      "source": "RFC 9051, Internet Message Access Protocol (IMAP) version 4rev2",
+      "reference": "Resumen",
+      "tags": [
+        "correo",
+        "IMAP",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T21-0001",
+      "topicNumber": 21,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Un proxy inverso devuelve el código HTTP 502. ¿Qué significa?",
+      "options": [
+        "Que el cliente no está autorizado",
+        "Que el recurso se ha movido de forma permanente",
+        "Que ha recibido una respuesta no válida del servidor de origen"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "502 Bad Gateway indica que el proxy no obtuvo una respuesta válida del servidor al que reenvía la petición. Conviene revisar ese servicio y sus registros.",
+      "source": "RFC 9110, HTTP Semantics",
+      "reference": "Sección 15.6.3 (502 Bad Gateway); 15.4.2 (301) y 15.5.2 (401)",
+      "tags": [
+        "HTTP",
+        "proxy inverso",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0001",
+      "topicNumber": 22,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En Bash, ¿qué contiene la variable especial $? ?",
+      "options": [
+        "El código de salida de la última orden ejecutada",
+        "El número de argumentos del script",
+        "El identificador del proceso actual"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "$? guarda el código de salida: 0 indica éxito. El número de argumentos es $# y el identificador del proceso es $$.",
+      "source": "GNU Bash Reference Manual",
+      "reference": "Sección 3.4.2 (Special Parameters)",
+      "tags": [
+        "Bash",
+        "scripting",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T23-0001",
+      "topicNumber": 23,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En seguridad de la información, ¿qué es una vulnerabilidad?",
+      "options": [
+        "Un suceso que ya ha causado daños",
+        "Una debilidad que puede ser aprovechada por una amenaza",
+        "La persona que ejecuta un ataque"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La vulnerabilidad es la debilidad; la amenaza, la causa potencial de un incidente; y el riesgo combina la probabilidad de que ocurra con su impacto.",
+      "source": "NIST CSRC Glossary",
+      "reference": "Entrada «vulnerability»",
+      "tags": [
+        "conceptos",
+        "riesgos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T24-0001",
+      "topicNumber": 24,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué propiedad permite asegurar que las actuaciones de una entidad pueden atribuirse de forma indiscutible a dicha entidad?",
+      "options": [
+        "Disponibilidad",
+        "Confidencialidad",
+        "Trazabilidad"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La trazabilidad permite saber quién hizo qué y cuándo. Se apoya en la identificación de los usuarios y en el registro de su actividad.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo IV (glosario), «Trazabilidad»",
+      "tags": [
+        "trazabilidad",
+        "ENS",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T25-0001",
+      "topicNumber": 25,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Con cifrado asimétrico, ¿qué clave debe usar el emisor para que solo el destinatario pueda leer un mensaje?",
+      "options": [
+        "La clave pública del destinatario",
+        "La clave privada del emisor",
+        "La clave pública del emisor"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Lo cifrado con la clave pública del destinatario solo se descifra con su clave privada. La clave privada del emisor se emplea para firmar.",
+      "source": "RFC 4949, Internet Security Glossary, Version 2 (IETF, 2007)",
+      "reference": "Entrada «asymmetric cryptography», tutorial",
+      "tags": [
+        "criptografía",
+        "clave pública",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T26-0001",
+      "topicNumber": 26,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cuál es la finalidad de una zona desmilitarizada (DMZ)?",
+      "options": [
+        "Almacenar las copias de seguridad fuera de línea",
+        "Alojar los servicios expuestos a Internet separados de la red interna",
+        "Permitir el tráfico sin filtrar entre dos sedes"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La DMZ aísla los servicios publicados, de forma que si uno se ve comprometido el atacante no accede directamente a la red interna.",
+      "source": "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
+      "reference": "Texto que acompaña a la figura 3-2 (Firewall with a DMZ)",
+      "tags": [
+        "cortafuegos",
+        "DMZ",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T27-0001",
+      "topicNumber": 27,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué establece el principio de mínimo privilegio?",
+      "options": [
+        "Que solo puede haber un administrador por organización",
+        "Que las contraseñas deben tener la menor longitud posible",
+        "Que cada usuario debe tener solo los permisos que necesita para su trabajo"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Limitar los permisos reduce el impacto de un error o de una cuenta comprometida. Por ello no se debe trabajar a diario con una cuenta de administrador.",
+      "source": "Real Decreto 311/2022, de 3 de mayo (ENS), y RFC 4949",
+      "reference": "RD 311/2022, anexo II, op.acc.4.2 (y art. 20); RFC 4949, «least privilege»",
+      "tags": [
+        "privilegios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0001",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cómo se denomina el riesgo que permanece después de aplicar las medidas de seguridad?",
+      "options": [
+        "Riesgo residual",
+        "Riesgo inherente",
+        "Riesgo transferido"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El riesgo inherente es el existente antes de aplicar controles. El residual es el que queda después, y debe ser aceptado formalmente por el responsable.",
+      "source": "CCN-STIC-801, ENS: Responsabilidades (marzo 2019), y glosario del NIST",
+      "reference": "CCN-STIC-801, apdo. 12, párr. 98; NIST, «residual risk» e «inherent risk»",
+      "tags": [
+        "riesgos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0001",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el Esquema Nacional de Seguridad, ¿qué categorías puede tener un sistema de información?",
+      "options": [
+        "Baja, intermedia, alta y crítica",
+        "Básica, media y alta",
+        "Pública, restringida y secreta"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La categoría se determina a partir de la valoración del impacto de un incidente en las dimensiones de seguridad.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo I, apartados 1 y 4 (y art. 40)",
+      "tags": [
+        "ENS",
+        "categorización",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0002",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Cuál de las siguientes NO es una dimensión de seguridad del Esquema Nacional de Seguridad?",
+      "options": [
+        "Autenticidad",
+        "Trazabilidad",
+        "Interoperabilidad"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Las dimensiones son confidencialidad, integridad, trazabilidad, autenticidad y disponibilidad. La interoperabilidad se regula en su propio esquema, el ENI.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo I, apartado 2 (Dimensiones de la seguridad)",
+      "tags": [
+        "ENS",
+        "dimensiones",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T30-0001",
+      "topicNumber": 30,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué aporta un SIEM frente a la simple centralización de registros?",
+      "options": [
+        "Correlaciona eventos de distintas fuentes y genera alertas",
+        "Cifra los discos de los servidores que envían registros",
+        "Sustituye al cortafuegos perimetral"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Un SIEM recopila y normaliza registros y los correlaciona, lo que permite detectar patrones que no se aprecian en un único sistema.",
+      "source": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "reference": "Apartado 3.4, Security Information and Event Management Software",
+      "tags": [
+        "SIEM",
+        "registros",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T31-0001",
+      "topicNumber": 31,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué función cumple DMARC en la protección del correo?",
+      "options": [
+        "Cifrar el contenido de los mensajes de extremo a extremo",
+        "Indicar qué hacer con los mensajes que no superan la validación alineada ni de SPF ni de DKIM",
+        "Analizar los adjuntos en busca de código malicioso"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "DMARC se publica en el DNS y se apoya en SPF y DKIM: basta con que uno de los dos sea válido y esté alineado con el dominio del remitente. Si ninguno lo está, la política indica la preferencia del dominio: none (no expresa ninguna), quarantine (tratarlo como sospechoso) o reject (rechazarlo). También permite recibir informes.",
+      "source": "RFC 9989, DMARC (IETF, mayo de 2026; deja obsoleta la RFC 7489)",
+      "reference": "Apartado 4.7, etiqueta «p», e introducción (resultado «pass»)",
+      "tags": [
+        "DMARC",
+        "SPF",
+        "DKIM",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T32-0001",
+      "topicNumber": 32,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué expresa el objetivo de punto de recuperación (RPO)?",
+      "options": [
+        "El tiempo máximo para restablecer el servicio",
+        "El número de copias que deben conservarse",
+        "La cantidad máxima de datos, medida en tiempo, que se acepta perder"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El RPO condiciona la frecuencia de las copias. El tiempo máximo para restablecer el servicio es el RTO.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "reference": "Apartado 3.2.1, definiciones de RTO y RPO",
+      "tags": [
+        "RPO",
+        "continuidad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T33-0001",
+      "topicNumber": 33,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué norma regula el Esquema Nacional de Interoperabilidad en el ámbito de la Administración electrónica?",
+      "options": [
+        "El Real Decreto 4/2010",
+        "El Real Decreto 311/2022",
+        "El Real Decreto 1112/2018"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El ENI se regula en el Real Decreto 4/2010, de 8 de enero. El 311/2022 regula el ENS y el 1112/2018, la accesibilidad de sitios web y aplicaciones móviles.",
+      "source": "Real Decreto 4/2010, de 8 de enero, por el que se regula el Esquema Nacional de Interoperabilidad",
+      "reference": "Título y artículo 1",
+      "tags": [
+        "ENI",
+        "normativa",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T34-0001",
+      "topicNumber": 34,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿En qué consiste el escalado funcional de una incidencia?",
+      "options": [
+        "En cerrarla sin solución documentada",
+        "En trasladarla a un equipo con mayor especialización técnica",
+        "En comunicarla a la dirección para que asigne más recursos"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El escalado funcional busca más conocimiento técnico. Acudir a niveles superiores de responsabilidad es un escalado jerárquico.",
+      "source": "Glosario ITIL, reproducido por Octopus ITSM",
+      "reference": "Entradas «Functional Escalation» y «Hierarchal Escalation»",
+      "tags": [
+        "soporte",
+        "incidencias",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T35-0001",
+      "topicNumber": 35,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En la gestión de servicios TIC, ¿cuál es el objetivo principal de la gestión de problemas?",
+      "options": [
+        "Restaurar el servicio lo antes posible",
+        "Autorizar los cambios en producción",
+        "Identificar y eliminar la causa raíz de las incidencias"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La gestión de incidencias restaura el servicio; la de problemas investiga su causa para evitar que se repitan.",
+      "source": "PeopleCert, ITIL 4 Practitioner: Problem Management",
+      "reference": "Descripción del módulo",
+      "tags": [
+        "ITIL",
+        "problemas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T36-0001",
+      "topicNumber": 36,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Antes de dar de baja un equipo que contiene información municipal, ¿qué debe hacerse?",
+      "options": [
+        "Realizar un borrado seguro de los soportes o destruirlos",
+        "Vaciar la papelera de reciclaje",
+        "Cambiar el nombre del equipo en el inventario"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Eliminar archivos o vaciar la papelera no impide recuperarlos. Los soportes deben borrarse de forma segura o destruirse, dejando constancia de ello.",
+      "source": "Real Decreto 311/2022 (ENS) y NIST SP 800-88 Rev. 2",
+      "reference": "RD 311/2022, anexo II, mp.si.5; SP 800-88r2, apdo. 4.6 (documentación)",
+      "tags": [
+        "inventario",
+        "borrado seguro",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T37-0001",
+      "topicNumber": 37,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué norma regula la accesibilidad de los sitios web y aplicaciones móviles del sector público en España?",
+      "options": [
+        "El Real Decreto 4/2010",
+        "El Real Decreto 1112/2018",
+        "El Real Decreto 203/2021"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El Real Decreto 1112/2018, de 7 de septiembre, transpone la Directiva (UE) 2016/2102 sobre accesibilidad de sitios web y aplicaciones móviles del sector público.",
+      "source": "Real Decreto 1112/2018, de 7 de septiembre, sobre accesibilidad de sitios web y aplicaciones móviles del sector público",
+      "reference": "Artículo 1 y disposición final tercera",
+      "tags": [
+        "accesibilidad",
+        "normativa",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T38-0001",
+      "topicNumber": 38,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Según el considerando 26 del RGPD, ¿qué diferencia a los datos anonimizados de los seudonimizados?",
+      "options": [
+        "Ninguna: ambos quedan fuera del RGPD",
+        "Los seudonimizados quedan fuera del RGPD y los anonimizados no",
+        "Los anonimizados dejan de ser datos personales y los seudonimizados lo siguen siendo"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Los datos seudonimizados pueden volver a atribuirse a una persona usando información adicional, por lo que el RGPD los considera datos personales. El TJUE (asunto C-413/23 P) ha matizado que pueden no serlo para un tercero que no disponga de medios razonables para identificar a la persona.",
+      "source": "Reglamento (UE) 2016/679 (RGPD) y STJUE de 4 de septiembre de 2025, SEPD/JUR, C-413/23 P",
+      "reference": "RGPD, considerando 26 y art. 4.5; sentencia, apartados 82 y 86",
+      "tags": [
+        "RGPD",
+        "anonimización",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T08-0003",
+      "topicNumber": 8,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Un equipo tiene la dirección 192.168.10.70 con máscara 255.255.255.192. ¿Cuál es la dirección de su red?",
+      "options": [
+        "192.168.10.0",
+        "192.168.10.64",
+        "192.168.10.128"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La máscara /26 divide la red en bloques de 64 direcciones: 0, 64, 128 y 192. La dirección .70 pertenece al bloque que va de .64 a .127.",
+      "source": "RFC 4632 (CIDR) y RFC 950 (Internet Standard Subnetting Procedure)",
+      "reference": "RFC 4632, tabla de prefijos (/26); RFC 950, AND de dirección y máscara",
+      "tags": [
+        "subredes",
+        "cálculo",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0002",
+      "topicNumber": 17,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Se crea un RAID 5 con cuatro discos de 4 TB. ¿Qué capacidad útil aproximada se obtiene?",
+      "options": [
+        "12 TB",
+        "16 TB",
+        "8 TB"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "RAID 5 dedica a la paridad el equivalente a un disco: (4 - 1) x 4 TB = 12 TB. Con RAID 6 serían 8 TB.",
+      "source": "IBM Documentation, Disk array capacities",
+      "reference": "Fórmulas de capacidad de RAID 5 y RAID 6",
+      "tags": [
+        "RAID",
+        "cálculo",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T05-0002",
+      "topicNumber": 5,
+      "type": "practical",
+      "difficulty": "easy",
+      "statement": "La orden ls -l muestra los permisos -rwxr-x--- para un archivo. ¿Qué valor octal les corresponde?",
+      "options": [
+        "755",
+        "740",
+        "750"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Propietario rwx = 7, grupo r-x = 5 y otros --- = 0.",
+      "source": "Manual de Linux, chmod(1)",
+      "reference": "Descripción del modo numérico",
+      "tags": [
+        "Linux",
+        "permisos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T16-0002",
+      "topicNumber": 16,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Se necesita listar los departamentos que no tienen ningún empleado. ¿Qué consulta es correcta?",
+      "options": [
+        "SELECT d.nombre FROM departamento d JOIN empleado e ON e.departamento_id = d.id WHERE e.id IS NULL",
+        "SELECT d.nombre FROM departamento d LEFT JOIN empleado e ON e.departamento_id = d.id WHERE e.id IS NULL",
+        "SELECT d.nombre FROM departamento d WHERE d.id NOT IN (SELECT e.id FROM empleado e)"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "LEFT JOIN conserva los departamentos sin coincidencias, con las columnas de empleado a NULL. Con JOIN esas filas desaparecen, y la tercera consulta compara con el identificador del empleado en lugar del de su departamento.",
+      "source": "Documentación de PostgreSQL, Table Expressions",
+      "reference": "Apartado 7.2.1, LEFT OUTER JOIN",
+      "tags": [
+        "SQL",
+        "JOIN",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0002",
+      "topicNumber": 22,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "¿Cuándo se ejecuta una tarea de cron definida como 30 2 * * 1 /opt/scripts/copia.sh?",
+      "options": [
+        "Todos los lunes a las 2:30",
+        "El día 1 de cada mes a las 2:30",
+        "Cada día a las 2:30 durante el mes de enero"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los campos son minuto, hora, día del mes, mes y día de la semana. El último vale 1, que corresponde al lunes.",
+      "source": "Manual de Linux, crontab(5)",
+      "reference": "Tabla de campos de fecha y hora",
+      "tags": [
+        "cron",
+        "Linux",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0002",
+      "topicNumber": 7,
+      "type": "practical",
+      "difficulty": "easy",
+      "statement": "Un usuario no puede abrir páginas web por su nombre, pero el ping a 8.8.8.8 responde correctamente. ¿Qué conviene revisar primero?",
+      "options": [
+        "El cable de red del equipo",
+        "La puerta de enlace predeterminada",
+        "La configuración y el funcionamiento del DNS"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Si hay respuesta desde una dirección externa, el cableado, la dirección IP y la puerta de enlace funcionan. Lo que falla es la resolución de nombres.",
+      "source": "Red Hat, DNS name resolution troubleshooting tools",
+      "reference": "Comparación de ping por nombre y por dirección IP",
+      "tags": [
+        "DNS",
+        "diagnóstico",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T18-0002",
+      "topicNumber": 18,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Se hace una copia completa el domingo y copias incrementales de lunes a sábado, siempre de noche. El servidor falla el miércoles por la mañana. ¿Qué copias hay que restaurar?",
+      "options": [
+        "Solo la del martes",
+        "La completa del domingo y las incrementales del lunes y del martes",
+        "La completa del domingo y la incremental del martes"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Cada incremental contiene solo los cambios desde la copia anterior, así que se necesita la cadena entera. Con copias diferenciales bastarían la del domingo y la del martes.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "reference": "Apartado 5.1.2, copias incrementales y diferenciales",
+      "tags": [
+        "copias de seguridad",
+        "restauración",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T10-0002",
+      "topicNumber": 10,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Dos equipos conectados al mismo conmutador de capa 2 están en las VLAN 10 y 20. ¿Qué hace falta para que se comuniquen?",
+      "options": [
+        "Un router o un conmutador de capa 3 que enrute entre las VLAN",
+        "Conectarlos a puertos contiguos del conmutador",
+        "Activar STP en ambos puertos"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Cada VLAN es un dominio de difusión independiente. El tráfico entre ellas necesita un equipo que enrute en la capa 3.",
+      "source": "Cisco, documentación de soporte sobre enrutamiento entre VLAN (documento 41260)",
+      "reference": "Introducción",
+      "tags": [
+        "VLAN",
+        "enrutamiento",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0002",
+      "topicNumber": 28,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Un usuario avisa de que sus archivos han cambiado de extensión y aparece una nota de rescate. ¿Cuál es la primera medida técnica adecuada?",
+      "options": [
+        "Pagar el rescate para recuperar los archivos cuanto antes",
+        "Restaurar la copia de seguridad en el mismo equipo sin desconectarlo",
+        "Aislar el equipo de la red y notificar el incidente"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Lo primero es contener la propagación y activar el procedimiento de respuesta. Restaurar sobre un equipo comprometido puede volver a cifrar los datos.",
+      "source": "INCIBE, Servicio antiransomware",
+      "reference": "Pasos de respuesta y reporte del incidente",
+      "tags": [
+        "ransomware",
+        "incidentes",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T32-0002",
+      "topicNumber": 32,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Un servicio tiene un RTO de 4 horas y un RPO de 1 hora. Se hacen copias cada 30 minutos y, en la última prueba, la restauración completa tardó 6 horas. ¿Qué se concluye?",
+      "options": [
+        "Se cumplen ambos objetivos",
+        "Se cumple el RPO, pero no el RTO",
+        "Se cumple el RTO, pero no el RPO"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Con copias cada 30 minutos la pérdida máxima es inferior a 1 hora, así que se cumple el RPO. La restauración tarda 6 horas y supera el RTO de 4.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
+      "reference": "Apartado 3.2.1, definiciones de RTO y RPO",
+      "tags": [
+        "RPO",
+        "RTO",
+        "muestra"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,260 @@
+@import '@fontsource-variable/onest/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Components use only these names, so both themes are defined
+ * here and nowhere else.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f6f5fa;
+  --surface: #ffffff;
+  --raised: #f1eff8;
+  --ink: #1b1830;
+  --muted: #5f5b78;
+  --line: #e2dfec;
+  --control: #8a85a3;
+  --brand: #5b3fd9;
+  --brand-hover: #4a30bf;
+  --brand-ink: #4a30bf;
+  --brand-soft: #ece8fd;
+  --on-brand: #ffffff;
+  --good: #12946a;
+  --good-ink: #0b6b4c;
+  --good-soft: #e0f5ec;
+  --bad: #d63a4f;
+  --bad-ink: #ae2338;
+  --bad-soft: #fdeaec;
+  --warn-ink: #855000;
+  --warn-soft: #fdf1da;
+  --shadow: 0 1px 2px rgb(27 24 48 / 0.05), 0 8px 24px -16px rgb(27 24 48 / 0.18);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12101c;
+  --surface: #1b1829;
+  --raised: #262239;
+  --ink: #f0eefa;
+  --muted: #aba6c4;
+  --line: #322d49;
+  --control: #7a7496;
+  --brand: #6d50ec;
+  --brand-hover: #7c61f2;
+  --brand-ink: #b3a2ff;
+  --brand-soft: #2c2452;
+  --on-brand: #ffffff;
+  --good: #1fa67a;
+  --good-ink: #5fd6ab;
+  --good-soft: #14352b;
+  --bad: #e2566a;
+  --bad-ink: #ff96a4;
+  --bad-soft: #421c28;
+  --warn-ink: #f0bd62;
+  --warn-soft: #3a2b12;
+  --shadow: none;
+}
+
+@theme inline {
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Onest Variable', ui-sans-serif, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-soft: var(--warn-soft);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+  /* Focused by code to announce new content, not by the user. */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+  ::selection {
+    background: var(--brand-soft);
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-3xl px-4 pt-5 pb-8 md:px-8 md:pt-9;
+  }
+  .page-wide {
+    @apply mx-auto w-full max-w-5xl px-4 pt-5 pb-8 md:px-8 md:pt-9;
+  }
+  .page-title {
+    @apply text-[1.75rem] md:text-4xl;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-surface p-4 md:p-5;
+    box-shadow: var(--shadow);
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand text-on-brand enabled:hover:bg-brand-hover;
+  }
+  a.btn-primary {
+    @apply hover:bg-brand-hover;
+  }
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink hover:bg-raised;
+  }
+  .btn-quiet {
+    @apply text-brand-ink hover:bg-brand-soft;
+  }
+  .btn-danger {
+    @apply text-bad-ink hover:bg-bad-soft;
+  }
+  .btn-small {
+    @apply min-h-10 rounded-lg px-3 text-sm;
+  }
+  .btn-icon {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-40;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+  .hint {
+    @apply mt-1.5 text-sm text-muted;
+  }
+  /* 16px text keeps iOS from zooming in when a field gets focus. */
+  .field {
+    @apply block min-h-12 w-full rounded-xl border border-control bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted;
+  }
+  .field:focus {
+    @apply border-brand;
+  }
+  .check {
+    @apply size-5 shrink-0;
+    accent-color: var(--brand);
+  }
+  .tag {
+    @apply inline-flex items-center gap-1 rounded-md bg-raised px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-muted;
+  }
+  .tag-good {
+    @apply bg-good-soft text-good-ink;
+  }
+  .tag-bad {
+    @apply bg-bad-soft text-bad-ink;
+  }
+  .tag-warn {
+    @apply bg-warn-soft text-warn-ink;
+  }
+  .tag-brand {
+    @apply bg-brand-soft text-brand-ink;
+  }
+  .notice {
+    @apply rounded-xl px-4 py-3 text-sm;
+  }
+  .tabs {
+    @apply flex gap-1 overflow-x-auto rounded-xl bg-raised p-1;
+    scrollbar-width: none;
+  }
+  .tab {
+    @apply inline-flex min-h-10 flex-1 items-center justify-center rounded-lg px-3 text-sm font-semibold whitespace-nowrap text-muted transition-colors;
+  }
+  .tab-active {
+    @apply bg-surface text-ink;
+    box-shadow: var(--shadow);
+  }
+
+  /* The mark of an optical answer sheet, used wherever an answer is shown. */
+  .bubble {
+    @apply inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-control text-sm font-bold text-muted transition-colors duration-150;
+  }
+  .bubble-marked {
+    @apply border-brand bg-brand text-on-brand;
+  }
+  .bubble-good {
+    @apply border-good-ink bg-good-ink text-surface;
+  }
+  .bubble-bad {
+    @apply border-bad-ink bg-bad-ink text-surface;
+  }
+
+  .modal {
+    @apply m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-line bg-surface p-5 text-ink;
+  }
+  .modal::backdrop {
+    background: rgb(12 10 22 / 0.55);
+  }
+  /* Slides up from the bottom on phones. */
+  @media (width < 48rem) {
+    .modal-sheet {
+      @apply mb-0 w-full max-w-full rounded-b-none;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility enter {
+  animation: enter 0.22s ease-out both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

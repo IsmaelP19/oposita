@@ -1,0 +1,10 @@
+# Adds HTTPS to production:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.tls.yml up -d --build
+# Set HTTP_PORT=80 so that plain HTTP visits are redirected.
+services:
+  web:
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./frontend/nginx/https.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_CERTS_DIR:-./certs}:/etc/nginx/certs:ro

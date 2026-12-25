@@ -1,0 +1,651 @@
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { AppModule } from '../src/app.module.js';
+import { configureApp } from '../src/app.setup.js';
+import { AuthService } from '../src/auth/auth.service.js';
+import { ImportService } from '../src/import/import.service.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+import { SeedService } from '../src/seed/seed.service.js';
+import type { SessionView } from '../src/sessions/session-view.js';
+
+const PASSWORD = 'integration-test-password';
+
+let app: NestExpressApplication;
+let prisma: PrismaService;
+let oppositionId: string;
+let admin: ReturnType<typeof request.agent>;
+let student: ReturnType<typeof request.agent>;
+
+beforeAll(async () => {
+  const module = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+  app = module.createNestApplication<NestExpressApplication>();
+  configureApp(app);
+  await app.init();
+  prisma = app.get(PrismaService);
+  const auth = app.get(AuthService);
+  const seed = new SeedService(prisma, app.get(ImportService), auth);
+  await seed.seedMairena2026(true);
+  await seed.seedAdmin('admin@test.local', PASSWORD, 'Admin');
+  await auth.createUser(
+    { email: 'student@test.local', password: PASSWORD, displayName: 'Student' },
+    'USER',
+  );
+  ({ id: oppositionId } = await prisma.opposition.findFirstOrThrow());
+  admin = await signIn('admin@test.local');
+  student = await signIn('student@test.local');
+});
+
+afterAll(() => app.close());
+
+async function signIn(email: string) {
+  const agent = request.agent(app.getHttpServer());
+  await agent
+    .post('/api/auth/login')
+    .send({ email, password: PASSWORD })
+    .expect(200);
+  return agent;
+}
+
+async function start(
+  body: Record<string, unknown>,
+  agent = student,
+): Promise<SessionView> {
+  const response = await agent
+    .post('/api/sessions')
+    .send({ oppositionId, ...body })
+    .expect(201);
+  return response.body as SessionView;
+}
+
+async function correctIndexOf(sessionQuestionId: string): Promise<number> {
+  const { correctIndex } = await prisma.testSessionQuestion.findUniqueOrThrow({
+    where: { id: sessionQuestionId },
+  });
+  return correctIndex;
+}
+
+function answer(
+  session: SessionView,
+  questionId: string,
+  selectedIndex: number | null,
+  agent = student,
+) {
+  return agent
+    .put(`/api/sessions/${session.id}/questions/${questionId}/answer`)
+    .send({ selectedIndex });
+}
+
+describe('authentication', () => {
+  it('protects every route except the public ones', async () => {
+    const anonymous = request(app.getHttpServer());
+    await anonymous.get('/api/health').expect(200);
+    await anonymous.get('/api/auth/me').expect(401);
+    await anonymous.get('/api/oppositions').expect(401);
+    await anonymous.get(`/api/oppositions/${oppositionId}/study`).expect(401);
+    await anonymous.get('/api/admin/oppositions').expect(401);
+  });
+
+  it('keeps students out of the administration area', async () => {
+    await student.get('/api/admin/oppositions').expect(403);
+    await student
+      .post('/api/admin/imports')
+      .send({ oppositionId, file: {}, skipInvalid: true })
+      .expect(403);
+  });
+
+  it('answers the same for a wrong password and an unknown email', async () => {
+    const login = (email: string) =>
+      request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email, password: 'not-the-password' })
+        .expect(401);
+    const [wrong, unknown] = await Promise.all([
+      login('admin@test.local'),
+      login('nobody@test.local'),
+    ]);
+    expect(wrong.body).toEqual(unknown.body);
+  });
+
+  it('sets a hardened cookie and revokes it on logout', async () => {
+    const agent = request.agent(app.getHttpServer());
+    const response = await agent
+      .post('/api/auth/login')
+      .set('X-Forwarded-Proto', 'https')
+      .send({ email: 'student@test.local', password: PASSWORD })
+      .expect(200);
+    const [cookie] = response.headers['set-cookie'] as unknown as string[];
+    expect(cookie).toMatch(/HttpOnly/);
+    expect(cookie).toMatch(/SameSite=Strict/);
+    expect(cookie).toMatch(/Secure/);
+    expect(response.body).not.toHaveProperty('passwordHash');
+
+    const token = cookie.split(';')[0];
+    const withToken = () =>
+      request(app.getHttpServer()).get('/api/auth/me').set('Cookie', token);
+    await withToken().expect(200);
+    await request(app.getHttpServer())
+      .post('/api/auth/logout')
+      .set('Cookie', token)
+      .expect(204);
+    await withToken().expect(401);
+  });
+
+  it('keeps registration closed by default', async () => {
+    await request(app.getHttpServer())
+      .post('/api/auth/register')
+      .send({
+        email: 'new@test.local',
+        password: PASSWORD,
+        displayName: 'New',
+      })
+      .expect(403);
+  });
+});
+
+describe('seed', () => {
+  it('creates the official syllabus and exam format', async () => {
+    const { body } = await student
+      .get(`/api/oppositions/${oppositionId}/study`)
+      .expect(200);
+    expect(body.topics).toHaveLength(38);
+    expect(body.topics[14].title).toBe('Virtualización de puestos de usuario');
+    expect(body.exams[0]).toMatchObject({
+      passScore: 5,
+      penaltyNumerator: 1,
+      penaltyDenominator: 3,
+      sections: [{ questionCount: 40 }, { questionCount: 10 }],
+    });
+  });
+});
+
+describe('practice test', () => {
+  it('reveals each solution only after answering, and only once', async () => {
+    const session = await start({ mode: 'RANDOM', questionCount: 3 });
+    expect(session.questions).toHaveLength(3);
+    expect(session.questions.every((q) => q.correction === null)).toBe(true);
+    expect(JSON.stringify(session)).not.toContain('correctIndex');
+
+    const [question] = session.questions;
+    const correct = await correctIndexOf(question.id);
+    const wrong = (correct + 1) % 3;
+    const first = await answer(session, question.id, wrong).expect(200);
+    expect(first.body.correction).toMatchObject({
+      isCorrect: false,
+      correctIndex: correct,
+    });
+    // Changing the answer afterwards has no effect.
+    const second = await answer(session, question.id, correct).expect(200);
+    expect(second.body).toEqual(first.body);
+
+    const { body } = await student.get(`/api/sessions/${session.id}`);
+    expect(body.questions[0].correction).not.toBeNull();
+    expect(body.questions[1].correction).toBeNull();
+  });
+
+  it('counts simultaneous taps on the same question once', async () => {
+    const session = await start({ mode: 'RANDOM', questionCount: 1 });
+    const [question] = session.questions;
+    const progress = () =>
+      prisma.userQuestionProgress.findFirst({
+        where: {
+          questionId: question.questionId!,
+          user: { email: 'student@test.local' },
+        },
+      });
+    const total = (row: Awaited<ReturnType<typeof progress>>) =>
+      (row?.correctCount ?? 0) + (row?.wrongCount ?? 0);
+    const before = total(await progress());
+    await Promise.all(
+      [0, 1, 2, 0, 1].map((index) =>
+        answer(session, question.id, index).expect(200),
+      ),
+    );
+    expect(total(await progress())).toBe(before + 1);
+  });
+
+  it('limits a topic test to the chosen topics', async () => {
+    const topics = await prisma.topic.findMany({
+      where: { number: { in: [8, 17] } },
+    });
+    const session = await start({
+      mode: 'TOPICS',
+      topicIds: topics.map((topic) => topic.id),
+      questionCount: 50,
+      randomOrder: false,
+    });
+    const numbers = session.questions.map((q) => q.topicNumber);
+    expect(numbers).toEqual([8, 8, 8, 17, 17]);
+  });
+
+  it('rejects invalid requests', async () => {
+    const bad = (body: object) =>
+      student
+        .post('/api/sessions')
+        .send({ oppositionId, ...body })
+        .expect(400);
+    await bad({ mode: 'TOPICS', topicIds: [], questionCount: 5 });
+    await bad({ mode: 'RANDOM' });
+    await bad({ mode: 'RANDOM', questionCount: 0 });
+    await bad({ mode: 'NOPE', questionCount: 5 });
+    await bad({ mode: 'RANDOM', questionCount: 5, extra: true });
+  });
+
+  it('hides sessions from other users', async () => {
+    const session = await start({ mode: 'RANDOM', questionCount: 1 });
+    await admin.get(`/api/sessions/${session.id}`).expect(404);
+    await admin.post(`/api/sessions/${session.id}/finish`).expect(404);
+    await admin.post(`/api/sessions/${session.id}/abandon`).expect(409);
+    await answer(session, session.questions[0].id, 0, admin).expect(404);
+  });
+});
+
+describe('practical case', () => {
+  const name = 'Red de una sede';
+  const question = (externalId: string, casePosition?: number) => ({
+    externalId,
+    topicNumber: 8,
+    type: 'practical',
+    difficulty: 'easy',
+    statement: `Pregunta del supuesto ${externalId}`,
+    options: ['Una', 'Dos', 'Tres'],
+    correctOptionIndex: 0,
+    source: 'Examen de prueba',
+    ...(casePosition && { caseName: name, casePosition }),
+  });
+  const load = (questions: object[]) =>
+    admin
+      .post('/api/admin/imports')
+      .send({
+        oppositionId,
+        skipInvalid: false,
+        file: {
+          schemaVersion: 1,
+          oppositionSlug: 'mairena-informatica-2026',
+          questions,
+        },
+      })
+      .expect((response) => expect(response.status).toBeLessThan(300));
+  const cases = async () =>
+    (await student.get(`/api/oppositions/${oppositionId}/study`).expect(200))
+      .body.cases;
+
+  afterAll(() =>
+    prisma.question.deleteMany({
+      where: { externalId: { startsWith: 'CASE-' } },
+    }),
+  );
+
+  it('presents the whole case in order and tracks its progress', async () => {
+    expect(await cases()).toEqual([]);
+    // The order of the case differs from the order of the identifiers.
+    await load([
+      question('CASE-A', 3),
+      question('CASE-B', 1),
+      question('CASE-C', 2),
+      question('CASE-D'),
+    ]);
+    const listed = {
+      name,
+      source: 'Examen de prueba',
+      questionCount: 3,
+      newCount: 3,
+      failedCount: 0,
+    };
+    expect(await cases()).toEqual([listed]);
+
+    const session = await start({ mode: 'CASE', caseName: name });
+    expect(session.title).toBe(name);
+    expect(session.questions.map((q) => q.statement.slice(-1))).toEqual([
+      'B',
+      'C',
+      'A',
+    ]);
+    expect(JSON.stringify(session)).not.toContain('correctIndex');
+
+    const [first] = session.questions;
+    const wrong = ((await correctIndexOf(first.id)) + 1) % 3;
+    const { body } = await answer(session, first.id, wrong).expect(200);
+    expect(body.correction.isCorrect).toBe(false);
+    expect(await cases()).toEqual([{ ...listed, newCount: 2, failedCount: 1 }]);
+
+    await prisma.question.updateMany({
+      where: { externalId: 'CASE-C' },
+      data: { isActive: false },
+    });
+    const shorter = await start({ mode: 'CASE', caseName: name });
+    expect(shorter.questions).toHaveLength(2);
+  });
+
+  it('rejects a missing or unknown case', async () => {
+    const create = (body: object) =>
+      student
+        .post('/api/sessions')
+        .send({ oppositionId, mode: 'CASE', ...body });
+    await create({}).expect(400);
+    await create({ caseName: 'No existe' }).expect(404);
+  });
+});
+
+describe('mock exam', () => {
+  it('follows the official format, hides solutions and applies the penalty', async () => {
+    const session = await start({ mode: 'EXAM' });
+    expect(session.questions).toHaveLength(50);
+    expect(
+      session.questions.slice(0, 40).every((q) => q.type === 'THEORETICAL'),
+    ).toBe(true);
+    expect(
+      session.questions.slice(40).every((q) => q.type === 'PRACTICAL'),
+    ).toBe(true);
+    expect(new Set(session.questions.map((q) => q.questionId)).size).toBe(50);
+
+    // 30 right, 9 wrong, 11 blank: (30 - 3) / 50 * 10 = 5.4
+    for (const [index, question] of session.questions.entries()) {
+      if (index >= 39) break;
+      const correct = await correctIndexOf(question.id);
+      const { body } = await answer(
+        session,
+        question.id,
+        index < 30 ? correct : (correct + 1) % 3,
+      ).expect(200);
+      expect(body.correction).toBeNull();
+    }
+    // An answer can be changed, and cleared again.
+    const last = session.questions[49].id;
+    await answer(session, last, 1).expect(200);
+    await answer(session, last, null).expect(200);
+
+    const open = await student.get(`/api/sessions/${session.id}`).expect(200);
+    expect(JSON.stringify(open.body)).not.toContain('correctIndex');
+    expect(open.body.questions[0].selectedIndex).not.toBeNull();
+
+    const url = `/api/sessions/${session.id}/finish`;
+    const { body } = await student.post(url).expect(200);
+    expect(body).toMatchObject({
+      status: 'COMPLETED',
+      correctCount: 30,
+      wrongCount: 9,
+      blankCount: 11,
+      score: 5.4,
+      passed: true,
+    });
+    expect(body.questions[49].correction).not.toBeNull();
+
+    // Submitting twice must not count the answers twice.
+    const before = await prisma.userQuestionProgress.aggregate({
+      _sum: { correctCount: true, wrongCount: true, blankCount: true },
+    });
+    await student.post(url).expect(200);
+    const after = await prisma.userQuestionProgress.aggregate({
+      _sum: { correctCount: true, wrongCount: true, blankCount: true },
+    });
+    expect(after).toEqual(before);
+    await answer(session, last, 1).expect(409);
+  });
+
+  it('submits an exam whose time ran out', async () => {
+    const session = await start({ mode: 'EXAM' });
+    const question = session.questions[0];
+    await answer(session, question.id, await correctIndexOf(question.id));
+    const deadlineAt = new Date(Date.now() - 60_000);
+    await prisma.testSession.update({
+      where: { id: session.id },
+      data: { deadlineAt },
+    });
+    await answer(session, question.id, 0).expect(409);
+    const { body } = await student.get(`/api/sessions/${session.id}`);
+    expect(body).toMatchObject({
+      status: 'COMPLETED',
+      correctCount: 1,
+      blankCount: 49,
+      finishedAt: deadlineAt.toISOString(),
+    });
+  });
+
+  it('refuses to build an incomplete exam', async () => {
+    const { body: detail } = await admin
+      .get(`/api/admin/oppositions/${oppositionId}`)
+      .expect(200);
+    const { id: _id, ...exam } = detail.exams[0];
+    const created = await admin
+      .post(`/api/admin/oppositions/${oppositionId}/exams`)
+      .send({
+        ...exam,
+        name: 'Demasiado largo',
+        isDefault: false,
+        sections: [{ ...exam.sections[0], questionCount: 300 }],
+      })
+      .expect(201);
+    const { body } = await student
+      .post('/api/sessions')
+      .send({
+        oppositionId,
+        mode: 'EXAM',
+        examConfigurationId: created.body.id,
+      })
+      .expect(409);
+    expect(body.code).toBe('NOT_ENOUGH_QUESTIONS');
+    await admin.delete(`/api/admin/exams/${created.body.id}`).expect(204);
+  });
+});
+
+describe('review of mistakes', () => {
+  it('collects failed questions and releases them after three right answers', async () => {
+    const agent = admin; // No history yet.
+    await agent
+      .post('/api/sessions')
+      .send({ oppositionId, mode: 'REVIEW', questionCount: 10 })
+      .expect(409);
+
+    const practice = await start({ mode: 'RANDOM', questionCount: 1 }, agent);
+    const [failed] = practice.questions;
+    const correct = await correctIndexOf(failed.id);
+    await answer(practice, failed.id, (correct + 1) % 3, agent).expect(200);
+
+    for (let round = 0; round < 3; round++) {
+      const review = await start({ mode: 'REVIEW', questionCount: 10 }, agent);
+      expect(review.questions.map((q) => q.questionId)).toEqual([
+        failed.questionId,
+      ]);
+      const [question] = review.questions;
+      await answer(
+        review,
+        question.id,
+        await correctIndexOf(question.id),
+        agent,
+      ).expect(200);
+    }
+    await agent
+      .post('/api/sessions')
+      .send({ oppositionId, mode: 'REVIEW', questionCount: 10 })
+      .expect(409);
+    const { body } = await agent
+      .get(`/api/oppositions/${oppositionId}/my-questions?filter=CONSOLIDATED`)
+      .expect(200);
+    expect(body.items).toHaveLength(1);
+    expect(body.items[0]).toMatchObject({ correctCount: 3, wrongCount: 1 });
+  });
+});
+
+describe('question bank', () => {
+  const file = (questions: unknown[]) => ({
+    schemaVersion: 1,
+    oppositionSlug: 'mairena-informatica-2026',
+    questions,
+  });
+  const question = {
+    externalId: 'E2E-1',
+    topicNumber: 17,
+    type: 'theoretical',
+    difficulty: 'medium',
+    statement: 'Pregunta de integración',
+    options: ['uno', 'dos', 'tres'],
+    correctOptionIndex: 0,
+    explanation: 'Porque sí.',
+  };
+
+  it('previews without writing, then imports, updates and skips', async () => {
+    const send = (path: string, questions: unknown[], skipInvalid?: boolean) =>
+      admin
+        .post(`/api/admin/imports${path}`)
+        .send({ oppositionId, file: file(questions), skipInvalid });
+
+    const preview = await send('/preview', [question]).expect(200);
+    expect(preview.body.summary).toMatchObject({ CREATE: 1, INVALID: 0 });
+    expect(
+      await prisma.question.count({ where: { externalId: 'E2E-1' } }),
+    ).toBe(0);
+
+    const invalid = { ...question, externalId: 'E2E-2', topicNumber: 99 };
+    await send('', [question, invalid], false).expect(400);
+    expect(
+      await prisma.question.count({ where: { externalId: 'E2E-1' } }),
+    ).toBe(0);
+
+    const first = await send('', [question, invalid], true).expect(200);
+    expect(first.body).toMatchObject({ CREATE: 1, INVALID: 1 });
+
+    const second = await send(
+      '',
+      [
+        { ...question, explanation: 'Mejor explicada.' },
+        { ...question, externalId: 'E2E-3' },
+      ],
+      false,
+    ).expect(200);
+    expect(second.body).toMatchObject({ UPDATE: 1, DUPLICATE: 1, CREATE: 0 });
+
+    const third = await send(
+      '',
+      [{ ...question, explanation: 'Mejor explicada.' }],
+      false,
+    ).expect(200);
+    expect(third.body).toMatchObject({ UNCHANGED: 1 });
+  });
+
+  it('keeps past results intact when a question is edited or deleted', async () => {
+    const stored = await prisma.question.findFirstOrThrow({
+      where: { externalId: 'E2E-1' },
+    });
+    const session = await start(
+      { mode: 'TOPICS', topicIds: [stored.topicId], questionCount: 50 },
+      student,
+    );
+    const shown = session.questions.find((q) => q.questionId === stored.id)!;
+    await answer(session, shown.id, await correctIndexOf(shown.id));
+    await student.post(`/api/sessions/${session.id}/finish`).expect(200);
+    const read = async () => {
+      const { body } = await student.get(`/api/sessions/${session.id}`);
+      const view = body as SessionView;
+      return {
+        correctCount: view.correctCount,
+        question: view.questions.find((q) => q.id === shown.id)!,
+      };
+    };
+    const before = await read();
+    expect(before.question.correction?.isCorrect).toBe(true);
+
+    const { body: detail } = await admin.get(
+      `/api/admin/questions/${stored.id}`,
+    );
+    await admin
+      .put(`/api/admin/questions/${stored.id}`)
+      .send({
+        topicId: detail.topicId,
+        externalId: detail.externalId,
+        type: detail.type,
+        difficulty: detail.difficulty,
+        statement: 'Enunciado cambiado',
+        options: ['x', 'y', 'z'],
+        correctOptionIndex: 2,
+        tags: [],
+        shuffleOptions: true,
+        isActive: true,
+      })
+      .expect(200);
+    expect(await read()).toEqual(before);
+
+    await admin.delete(`/api/admin/questions/${stored.id}`).expect(204);
+    const after = await read();
+    expect(after.correctCount).toBe(before.correctCount);
+    expect(after.question).toEqual({
+      ...before.question,
+      questionId: null,
+    });
+  });
+
+  it('rejects duplicates and wrong option counts created by hand', async () => {
+    const existing = await prisma.question.findFirstOrThrow({
+      where: { externalId: 'SAMPLE-T17-0001' },
+      include: { options: { orderBy: { position: 'asc' } } },
+    });
+    const body = {
+      topicId: existing.topicId,
+      type: 'THEORETICAL',
+      difficulty: 'EASY',
+      statement: existing.statement.toUpperCase(),
+      options: existing.options.map((option) => option.text),
+      correctOptionIndex: 0,
+      tags: [],
+      shuffleOptions: true,
+      isActive: true,
+    };
+    const duplicate = await admin
+      .post('/api/admin/questions')
+      .send(body)
+      .expect(409);
+    expect(duplicate.body.code).toBe('DUPLICATE_QUESTION');
+    await admin
+      .post('/api/admin/questions')
+      .send({ ...body, statement: 'Otra', options: ['a', 'b'] })
+      .expect(400);
+  });
+
+  it('does not delete a topic that has questions', async () => {
+    const topic = await prisma.topic.findFirstOrThrow({ where: { number: 1 } });
+    await admin.delete(`/api/admin/topics/${topic.id}`).expect(409);
+  });
+});
+
+describe('statistics', () => {
+  it('matches the answers given', async () => {
+    const answered = await prisma.testSessionQuestion.groupBy({
+      by: ['isCorrect'],
+      where: {
+        isCorrect: { not: null },
+        session: { user: { email: 'student@test.local' } },
+        topicId: { not: null },
+      },
+      _count: true,
+    });
+    const count = (value: boolean) =>
+      answered.find((row) => row.isCorrect === value)?._count ?? 0;
+    const [{ body: dashboard }, { body: statistics }] = await Promise.all([
+      student.get(`/api/oppositions/${oppositionId}/dashboard`).expect(200),
+      student.get(`/api/oppositions/${oppositionId}/statistics`).expect(200),
+    ]);
+    expect(dashboard.totals).toMatchObject({
+      correctAnswers: count(true),
+      wrongAnswers: count(false),
+    });
+    // 5.4 and the expired exam with one right answer (0.2).
+    expect(dashboard.exams).toEqual({ count: 2, averageScore: 2.8 });
+    expect(statistics.exams).toHaveLength(2);
+    const daily = statistics.daily as { correct: number; wrong: number }[];
+    expect(daily.reduce((sum, day) => sum + day.correct, 0)).toBe(count(true));
+  });
+
+  it('toggles bookmarks and builds a test from them', async () => {
+    const { id } = await prisma.question.findFirstOrThrow({
+      where: { externalId: 'SAMPLE-T01-0001' },
+    });
+    await student.put(`/api/bookmarks/${id}`).expect(204);
+    await student.put(`/api/bookmarks/${id}`).expect(204);
+    const session = await start({ mode: 'BOOKMARKS', questionCount: 10 });
+    expect(session.questions).toHaveLength(1);
+    expect(session.questions[0].bookmarked).toBe(true);
+    await student.delete(`/api/bookmarks/${id}`).expect(204);
+  });
+});

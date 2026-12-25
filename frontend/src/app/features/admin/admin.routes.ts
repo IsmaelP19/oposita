@@ -1,0 +1,58 @@
+import type { Routes } from '@angular/router';
+import { OppositionStore } from './opposition.store';
+
+export const adminRoutes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./oppositions.page').then((m) => m.OppositionsPage),
+  },
+  {
+    path: 'oposiciones/nueva',
+    title: 'Nueva oposición',
+    loadComponent: () => import('./new-opposition.page').then((m) => m.NewOppositionPage),
+  },
+  {
+    path: 'oposiciones/:id',
+    providers: [OppositionStore],
+    loadComponent: () => import('./opposition.layout').then((m) => m.OppositionLayout),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'preguntas' },
+      {
+        path: 'preguntas',
+        title: 'Preguntas',
+        loadComponent: () => import('./questions.page').then((m) => m.QuestionsPage),
+      },
+      {
+        path: 'preguntas/nueva',
+        title: 'Nueva pregunta',
+        loadComponent: () => import('./question-form.page').then((m) => m.QuestionFormPage),
+      },
+      {
+        path: 'preguntas/:questionId',
+        title: 'Editar pregunta',
+        loadComponent: () => import('./question-form.page').then((m) => m.QuestionFormPage),
+      },
+      {
+        path: 'importar',
+        title: 'Importar preguntas',
+        loadComponent: () => import('./import.page').then((m) => m.ImportPage),
+      },
+      {
+        path: 'temas',
+        title: 'Temas',
+        loadComponent: () => import('./topics.page').then((m) => m.TopicsPage),
+      },
+      {
+        path: 'simulacros',
+        title: 'Simulacros',
+        loadComponent: () => import('./exams.page').then((m) => m.ExamsPage),
+      },
+      {
+        path: 'datos',
+        title: 'Datos de la oposición',
+        loadComponent: () => import('./opposition-data.page').then((m) => m.OppositionDataPage),
+      },
+    ],
+  },
+];

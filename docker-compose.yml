@@ -1,0 +1,85 @@
+# Development environment. Start everything with live reload:
+#   docker compose up --build --watch
+# or only the database, to run the API and the client on the host:
+#   docker compose up -d db
+# For production see docker-compose.prod.yml.
+name: oposita-dev
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      POSTGRES_DB: ${POSTGRES_DB:?Copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5442}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: backend
+      target: migrate
+    env_file: .env
+    environment:
+      DATABASE_URL: &database-url postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build:
+      context: backend
+      target: dev
+    env_file: .env
+    environment:
+      DATABASE_URL: *database-url
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    develop:
+      watch:
+        - action: sync
+          path: backend/src
+          target: /app/src
+          ignore:
+            - generated/
+        - action: rebuild
+          path: backend/package-lock.json
+        - action: rebuild
+          path: backend/prisma
+
+  web:
+    build:
+      context: frontend
+      target: dev
+    environment:
+      API_URL: http://api:3000
+    ports:
+      - "127.0.0.1:4200:4200"
+    depends_on:
+      - api
+    develop:
+      watch:
+        - action: sync
+          path: frontend/src
+          target: /app/src
+        - action: sync
+          path: frontend/public
+          target: /app/public
+        - action: rebuild
+          path: frontend/package-lock.json
+        - action: rebuild
+          path: frontend/angular.json
+
+volumes:
+  db-data:
