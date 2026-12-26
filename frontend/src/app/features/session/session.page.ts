@@ -32,6 +32,10 @@ import { QuestionOptions } from './question-options';
 const MAX_SEGMENTS = 60;
 const LOW_TIME_MS = 5 * 60_000;
 
+const isOpen = (question: SessionQuestion) => question.selectedIndex === null;
+/** Neither answered nor skipped. */
+const isNew = (question: SessionQuestion) => isOpen(question) && !question.leftBlank;
+
 /** Takes a test: practice, corrected as you go, or a mock exam. */
 @Component({
   selector: 'app-session-page',
@@ -80,28 +84,15 @@ const LOW_TIME_MS = 5 * 60_000;
               >
                 {{ clock() }}
               </span>
-              <button
-                type="button"
-                class="btn-icon"
-                aria-label="Hoja de respuestas"
-                (click)="sheet.showModal()"
-              >
-                <app-icon name="sheet" class="size-6" />
-              </button>
-            } @else if (question(); as question) {
-              @if (question.questionId) {
-                <button
-                  type="button"
-                  class="btn-icon"
-                  [class.!text-brand-ink]="question.bookmarked"
-                  [attr.aria-pressed]="question.bookmarked"
-                  aria-label="Favorita"
-                  (click)="toggleBookmark(question)"
-                >
-                  <app-icon name="bookmark" class="size-6" [filled]="question.bookmarked" />
-                </button>
-              }
             }
+            <button
+              type="button"
+              class="btn-icon"
+              aria-label="Hoja de respuestas"
+              (click)="sheet.showModal()"
+            >
+              <app-icon name="sheet" class="size-6" />
+            </button>
           </div>
           @if (test.totalQuestions <= maxSegments) {
             <div class="mx-auto flex max-w-3xl gap-0.5 px-3 pb-2.5 md:px-8" aria-hidden="true">
@@ -143,7 +134,7 @@ const LOW_TIME_MS = 5 * 60_000;
                   <span class="tag max-w-full !whitespace-normal">
                     {{ current.topicNumber }}. {{ current.topicTitle }}
                   </span>
-                  @if (!test.immediateFeedback && current.questionId) {
+                  @if (current.questionId) {
                     <button
                       type="button"
                       class="btn-icon ml-auto -my-2"
@@ -206,13 +197,16 @@ const LOW_TIME_MS = 5 * 60_000;
               >
                 <app-icon name="back" />
               </button>
-              @if (index() < test.totalQuestions - 1) {
+              @if (nextIndex(); as target) {
                 <button
                   #next
                   type="button"
-                  class="btn btn-primary flex-1"
-                  [disabled]="test.immediateFeedback && !question.correction"
-                  (click)="go(index() + 1)"
+                  class="btn flex-1"
+                  [class]="
+                    test.immediateFeedback && !question.correction ? 'btn-secondary' : 'btn-primary'
+                  "
+                  [disabled]="pending() !== null"
+                  (click)="go(target)"
                 >
                   Siguiente
                 </button>
@@ -221,16 +215,10 @@ const LOW_TIME_MS = 5 * 60_000;
                   #next
                   type="button"
                   class="btn btn-primary flex-1"
-                  [disabled]="finishing() || (test.immediateFeedback && !question.correction)"
+                  [disabled]="finishing() || pending() !== null"
                   (click)="requestFinish()"
                 >
-                  {{
-                    finishing()
-                      ? 'Corrigiendo…'
-                      : test.immediateFeedback
-                        ? 'Ver resultado'
-                        : 'Entregar'
-                  }}
+                  {{ finishing() ? 'Corrigiendo…' : finishLabel() }}
                 </button>
               }
             </div>
@@ -262,7 +250,8 @@ const LOW_TIME_MS = 5 * 60_000;
         </button>
       </div>
       <p class="text-sm text-muted">
-        {{ answeredCount() }} respondidas, {{ blankCount() }} en blanco
+        {{ answeredCount() }} respondidas, {{ blankCount() }}
+        {{ session()?.immediateFeedback ? 'sin responder' : 'en blanco' }}
       </p>
       <div class="mt-4 max-h-[50dvh] space-y-4 overflow-y-auto p-1">
         @for (section of sheetSections(); track $index) {
@@ -275,17 +264,13 @@ const LOW_TIME_MS = 5 * 60_000;
                 <li>
                   <button
                     type="button"
-                    class="bubble tabular !size-11 {{
-                      item.selectedIndex === null ? '' : 'bubble-marked'
-                    }}"
+                    class="bubble tabular !size-11 {{ sheetState(item).style }}"
                     [class.outline-3]="item.position === index()"
                     [class.outline-offset-1]="item.position === index()"
                     [class.outline-ink]="item.position === index()"
                     [attr.aria-current]="item.position === index() ? 'true' : null"
                     [attr.aria-label]="
-                      'Pregunta ' +
-                      (item.position + 1) +
-                      (item.selectedIndex === null ? ', en blanco' : ', respondida')
+                      'Pregunta ' + (item.position + 1) + ', ' + sheetState(item).label
                     "
                     (click)="sheet.close(); go(item.position)"
                   >
@@ -303,7 +288,7 @@ const LOW_TIME_MS = 5 * 60_000;
         [disabled]="finishing()"
         (click)="sheet.close(); requestFinish()"
       >
-        Entregar
+        {{ finishLabel() }}
       </button>
     </dialog>
 
@@ -352,6 +337,16 @@ const LOW_TIME_MS = 5 * 60_000;
     </app-confirm-dialog>
 
     <app-confirm-dialog
+      #confirmBlanks
+      heading="¿Terminar el test?"
+      confirmLabel="Terminar"
+      cancelLabel="Volver a ellas"
+    >
+      Te quedan {{ blankLabel() }} sin responder. Contarán en blanco, y las que hayas saltado irán a
+      Errores para que las repases.
+    </app-confirm-dialog>
+
+    <app-confirm-dialog
       #confirmAbandon
       heading="¿Abandonar el test?"
       confirmLabel="Abandonar"
@@ -378,6 +373,7 @@ export class SessionPage {
   private readonly statement = viewChild<ElementRef<HTMLElement>>('statement');
   private readonly next = viewChild<ElementRef<HTMLButtonElement>>('next');
   private readonly confirmFinish = viewChild.required<ConfirmDialog>('confirmFinish');
+  private readonly confirmBlanks = viewChild.required<ConfirmDialog>('confirmBlanks');
   private readonly confirmAbandon = viewChild.required<ConfirmDialog>('confirmAbandon');
 
   /** Server time minus device time, measured when the test loads. */
@@ -403,7 +399,7 @@ export class SessionPage {
   private positioned = false;
 
   protected readonly answeredCount = computed(
-    () => this.session()?.questions.filter((q) => q.selectedIndex !== null).length ?? 0,
+    () => this.session()?.questions.filter((q) => !isOpen(q)).length ?? 0,
   );
   protected readonly blankCount = computed(
     () => (this.session()?.totalQuestions ?? 0) - this.answeredCount(),
@@ -411,11 +407,29 @@ export class SessionPage {
   protected readonly blankLabel = computed(() =>
     plural(this.blankCount(), 'pregunta', 'preguntas'),
   );
+  protected readonly finishLabel = computed(() =>
+    this.session()?.immediateFeedback ? 'Ver resultado' : 'Entregar',
+  );
+  /**
+   * The question after this one, or null when it is time to finish. In practice,
+   * once all have been seen, it goes only through the ones skipped.
+   */
+  protected readonly nextIndex = computed(() => {
+    const session = this.session();
+    if (!session) return null;
+    const index = this.index();
+    const following = session.questions.slice(index + 1);
+    const seenAll =
+      session.immediateFeedback && !session.questions.some((q) => q.position !== index && isNew(q));
+    const next = seenAll ? following.find(isOpen) : following[0];
+    return next?.position ?? null;
+  });
   protected readonly sectionName = computed(
     () => this.session()?.rules?.sections[this.question()?.sectionPosition ?? 0]?.name,
   );
   protected readonly sheetSections = computed(() => {
     const session = this.session();
+    if (session && !session.rules) return [{ name: 'Preguntas', questions: session.questions }];
     return (session?.rules?.sections ?? []).map((section, position) => ({
       name: section.name,
       questions: session!.questions.filter((q) => q.sectionPosition === position),
@@ -459,8 +473,8 @@ export class SessionPage {
           void this.showResult();
         } else if (!this.positioned) {
           this.positioned = true;
-          const firstBlank = questions.findIndex((q) => q.selectedIndex === null);
-          this.index.set(firstBlank === -1 ? questions.length - 1 : firstBlank);
+          const resume = questions.find(isNew) ?? questions.find(isOpen) ?? questions.at(-1);
+          this.index.set(resume?.position ?? 0);
         }
       });
     });
@@ -477,9 +491,23 @@ export class SessionPage {
     return item.selectedIndex === null ? 'bg-line' : 'bg-brand';
   }
 
+  protected sheetState(item: SessionQuestion): { style: string; label: string } {
+    if (item.correction) {
+      return item.correction.isCorrect
+        ? { style: 'bubble-good', label: 'acertada' }
+        : { style: 'bubble-bad', label: 'fallada' };
+    }
+    if (!isOpen(item)) return { style: 'bubble-marked', label: 'respondida' };
+    return {
+      style: '',
+      label: this.session()?.immediateFeedback ? 'sin responder' : 'en blanco',
+    };
+  }
+
   protected go(index: number): void {
     const total = this.session()?.totalQuestions ?? 0;
-    if (index < 0 || index >= total) return;
+    if (index < 0 || index >= total || this.pending() !== null) return;
+    if (index !== this.index()) this.skip();
     this.index.set(index);
     window.scrollTo({ top: 0 });
     // Moves screen readers and the keyboard to the new question.
@@ -491,6 +519,14 @@ export class SessionPage {
     else this.mark(option);
   }
 
+  /** Practice: notes that the question was reached, so it can be answered later. */
+  private skip(): void {
+    const question = this.question();
+    if (!this.session()?.immediateFeedback || !question || !isNew(question)) return;
+    this.patch(question.id, { leftBlank: true });
+    this.queue.set(question.id, null);
+  }
+
   /** Practice: waits for the correction. */
   private async answer(option: number): Promise<void> {
     const question = this.question();
@@ -498,7 +534,7 @@ export class SessionPage {
     this.pending.set(option);
     try {
       const reply = await this.send(question.id, option);
-      this.patch(question.id, reply);
+      this.patch(question.id, { ...reply, leftBlank: false });
       setTimeout(() => this.next()?.nativeElement.focus({ preventScroll: true }));
     } catch (error) {
       const { code, message } = toApiError(error);
@@ -518,9 +554,16 @@ export class SessionPage {
   }
 
   protected async requestFinish(): Promise<void> {
-    if (this.session()?.immediateFeedback || (await this.confirmFinish().ask())) {
-      await this.finish();
+    const session = this.session();
+    if (!session) return;
+    if (!session.immediateFeedback) {
+      if (await this.confirmFinish().ask()) await this.finish();
+      return;
     }
+    this.skip();
+    const firstOpen = session.questions.findIndex(isOpen);
+    if (firstOpen === -1 || (await this.confirmBlanks().ask())) await this.finish();
+    else this.go(firstOpen);
   }
 
   protected async finish(timeUp = false): Promise<void> {
@@ -570,9 +613,7 @@ export class SessionPage {
     const question = this.question();
     if (!question) return;
     if (event.key === 'ArrowLeft') this.go(this.index() - 1);
-    if (event.key === 'ArrowRight' && (question.correction || !this.session()?.immediateFeedback)) {
-      this.go(this.index() + 1);
-    }
+    if (event.key === 'ArrowRight') this.go(this.index() + 1);
     const option = /^[1-9]$/.test(event.key)
       ? Number(event.key) - 1
       : /^[a-i]$/i.test(event.key)

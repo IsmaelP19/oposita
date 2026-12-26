@@ -58,7 +58,7 @@ export function spreadOf(questionId: string): number {
  * Spaced repetition. A right answer on or after `dueOn` raises the level and
  * moves the next review further away. An early one is only counted, so that a
  * question cannot be consolidated in one afternoon. A mistake starts again
- * today, and a blank, tomorrow.
+ * today, and so does a blank, which is only counted apart.
  *
  * A failed question stays FAILED until it reaches `consolidationLevel`.
  */
@@ -68,24 +68,13 @@ export function applyAnswer(
   today: Date,
   consolidationLevel: number,
 ): QuestionProgress {
-  if (outcome === 'blank') {
-    const tomorrow = addDays(today, 1);
-    const dueOn =
-      previous.dueOn && previous.dueOn < tomorrow ? previous.dueOn : tomorrow;
-    return {
-      ...previous,
-      status: previous.status === 'CONSOLIDATED' ? 'CORRECT' : previous.status,
-      blankCount: previous.blankCount + 1,
-      level: 0,
-      dueOn,
-      idealDueOn: dueOn,
-    };
-  }
-  if (outcome === 'wrong') {
+  if (outcome !== 'correct') {
+    const isBlank = outcome === 'blank';
     return {
       ...previous,
       status: 'FAILED',
-      wrongCount: previous.wrongCount + 1,
+      wrongCount: previous.wrongCount + (isBlank ? 0 : 1),
+      blankCount: previous.blankCount + (isBlank ? 1 : 0),
       level: 0,
       dueOn: today,
       idealDueOn: today,

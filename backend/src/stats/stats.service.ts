@@ -276,10 +276,7 @@ export class StatsService {
       this.topicProgress(user.id, oppositionId),
       this.recentResults(user.id, oppositionId),
       this.dailyResults(user.id, oppositionId),
-      this.prisma.testSession.aggregate({
-        where: { ...completed, mode: 'EXAM' },
-        _sum: { blankCount: true },
-      }),
+      this.blankAnswers(user.id, oppositionId),
       this.prisma.testSession.findMany({
         where: { ...completed, mode: 'EXAM' },
         orderBy: { finishedAt: 'desc' },
@@ -289,7 +286,7 @@ export class StatsService {
     return {
       totals: {
         ...this.totals(topics),
-        blankAnswers: blanks._sum.blankCount ?? 0,
+        blankAnswers: blanks,
       },
       topics,
       weakTopics: findWeakTopics(recent),
@@ -448,7 +445,7 @@ export class StatsService {
           AND s.mode = 'TOPICS'
           AND s.status = 'COMPLETED'
           AND sq."topicId" IS NOT NULL
-          AND sq."isCorrect" IS NOT NULL
+          AND sq."answeredAt" IS NOT NULL
         GROUP BY sq."topicId"`,
       this.prisma.$queryRaw<Omit<Activity, 'topics'>[]>`
         SELECT to_char(min(s."finishedAt" AT TIME ZONE ${timeZone}), 'YYYY-MM-DD') AS "firstStudyOn",
@@ -460,6 +457,7 @@ export class StatsService {
                  WHERE r."userId" = ${userId}::uuid
                    AND r."oppositionId" = ${oppositionId}::uuid
                    AND r.mode = 'REVIEW'
+                   AND (sq."selectedIndex" IS NOT NULL OR r.status = 'COMPLETED')
                    AND (sq."answeredAt" AT TIME ZONE ${timeZone})::date = (now() AT TIME ZONE ${timeZone})::date
                ) AS "reviewedToday"
         FROM "TestSession" s
@@ -527,6 +525,18 @@ export class StatsService {
       ORDER BY t.number`;
   }
 
+  /** Without the questions that a practice test ended early never reached. */
+  private blankAnswers(userId: string, oppositionId: string): Promise<number> {
+    return this.prisma.testSessionQuestion.count({
+      where: {
+        selectedIndex: null,
+        session: { userId, oppositionId, status: 'COMPLETED' },
+        OR: [{ answeredAt: { not: null } }, { session: { mode: 'EXAM' } }],
+      },
+    });
+  }
+
+  /** Blanks count as not knowing the answer. */
   private recentResults(
     userId: string,
     oppositionId: string,
@@ -538,14 +548,18 @@ export class StatsService {
       FROM (
         SELECT sq."topicId", sq."isCorrect",
                row_number() OVER (
-                 PARTITION BY sq."topicId" ORDER BY sq."answeredAt" DESC, sq.id DESC
+                 PARTITION BY sq."topicId"
+                 ORDER BY coalesce(sq."answeredAt", s."finishedAt") DESC, sq.id DESC
                ) AS recency
         FROM "TestSessionQuestion" sq
         JOIN "TestSession" s ON s.id = sq."sessionId"
         WHERE s."userId" = ${userId}::uuid
           AND s."oppositionId" = ${oppositionId}::uuid
           AND sq."topicId" IS NOT NULL
-          AND sq."isCorrect" IS NOT NULL
+          AND (
+            sq."isCorrect" IS NOT NULL
+            OR (s.status = 'COMPLETED' AND (s.mode = 'EXAM' OR sq."answeredAt" IS NOT NULL))
+          )
       ) answers
       WHERE recency <= ${RECENT_ANSWERS}
       GROUP BY "topicId"`;

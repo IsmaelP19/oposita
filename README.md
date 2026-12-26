@@ -31,6 +31,8 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - **Por temas o todo el temario**, con el número de preguntas que quieras, en orden o al azar, o solo las nuevas.
 - **Supuestos prácticos**, completos y en su orden.
 - **La solución al momento**, con su explicación, su fuente y su referencia.
+- **Dejar preguntas para el final**: las saltas sin ver la solución y vuelves a ellas antes de terminar. Las que sigan en
+  blanco no restan, pero se repasan como un error.
 - **Simulacros** con el formato, la penalización y la nota mínima oficiales. La parte teórica abarca todos los temas, y
   las soluciones solo aparecen al entregar. El resultado separa las preguntas nuevas de las que ya habías visto.
 - **Atajos de teclado.** Además, si la conexión falla un momento, la respuesta no se pierde.

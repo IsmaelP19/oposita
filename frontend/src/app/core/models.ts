@@ -204,6 +204,8 @@ export interface SessionQuestion {
   statement: string;
   options: string[];
   selectedIndex: number | null;
+  /** Skipped while practising, or without an answer in a submitted exam. */
+  leftBlank: boolean;
   /** The user already knew the question when the test started. */
   seenBefore: boolean;
   bookmarked: boolean;

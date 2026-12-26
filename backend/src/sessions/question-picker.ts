@@ -243,7 +243,7 @@ export class QuestionPicker {
       JOIN "TestSession" s ON s.id = sq."sessionId"
       WHERE s."userId" = ${userId}::uuid
         AND sq."questionId" IS NOT NULL
-        AND (sq."answeredAt" IS NOT NULL OR s.status = 'COMPLETED')
+        AND (sq."selectedIndex" IS NOT NULL OR s.status = 'COMPLETED')
       GROUP BY sq."questionId"`;
     return new Map(rows.map(({ id, seenAt }) => [id, seenAt]));
   }

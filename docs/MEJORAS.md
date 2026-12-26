@@ -81,7 +81,8 @@ dejar en blanco, entregar, abandonar y perder la conexión.
 - Tras cada acierto, la pregunta vuelve a los 1, 3, 7, 16 y 35 días. Un fallo la devuelve al principio.
 - Acertar antes de la fecha cuenta en las estadísticas, pero no sube de nivel. Así no se consolida en una tarde.
 - Vuelven todas, también las acertadas a la primera y las consolidadas.
-- Una pregunta en blanco en un simulacro entra en el repaso del día siguiente.
+- Una pregunta en blanco se repasa como un fallo, tanto al practicar como en un simulacro, pero no cuenta como error en
+  la nota.
 - «Repaso» enseña primero lo que toca hoy. El progreso que ya exista se conserva.
 
 **2.2. Simulacro fiable.** Cambia `question-picker.ts`.

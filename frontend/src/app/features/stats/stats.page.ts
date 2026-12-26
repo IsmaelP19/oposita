@@ -58,7 +58,7 @@ import { type ChartPoint, LineChart } from './line-chart';
               </dd>
             </div>
             <div>
-              <dt class="text-sm text-muted">En blanco (simulacros)</dt>
+              <dt class="text-sm text-muted">En blanco</dt>
               <dd class="mt-0.5 font-display text-2xl font-bold">
                 {{ data.totals.blankAnswers | number }}
               </dd>

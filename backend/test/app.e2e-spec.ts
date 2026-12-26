@@ -250,6 +250,57 @@ describe('practice test', () => {
     expect(body.questions[1].correction).toBeNull();
   });
 
+  it('reveals nothing about a skipped question until the test ends', async () => {
+    const session = await start({ mode: 'RANDOM', questionCount: 4 });
+    const [returned, skipped, answered, unreached] = session.questions;
+    const status = async ({ questionId }: { questionId: string | null }) =>
+      prisma.userQuestionProgress.findFirst({
+        where: {
+          questionId: questionId!,
+          user: { email: 'student@test.local' },
+        },
+      });
+    const before = await Promise.all([status(skipped), status(unreached)]);
+
+    for (const question of [returned, skipped]) {
+      const { body } = await answer(session, question.id, null).expect(200);
+      expect(body).toEqual({ selectedIndex: null, correction: null });
+    }
+    const open = await student.get(`/api/sessions/${session.id}`).expect(200);
+    expect(JSON.stringify(open.body)).not.toContain('correctIndex');
+    expect(
+      open.body.questions.map((q: { leftBlank: boolean }) => q.leftBlank),
+    ).toEqual([true, true, false, false]);
+    expect(await status(skipped)).toEqual(before[0]);
+
+    // It can be answered later, and a late skip does not undo it.
+    for (const question of [returned, answered]) {
+      const correct = await correctIndexOf(question.id);
+      const { body } = await answer(session, question.id, correct).expect(200);
+      expect(body.correction.isCorrect).toBe(true);
+    }
+    const late = await answer(session, returned.id, null).expect(200);
+    expect(late.body.correction.isCorrect).toBe(true);
+
+    const finish = () =>
+      student.post(`/api/sessions/${session.id}/finish`).expect(200);
+    const { body } = await finish();
+    await finish();
+    expect(body).toMatchObject({ correctCount: 2, wrongCount: 0, score: null });
+    expect(body.questions[1]).toMatchObject({
+      leftBlank: true,
+      correction: { isCorrect: null },
+    });
+    expect(await status(skipped)).toMatchObject({
+      status: 'FAILED',
+      level: 0,
+      blankCount: (before[0]?.blankCount ?? 0) + 1,
+    });
+    // Never reached, so not a mistake.
+    expect(body.questions[3].leftBlank).toBe(false);
+    expect(await status(unreached)).toEqual(before[1]);
+  });
+
   it('counts simultaneous taps on the same question once', async () => {
     const session = await start({ mode: 'RANDOM', questionCount: 1 });
     const [question] = session.questions;
@@ -593,14 +644,17 @@ describe('spaced review', () => {
     });
   });
 
-  it('brings the blanks of an exam back the next day', async () => {
+  it('brings the blanks of an exam back the same day, as mistakes', async () => {
     const exam = await start({ mode: 'EXAM' }, admin);
     await admin.post(`/api/sessions/${exam.id}/finish`).expect(200);
-    const tomorrow = await prisma.userQuestionProgress.count({
-      where: { user: ADMIN, level: 0, dueOn: addDays(today(), 1) },
+    const mistakes = await prisma.userQuestionProgress.count({
+      where: { user: ADMIN, status: 'FAILED', blankCount: 1, dueOn: today() },
     });
-    expect(tomorrow).toBe(50);
-    await review().expect(409);
+    expect(mistakes).toBe(50);
+    expect(await mine('FAILED')).not.toEqual([]);
+    const { body } = await review().expect(201);
+    expect(body.questions).toHaveLength(10);
+    await admin.post(`/api/sessions/${body.id}/abandon`).expect(204);
   });
 });
 

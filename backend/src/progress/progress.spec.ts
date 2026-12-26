@@ -89,23 +89,20 @@ describe('applyAnswer', () => {
     });
   });
 
-  it('reviews a blank the next day, from the beginning', () => {
-    expect(play([0, 'blank'])).toMatchObject({
-      status: 'NEW',
+  it('treats a blank as a mistake, but counts it apart', () => {
+    expect(play([0, 'blank'])).toEqual({
+      ...EMPTY_PROGRESS,
+      status: 'FAILED',
       blankCount: 1,
-      level: 0,
-      dueOn: day(1),
+      dueOn: day(0),
+      idealDueOn: day(0),
     });
     const consolidated = play([0, 'correct'], [1, 'correct'], [4, 'correct']);
     expect(applyAnswer(consolidated, 'blank', day(5), 3)).toMatchObject({
-      status: 'CORRECT',
-      level: 0,
-      dueOn: day(6),
-    });
-    // It does not delay a review that was already due.
-    expect(play([0, 'wrong'], [2, 'blank'])).toMatchObject({
       status: 'FAILED',
-      dueOn: day(0),
+      wrongCount: 0,
+      level: 0,
+      dueOn: day(5),
     });
   });
 });

@@ -123,7 +123,7 @@ const RING_LENGTH = 2 * Math.PI * 52;
         }
 
         <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          @if (test.wrongCount > 0) {
+          @if (hasMistakes()) {
             <button
               type="button"
               class="btn btn-primary"
@@ -135,7 +135,7 @@ const RING_LENGTH = 2 * Math.PI * 52;
           }
           <a
             class="btn"
-            [class]="test.wrongCount > 0 ? 'btn-secondary' : 'btn-primary'"
+            [class]="hasMistakes() ? 'btn-secondary' : 'btn-primary'"
             [routerLink]="test.mode === 'EXAM' ? '/simulacro' : '/practicar'"
             [queryParams]="test.mode === 'CASE' ? { ver: 'supuestos' } : null"
           >
@@ -286,6 +286,13 @@ export class ResultPage {
     if (!session?.finishedAt) return '—';
     return formatDuration(Date.parse(session.finishedAt) - Date.parse(session.startedAt));
   });
+  private readonly leftBlank = computed(
+    () => this.session()?.questions.some((question) => question.leftBlank) ?? false,
+  );
+  /** Blanks are reviewed like the mistakes. */
+  protected readonly hasMistakes = computed(
+    () => (this.session()?.wrongCount ?? 0) > 0 || this.leftBlank(),
+  );
   protected readonly message = computed(() => {
     const session = this.session();
     if (session?.status === 'ABANDONED') return 'Abandonaste este test.';
@@ -297,6 +304,9 @@ export class ResultPage {
     }
     const accuracy = this.accuracy();
     if (accuracy === null) return 'No respondiste ninguna pregunta.';
+    if (accuracy >= 85 && this.leftBlank()) {
+      return 'Bien lo que has respondido. Repasa lo que dejaste en blanco.';
+    }
     if (accuracy >= 85) return 'Dominas estas preguntas.';
     if (accuracy >= 60) return 'Buena base. Repasa lo que has fallado.';
     return 'Cada error que repases ahora es uno menos en el examen.';

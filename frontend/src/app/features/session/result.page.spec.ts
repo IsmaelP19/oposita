@@ -15,6 +15,7 @@ function question(position: number, isCorrect: boolean | null, seenBefore: boole
     statement: `Enunciado ${position}`,
     options: ['Uno', 'Dos', 'Tres'],
     selectedIndex: isCorrect === null ? null : isCorrect ? 0 : 1,
+    leftBlank: isCorrect === null,
     seenBefore,
     bookmarked: false,
     correction: {

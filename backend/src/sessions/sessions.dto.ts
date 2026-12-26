@@ -74,7 +74,7 @@ export class CreateSessionDto {
 }
 
 export class AnswerDto {
-  /** Position in the options as shown. Null leaves an exam question blank. */
+  /** Position in the options as shown. Null leaves it blank for now. */
   @ValidateIf((dto: AnswerDto) => dto.selectedIndex !== null)
   @IsInt()
   @Min(0)

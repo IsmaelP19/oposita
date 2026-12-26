@@ -18,8 +18,8 @@ import { Empty, LoadError, Loading } from '../../shared/states';
     <div class="page">
       <h1 class="page-title">Repaso</h1>
       <p class="mt-1.5 text-muted">
-        Cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas, empieza de
-        nuevo.
+        Cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas o la dejas en
+        blanco, empieza de nuevo.
       </p>
 
       @if (!auth.oppositionId()) {
@@ -60,7 +60,7 @@ import { Empty, LoadError, Loading } from '../../shared/states';
               }
               @case ('FAILED') {
                 <app-empty icon="check" title="No tienes errores pendientes">
-                  Las preguntas que falles en cualquier test aparecerán aquí.
+                  Las preguntas que falles o dejes en blanco en cualquier test aparecerán aquí.
                 </app-empty>
               }
               @case ('CONSOLIDATED') {

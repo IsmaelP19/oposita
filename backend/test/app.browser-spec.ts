@@ -100,7 +100,9 @@ it('goes through a day of study', async () => {
   await page.waitForURL('**/test/*');
   await expectToFit();
   const verdict = page.getByText(/^\s*(Correcta|Incorrecta)\s*$/);
-  await button('Siguiente').waitFor();
+  // Leave the first question for the end.
+  await button('Siguiente').click();
+  await page.getByText(/Pregunta 2 de/).waitFor();
   for (;;) {
     await page.keyboard.press('1');
     await verdict.waitFor();
@@ -108,6 +110,12 @@ it('goes through a day of study', async () => {
     await button('Siguiente').click();
     await verdict.waitFor({ state: 'hidden' });
   }
+  await button('Ver resultado').click();
+  await button('Volver a ellas').click();
+  await page.getByText(/Pregunta 1 de/).waitFor();
+  expect(await verdict.isVisible()).toBe(false);
+  await page.keyboard.press('1');
+  await verdict.waitFor();
   await button('Ver resultado').click();
   await page.waitForURL('**/resultado');
   await heading('Preguntas').waitFor();

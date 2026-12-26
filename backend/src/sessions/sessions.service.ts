@@ -6,6 +6,7 @@ import { scoreExam } from '../exams/scoring.js';
 import type { Prisma, SessionMode } from '../generated/prisma/client.js';
 import { OppositionsService } from '../oppositions/oppositions.service.js';
 import { PrismaService, type Transaction } from '../prisma/prisma.service.js';
+import type { AnswerOutcome } from '../progress/progress.js';
 import { ProgressService } from '../progress/progress.service.js';
 import { QuestionPicker } from './question-picker.js';
 import type {
@@ -15,6 +16,7 @@ import type {
 } from './sessions.dto.js';
 import {
   hasImmediateFeedback,
+  isSkipped,
   SESSION_WITH_QUESTIONS,
   toCorrection,
   toSessionSummary,
@@ -37,6 +39,11 @@ const TITLES: Record<
   BOOKMARKS: 'Favoritas',
   INITIAL: 'Prueba inicial',
 };
+
+function toOutcome(isCorrect: boolean | null): AnswerOutcome {
+  if (isCorrect === null) return 'blank';
+  return isCorrect ? 'correct' : 'wrong';
+}
 
 function isExpired(session: {
   status: string;
@@ -153,7 +160,8 @@ export class SessionsService {
   }
 
   /**
-   * Practice: the first answer is final and returns its correction.
+   * Practice: the first answer is final and returns its correction. A skipped
+   * question reveals nothing and can still be answered until the test ends.
    * Exam: the answer can be changed or cleared, and nothing is revealed.
    */
   async answer(
@@ -194,9 +202,6 @@ export class SessionsService {
         return { selectedIndex, correction: null };
       }
 
-      if (selectedIndex === null) {
-        throw AppError.badRequest('INVALID_OPTION', 'Elige una respuesta.');
-      }
       // A retry after a lost reply gets the original correction back.
       if (question.selectedIndex !== null) {
         return {
@@ -204,16 +209,20 @@ export class SessionsService {
           correction: toCorrection(question),
         };
       }
+      if (selectedIndex === null) {
+        await tx.testSessionQuestion.update({
+          where: { id: question.id },
+          data: { answeredAt: new Date() },
+        });
+        return { selectedIndex, correction: null };
+      }
       const isCorrect = selectedIndex === question.correctIndex;
       const answered = await tx.testSessionQuestion.update({
         where: { id: question.id },
         data: { selectedIndex, isCorrect, answeredAt: new Date() },
       });
       await this.progress.record(tx, session, [
-        {
-          questionId: question.questionId,
-          outcome: isCorrect ? 'correct' : 'wrong',
-        },
+        { questionId: question.questionId, outcome: toOutcome(isCorrect) },
       ]);
       return { selectedIndex, correction: toCorrection(answered) };
     });
@@ -245,9 +254,18 @@ export class SessionsService {
           current,
           graded.map(({ questionId, isCorrect }) => ({
             questionId,
-            outcome:
-              isCorrect === null ? 'blank' : isCorrect ? 'correct' : 'wrong',
+            outcome: toOutcome(isCorrect),
           })),
+        );
+      } else {
+        // The rest was recorded as it was answered. A question never reached,
+        // because the test ended early, is not a mistake.
+        await this.progress.record(
+          tx,
+          current,
+          graded
+            .filter(isSkipped)
+            .map(({ questionId }) => ({ questionId, outcome: 'blank' })),
         );
       }
 

@@ -25,6 +25,16 @@ export function hasImmediateFeedback(mode: SessionMode): boolean {
   return mode !== 'EXAM';
 }
 
+/**
+ * In practice, a question that was reached and left without an answer. One that
+ * a test ended early never reached has no `answeredAt` either.
+ */
+export function isSkipped(
+  question: Pick<SessionQuestion, 'selectedIndex' | 'answeredAt'>,
+): boolean {
+  return question.selectedIndex === null && question.answeredAt !== null;
+}
+
 export function toCorrection(question: SessionQuestion) {
   return {
     isCorrect: question.isCorrect,
@@ -72,6 +82,9 @@ export function toSessionView(
         options: question.options,
         selectedIndex: question.selectedIndex,
         seenBefore: question.seenBefore,
+        leftBlank: immediateFeedback
+          ? isSkipped(question)
+          : revealed && question.selectedIndex === null,
         bookmarked:
           question.questionId !== null &&
           bookmarkedIds.has(question.questionId),

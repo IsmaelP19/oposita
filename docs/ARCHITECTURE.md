@@ -110,9 +110,9 @@ Example with the Mairena rules: 30 right, 9 wrong and 11 blank give (30 − 3) /
 
 | Status | When |
 | --- | --- |
-| New | Never answered. Leaving it blank does not count as answering |
+| New | Never answered nor left blank |
 | Correct | Never failed, but its level is still below `CONSOLIDATION_STREAK` |
-| Failed | It was failed and has not reached that level since |
+| Failed | It was failed or left blank, and has not reached that level since |
 | Consolidated | It reached that level |
 
 `progress.ts` spaces the reviews. Each question has a level and the day of its next review (`dueOn`, a calendar day in
@@ -122,7 +122,9 @@ Example with the Mairena rules: 30 right, 9 wrong and 11 blank give (30 − 3) /
 - An early right answer counts in the statistics and changes nothing else. With the default of 3, consolidating takes
   at least 4 days.
 - A mistake sends the question back to level 0 and *Failed*, due the same day.
-- A blank in an exam sends it back to level 0, due the next day.
+- A blank does the same as a mistake once the test ends, but is counted apart and does not affect the mark. In practice,
+  a skipped question reveals nothing and can still be answered until then: it has `answeredAt` but no `selectedIndex`.
+  Questions that a practice test ended early never reached stay as they were.
 
 With an exam date, no review is left for after it. One that would be goes to a day of the final week, different for each
 question. `idealDueOn` keeps the day it would have without an exam, so moving or removing the date undoes it.

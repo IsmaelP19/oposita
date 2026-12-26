@@ -21,6 +21,7 @@ function question(position: number): SessionQuestion {
     options: ['Uno', 'Dos', 'Tres'],
     selectedIndex: null,
     seenBefore: false,
+    leftBlank: false,
     bookmarked: false,
     correction: null,
   };
@@ -123,18 +124,16 @@ describe('SessionPage', () => {
     )!;
   const answerRequest = (id: string) => http.expectOne(`${URL}/questions/${id}/answer`);
 
-  async function open(mode: 'RANDOM' | 'EXAM'): Promise<void> {
+  async function open(mode: 'RANDOM' | 'EXAM', test = session(mode)): Promise<void> {
     fixture = TestBed.createComponent(SessionPage);
     fixture.componentRef.setInput('id', 's1');
     fixture.detectChanges();
-    http.expectOne(URL).flush(session(mode));
+    http.expectOne(URL).flush(test);
     await settle();
   }
 
   it('corrects a practice answer and then lets the user move on', async () => {
     await open('RANDOM');
-    expect(button('Siguiente').disabled).toBe(true);
-
     await press('2');
     const request = answerRequest('q0');
     expect(request.request.body).toEqual({ selectedIndex: 1 });
@@ -151,12 +150,59 @@ describe('SessionPage', () => {
     expect(page().querySelector('main h2')?.textContent).toContain('Enunciado 2');
   });
 
+  it('lets a practice question wait until the end without showing its solution', async () => {
+    await open('RANDOM');
+    await click('Siguiente');
+    const skipped = answerRequest('q0');
+    expect(skipped.request.body).toEqual({ selectedIndex: null });
+    skipped.flush({ selectedIndex: null, correction: null });
+    await settle();
+    expect(page().querySelector('main h2')?.textContent).toContain('Enunciado 2');
+
+    await press('1');
+    answerRequest('q1').flush({ selectedIndex: 0, correction: correction(true) });
+    await settle();
+    await click('Ver resultado', page().querySelector('footer')!);
+    const confirm = dialog('¿Terminar el test?');
+    expect(confirm.textContent).toContain('1 pregunta sin responder');
+    http.expectNone(`${URL}/finish`);
+
+    await click('Volver a ellas', confirm);
+    expect(page().querySelector('main h2')?.textContent).toContain('Enunciado 1');
+    expect(page().textContent).not.toContain('RFC 791');
+    await press('2');
+    answerRequest('q0').flush({ selectedIndex: 1, correction: correction(false) });
+    await settle();
+    expect(page().textContent).toContain('Incorrecta');
+
+    // Nothing is left, so it finishes without asking.
+    await click('Ver resultado', page().querySelector('footer')!);
+    http.expectOne(`${URL}/finish`).flush({});
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/test', 's1', 'resultado'], { replaceUrl: true });
+  });
+
+  it('goes only through the skipped questions once all have been seen', async () => {
+    const test = session('RANDOM');
+    const done = { selectedIndex: 0, correction: correction(true) };
+    test.questions = [0, 1, 2, 3, 4].map((n) => ({
+      ...question(n),
+      ...(n === 1 || n === 3 ? { leftBlank: true } : done),
+    }));
+    test.totalQuestions = 5;
+    await open('RANDOM', test);
+    expect(page().querySelector('main h2')?.textContent).toContain('Enunciado 2');
+    await click('Siguiente');
+    expect(page().querySelector('main h2')?.textContent).toContain('Enunciado 4');
+    expect(button('Ver resultado', page().querySelector('footer')!).disabled).toBe(false);
+  });
+
   it('keeps the question open when the correction does not arrive', async () => {
     await open('RANDOM');
     await press('1');
     answerRequest('q0').error(new ProgressEvent('error'));
     await settle();
-    expect(button('Siguiente').disabled).toBe(true);
+    expect(page().textContent).not.toContain('Correcta');
 
     await press('1');
     answerRequest('q0').flush({ selectedIndex: 0, correction: correction(true) });
