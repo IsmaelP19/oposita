@@ -1,4 +1,4 @@
-# Production: only Nginx is published. See "Production" in README.md.
+# Production: only Nginx is published. See "Producción" in README.md.
 name: oposita
 
 services:

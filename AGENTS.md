@@ -5,7 +5,7 @@ PostgreSQL, and a generator that writes questions with Codex outside Docker. Rea
 
 ## Language
 
-- Code, identifiers, comments, commits and technical docs: English.
+- Code, identifiers, comments, commits and technical docs: English. `README.md` is in Spanish.
 - Everything the user reads, API error messages included: Spanish, informal "tú", short and concrete.
 
 ## Commands

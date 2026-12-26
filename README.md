@@ -1,139 +1,140 @@
 # Oposita
 
-Web app (PWA) to prepare multiple-choice exams for Spanish public-service positions. Open it and it tells you what to study
-today: the questions due for review, a topic to read and practise, and a mock exam every week.
+Aplicación web (PWA) para preparar los exámenes tipo test de las oposiciones. Al abrirla te dice qué estudiar hoy: las
+preguntas que toca repasar, un tema para leer y practicar, y un simulacro cada semana.
 
-It runs on your own computer with Docker, without accounts or API keys. Your answers stay there; a daily copy in iCloud Drive
-is optional.
+Funciona en tu propio ordenador con Docker, sin cuentas ni claves API. Tus respuestas se quedan en él; la copia diaria en
+iCloud Drive es opcional.
 
-| Today | Question | Topic | Progress |
+| Hoy | Pregunta | Tema | Progreso |
 | --- | --- | --- | --- |
-| ![Start page with the plan for today](docs/images/today.png) | ![A corrected question with its explanation and source](docs/images/question.png) | ![Page of a topic with its summary](docs/images/topic.png) | ![Statistics of the answers](docs/images/progress.png) |
+| ![Inicio con el plan de hoy](docs/images/today.png) | ![Pregunta corregida, con su explicación y su fuente](docs/images/question.png) | ![Página de un tema con su resumen](docs/images/topic.png) | ![Estadísticas de las respuestas](docs/images/progress.png) |
 
-The first opposition included is **Técnico Informático, Ayuntamiento de Mairena del Alcor (2026)**: its 38 official
-topics with a summary each, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third)
-and 201 **sample questions**. You can create more oppositions from the app.
+La primera oposición incluida es **Técnico Informático, Ayuntamiento de Mairena del Alcor (2026)**: sus 38 temas oficiales
+con un resumen de cada uno, el formato de su examen (40 preguntas teóricas y 10 prácticas; cada fallo resta un tercio) y
+201 **preguntas de muestra**. Puedes crear más oposiciones desde la aplicación.
 
-The interface is in Spanish. Code and technical documentation are in English.
+La interfaz está en español. El código y la documentación técnica, en inglés.
 
-## Features
+## Funcionalidades
 
-### Study
+### Estudiar
 
-- **Plan for today** (*Hoy*). Reviews due, one to three topics chosen by how well you know them and the days left, and a
-  weekly mock exam. It is worked out each time you open the app.
-- **Exam date**, official or estimated. No review is left for after it.
-- **Topics to read**: outline, summary with links to its sources, your own material and your progress.
-- **Initial test**: one question per topic, to find out where to start.
+- **Plan de hoy.** Los repasos que tocan, de uno a tres temas según lo bien que los lleves y los días que queden, y un
+  simulacro a la semana. Se calcula cada vez que abres la aplicación.
+- **Fecha de examen**, oficial o estimada. Ningún repaso queda para después.
+- **Temas para leer:** epígrafes, resumen con enlaces a sus fuentes, tu propio material y tu progreso.
+- **Prueba inicial:** una pregunta por tema, para saber por dónde empezar.
 
-### Practise
+### Practicar
 
-- **By topic or the whole syllabus**, with the number of questions you want, at random or in order, or only new ones.
-- **Practical cases** (*Supuestos*), whole and in order.
-- **The answer at once**, with its explanation, source and reference.
-- **Mock exams** with the official format, penalty and pass mark. The theory covers all the topics, and solutions appear
-  only when you submit. The result separates new questions from the ones you had already seen.
-- **Keyboard shortcuts**, and an answer is not lost if the connection fails for a moment.
+- **Por temas o todo el temario**, con el número de preguntas que quieras, en orden o al azar, o solo las nuevas.
+- **Supuestos prácticos**, completos y en su orden.
+- **La solución al momento**, con su explicación, su fuente y su referencia.
+- **Simulacros** con el formato, la penalización y la nota mínima oficiales. La parte teórica abarca todos los temas, y
+  las soluciones solo aparecen al entregar. El resultado separa las preguntas nuevas de las que ya habías visto.
+- **Atajos de teclado.** Además, si la conexión falla un momento, la respuesta no se pierde.
 
-### Remember
+### Recordar
 
-- **Spaced review**: each question comes back 1, 3, 7, 16 and 35 days after you get it right. If you miss it, it starts
-  again.
-- **Mistakes, bookmarks and consolidated questions**, each in its own list.
-- **Progress**: results by day and by topic, mock exam marks, weak topics and the history of every test.
+- **Repaso espaciado:** cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas, empieza de nuevo.
+- **Errores, favoritas y consolidadas**, cada grupo en su lista.
+- **Progreso:** resultados por día y por tema, notas de los simulacros, temas flojos e historial de tests.
 
-### Question bank
+### Banco de preguntas
 
-- **Oppositions, topics, questions and exam formats** edited from the app.
-- **Import from JSON**, with a preview of what is new, changed, repeated or invalid.
-- **Questions from your own topics**: upload a PDF, Word, Markdown or text file, and Codex writes them with your ChatGPT
-  subscription. Each one keeps the literal quote and the page it comes from.
-- **Coverage**: which points of the syllabus have no questions yet.
-- **Remove a bad question** from its explanation, without losing past results.
+- **Oposiciones, temas, preguntas y formatos de examen**, que se editan desde la aplicación.
+- **Importación desde JSON**, con una vista previa de lo nuevo, lo cambiado, lo repetido y lo que no es válido.
+- **Preguntas a partir de tus temas:** subes un PDF, Word, Markdown o texto, y Codex las escribe con tu suscripción de
+  ChatGPT. Cada una conserva la cita literal y la página de la que sale.
+- **Cobertura:** qué puntos del temario aún no tienen preguntas.
+- **Retirar una pregunta mala** desde su explicación, sin perder los resultados anteriores.
 
-### The app
+### La aplicación
 
-- Phone and desktop sizes, light and dark. The [production](#production) version can be installed as an app.
-- Opens without a login on your computer, with a separate [test user](#test-user) to try things.
-- [Daily backups](#backups) on your Mac and in iCloud Drive.
+- Para móvil y ordenador, en claro y oscuro. La versión de [producción](#producción) se puede instalar como aplicación.
+- En tu ordenador se abre sin iniciar sesión, y tiene un [usuario de pruebas](#usuario-de-pruebas) aparte.
+- [Copias de seguridad](#copias-de-seguridad) diarias en tu Mac y en iCloud Drive.
 
-## How it is built
+## Cómo está hecha
 
 ```mermaid
 flowchart LR
-  Browser["Browser"] --> Web["Angular client"]
-  Web -->|"/api"| API["NestJS API"]
+  Browser["Navegador"] --> Web["Cliente Angular"]
+  Web -->|"/api"| API["API NestJS"]
   API --> DB[("PostgreSQL")]
-  Generator["Generator, outside Docker"] <-->|"jobs and questions"| API
+  Generator["Generador, fuera de Docker"] <-->|"trabajos y preguntas"| API
   Generator --> Codex["Codex"]
-  DB -->|"daily copy"| Backups["backups/ and iCloud Drive"]
+  DB -->|"copia diaria"| Backups["backups/ e iCloud Drive"]
 ```
 
-| Part | Technology |
+| Parte | Tecnología |
 | --- | --- |
 | `frontend/` | Angular 22, TypeScript, Tailwind CSS 4, service worker |
 | `backend/` | NestJS 12, Prisma 7, PostgreSQL 18 |
-| `generator/` | Node program that writes questions with Codex, outside Docker |
-| `scripts/` | Backups |
-| Delivery | Docker Compose, and Nginx in production |
+| `generator/` | Programa de Node que escribe preguntas con Codex, fuera de Docker |
+| `scripts/` | Copias de seguridad |
+| Despliegue | Docker Compose, y Nginx en producción |
 
-Everything you do is stored in PostgreSQL, in a Docker volume. [Where the data lives](docs/ARCHITECTURE.md#where-the-data-lives)
-has the details.
+Todo lo que haces se guarda en PostgreSQL, en un volumen de Docker. Los detalles están en
+[Where the data lives](docs/ARCHITECTURE.md#where-the-data-lives).
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why
-- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): design to publish it on the web, set aside: the app is used locally
-- [docs/GENERATION.md](docs/GENERATION.md): questions generated from your own topics: how it works, limits and what is pending
-- [docs/MEJORAS.md](docs/MEJORAS.md): improvement plan, what is done and what is postponed (in Spanish)
-- [docs/PLAN.md](docs/PLAN.md): phases, decisions and points checked against the official rules
-- [docs/EXAMENES.md](docs/EXAMENES.md): official past exams to practise with, by topic (in Spanish)
-- [docs/FUENTES.md](docs/FUENTES.md): source of each sample question and of the summaries (in Spanish)
-- [AGENTS.md](AGENTS.md): conventions for people and coding agents
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): cómo funciona y por qué (en inglés)
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): diseño para publicarla en internet, aparcado porque se usa en local (en inglés)
+- [docs/GENERATION.md](docs/GENERATION.md): preguntas generadas a partir de tus temas: cómo funciona, límites y qué falta (en inglés)
+- [docs/MEJORAS.md](docs/MEJORAS.md): plan de mejoras, con lo hecho y lo aplazado
+- [docs/PLAN.md](docs/PLAN.md): fases, decisiones y puntos contrastados con las bases oficiales (en inglés)
+- [docs/EXAMENES.md](docs/EXAMENES.md): exámenes oficiales anteriores para practicar, por tema
+- [docs/FUENTES.md](docs/FUENTES.md): fuente de cada pregunta de muestra y de los resúmenes
+- [AGENTS.md](AGENTS.md): convenciones para personas y agentes de programación (en inglés)
 
-## First steps
+## Primeros pasos
 
-You need Docker with a recent version of Compose (tested with 5.5).
+Necesitas Docker con una versión reciente de Compose (probado con la 5.5).
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env`: set `POSTGRES_PASSWORD` (and the same value inside `DATABASE_URL`), `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
-`openssl rand -hex 24` generates a suitable password. The administrator is created the first time the app starts.
+Edita `.env`: rellena `POSTGRES_PASSWORD` (y pon el mismo valor dentro de `DATABASE_URL`), `ADMIN_EMAIL` y
+`ADMIN_PASSWORD`. `openssl rand -hex 24` genera una contraseña adecuada. El administrador se crea la primera vez que
+arranca la aplicación.
 
-There is no login: with `APP_USER=owner`, the value in `.env.example`, the app opens as that administrator. Leave it empty
-to ask for email and password.
+No hay inicio de sesión: con `APP_USER=owner`, el valor de `.env.example`, la aplicación se abre con ese administrador.
+Déjalo vacío para que pida correo y contraseña.
 
-## Development
+## Desarrollo
 
-### Everything in Docker
+### Todo en Docker
 
 ```bash
 docker compose up --build --watch
 ```
 
-Open <http://localhost:4200>. The API is at <http://localhost:3000/api>. Changes under `src/` reload on their own;
-changes to dependencies or to the Prisma schema rebuild the image.
+Abre <http://localhost:4200>. La API está en <http://localhost:3000/api>. Los cambios en `src/` se recargan solos; los de
+dependencias o del esquema de Prisma reconstruyen la imagen.
 
-### Test user
+### Usuario de pruebas
 
-To try things without touching your progress, start the app as the test user. A band at the top reminds you of it:
+Para probar cosas sin tocar tu progreso, arranca la aplicación con el usuario de pruebas. Una franja en la parte superior
+te lo recuerda:
 
 ```bash
 APP_USER=test docker compose up -d --build
 ```
 
-To go back to your user, start it as always:
+Para volver a tu usuario, arráncala como siempre:
 
 ```bash
 docker compose up -d
 ```
 
-The test user has its own answers, reviews and exam date, but **the question bank is shared**: a question edited or
-imported as the test user changes for you too.
+El usuario de pruebas tiene sus propias respuestas, repasos y fecha de examen, pero **el banco de preguntas es común**: si
+editas o importas una pregunta con él, también cambia para ti.
 
-### API and client on your machine
+### API y cliente en tu equipo
 
-Needs Node.js 24.15 or later. Do not run it at the same time as the previous option: both use ports 3000 and 4200.
+Necesitas Node.js 24.15 o posterior. No lo uses a la vez que la opción anterior: ambas ocupan los puertos 3000 y 4200.
 
 ```bash
 docker compose up -d db
@@ -143,125 +144,127 @@ docker compose up -d db
 cd backend && npm ci && npm run db:generate && npm run db:deploy && npm run build && npm run db:seed && npm run start:dev
 ```
 
-In another terminal:
+En otra terminal:
 
 ```bash
 cd frontend && npm ci && npm start
 ```
 
-### Tests
+### Pruebas
 
-| Command | Where | What it covers |
+| Comando | Dónde | Qué comprueba |
 | --- | --- | --- |
-| `npm test` | `backend` | Scoring, shuffling, choice of questions, spaced review, import validation, weak topics. No database needed |
-| `npm run test:e2e` | `backend` | The whole API against PostgreSQL. Needs `docker compose up -d db` |
-| `npm run lint`, `npm run typecheck` | `backend` | Static checks |
-| `npm run test:browser` | `backend` | A day of study in Chrome, at phone size. Needs Chrome and the frontend built |
-| `npm test` | `frontend` | Client logic and pages |
-| `npm run build` | both | Production build |
+| `npm test` | `backend` | Puntuación, mezcla, elección de preguntas, repaso espaciado, plan de hoy, validación al importar y temas flojos. No necesita base de datos |
+| `npm run test:e2e` | `backend` | La API completa con PostgreSQL. Necesita `docker compose up -d db` |
+| `npm run test:browser` | `backend` | Un día de estudio en Chrome, a tamaño de móvil. Necesita la base de datos, Chrome y el frontend compilado |
+| `npm run lint`, `npm run typecheck` | `backend` | Comprobaciones estáticas |
+| `npm test` | `frontend` | Lógica y páginas del cliente |
+| `npm run build` | ambos | Compilación de producción |
 
-Integration tests create a temporary database, `oposita_test_<random>`, and drop it at the end. They never touch your
-development data.
+Las pruebas de integración y las de navegador crean una base de datos temporal, `oposita_test_<aleatorio>`, y la borran al
+terminar. Nunca tocan tus datos de desarrollo.
 
-### Changing the data model
+### Cambiar el modelo de datos
 
-Edit `backend/prisma/schema.prisma` and, with the database running:
+Edita `backend/prisma/schema.prisma` y, con la base de datos en marcha:
 
 ```bash
-cd backend && npm run db:migrate -- --name describe_the_change && npm run db:generate
+cd backend && npm run db:migrate -- --name describe_el_cambio && npm run db:generate
 ```
 
-Commit the new folder in `prisma/migrations`. Production applies it on the next deployment.
+Incluye en el commit la carpeta nueva de `prisma/migrations`. Producción la aplica en el siguiente despliegue.
 
-## Production
+## Producción
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-This starts PostgreSQL, applies migrations, creates the initial content if it is missing, and starts the API and
-Nginx. It always asks for a login. Only Nginx is published, on `HTTP_PORT` (8080 by default). Run the same command to deploy a new version.
+Arranca PostgreSQL, aplica las migraciones, crea el contenido inicial si falta y levanta la API y Nginx. Siempre pide
+iniciar sesión. Solo se publica Nginx, en `HTTP_PORT` (8080 por defecto). Para desplegar una versión nueva, ejecuta el mismo
+comando.
 
 ### HTTPS
 
-**You need HTTPS to install the app on a phone.** Browsers only allow service workers on HTTPS or `localhost`, and
-the session cookie is only marked as `Secure` when the visit is encrypted. Two ways to get it:
+**Para instalar la aplicación en un móvil necesitas HTTPS.** Los navegadores solo permiten service workers con HTTPS o en
+`localhost`, y la cookie de sesión solo se marca como `Secure` cuando la visita va cifrada. Hay dos formas:
 
-- **Another proxy in front** (Caddy, Traefik, a Cloudflare tunnel): forward to `HTTP_PORT` and make sure the proxy
-  sends `X-Forwarded-Proto: https`. Close `HTTP_PORT` to the outside in the firewall. All visitors then share the
-  address of that proxy, and so the limit of 10 login attempts per minute.
-- **Your own certificate**: put `fullchain.pem` and `privkey.pem` in `TLS_CERTS_DIR`, set `HTTP_PORT=80` and run:
+- **Otro proxy delante** (Caddy, Traefik, un túnel de Cloudflare): reenvía a `HTTP_PORT` y asegúrate de que el proxy manda
+  `X-Forwarded-Proto: https`. Cierra `HTTP_PORT` al exterior en el cortafuegos. Todas las visitas comparten entonces la
+  dirección de ese proxy y, con ella, el límite de 10 intentos de inicio de sesión por minuto.
+- **Tu propio certificado:** pon `fullchain.pem` y `privkey.pem` en `TLS_CERTS_DIR`, define `HTTP_PORT=80` y ejecuta:
 
   ```bash
   docker compose -f docker-compose.prod.yml -f docker-compose.tls.yml up -d --build
   ```
 
-  Restart `web` after renewing the certificate. Nothing here renews it for you.
+  Reinicia `web` después de renovar el certificado. Aquí nada lo renueva por ti.
 
-### Installing on a phone
+### Instalar en el móvil
 
-- **Android** (Chrome): menu, *Instalar aplicación*.
-- **iPhone** (Safari): share button, *Añadir a pantalla de inicio*.
+- **Android** (Chrome): menú, *Instalar aplicación*.
+- **iPhone** (Safari): botón de compartir, *Añadir a pantalla de inicio*.
 
-The app opens without a connection, but answering questions needs one.
+La aplicación se abre sin conexión, pero para responder preguntas hace falta.
 
-### Backups
+### Copias de seguridad
 
-On a Mac, install a task that keeps one copy a day, here and in iCloud Drive:
+En un Mac, instala una tarea que guarda una copia al día, aquí y en iCloud Drive:
 
 ```bash
 scripts/install-daily-backup.sh
 ```
 
-Give it another folder as an argument to use an external disk instead. Each copy holds the database and `private/`, not
-`.env`. The last 14 daily and 8 weekly copies are kept. If Docker is off it tries again every hour, and warns after three
-days without a copy. The log is `backups/daily.log`. It copies the development database.
+Para usar un disco externo en lugar de iCloud, pásale otra carpeta como argumento. Cada copia contiene la base de datos y
+`private/`, pero no `.env`. Se conservan las últimas 14 diarias y 8 semanales. Si Docker está apagado, lo intenta de nuevo
+cada hora, y avisa tras tres días sin copia. El registro está en `backups/daily.log`. Copia la base de datos de desarrollo.
 
-To check that the latest copy can be restored, without touching the current data:
+Para comprobar que la última copia se puede restaurar, sin tocar los datos actuales:
 
 ```bash
 scripts/check-backup.sh
 ```
 
-To save a single copy in `backups/`:
+Para guardar una sola copia en `backups/`:
 
 ```bash
 scripts/backup.sh docker-compose.prod.yml
 ```
 
-Without the argument, it copies the development database.
+Sin el argumento, copia la base de datos de desarrollo.
 
-To restore it, which **replaces the current data**:
+Para restaurarla, lo que **sustituye los datos actuales**:
 
 ```bash
 docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < backups/oposita-2026-12-25.dump
 ```
 
-The daily copies are `.tar.gz` files: extract `oposita.dump` first with `tar -xzf`.
+Las copias diarias son archivos `.tar.gz`: extrae antes `oposita.dump` con `tar -xzf`.
 
-## Questions from your own topics
+## Preguntas a partir de tus temas
 
-*Banco de preguntas → opposition → Temas → Subir material*. Upload a PDF, Word (.docx), Markdown or text file, check the
-text, and ask for questions. They are written by a program that runs outside Docker and uses the Codex subscription of your
-computer, without API keys. The text of the topic is sent to OpenAI.
+*Banco de preguntas → oposición → Temas → Subir material*. Sube un archivo PDF, Word (.docx), Markdown o de texto, revisa el
+texto y pide preguntas. Las escribe un programa que funciona fuera de Docker y usa la suscripción de Codex de tu ordenador,
+sin claves API. El texto del tema se envía a OpenAI.
 
-You need Node.js 22 or later and [Codex CLI](https://developers.openai.com/codex/cli), signed in with `codex login`. Set
-`GENERATOR_TOKEN` in `.env` (`openssl rand -hex 32`) and restart the API. Then, when you want questions:
+Necesitas Node.js 22 o posterior y [Codex CLI](https://developers.openai.com/codex/cli), con la sesión iniciada mediante
+`codex login`. Define `GENERATOR_TOKEN` en `.env` (`openssl rand -hex 32`) y reinicia la API. Después, cuando quieras
+preguntas:
 
 ```bash
 npm start --prefix generator
 ```
 
-Leave it open while it works; Ctrl+C closes it, and what is pending waits for the next time. Each question is discarded
-unless its quote is in the text, a second pass, without the answer, reaches the same one, and the right option is not much
-longer than the rest. That does not prove that it is right: check the ones that look odd, and
-take them out of the bank from the explanation.
+Déjalo abierto mientras trabaja; se cierra con Ctrl+C, y lo pendiente espera a la próxima vez. Una pregunta se descarta si
+su cita no está en el texto, si una segunda lectura, sin ver la solución, no llega a la misma respuesta, o si la opción
+correcta es mucho más larga que las demás. Eso no demuestra que sea correcta: comprueba las que te parezcan raras y
+retíralas del banco desde la explicación.
 
-More in [docs/GENERATION.md](docs/GENERATION.md).
+Más información en [docs/GENERATION.md](docs/GENERATION.md).
 
-## Importing questions
+## Importar preguntas
 
-*Banco de preguntas → opposition → Importar*. The file is JSON, up to 5 MB and 5,000 questions:
+*Banco de preguntas → oposición → Importar*. El archivo es un JSON de hasta 5 MB y 5000 preguntas:
 
 ```json
 {
@@ -286,31 +289,31 @@ More in [docs/GENERATION.md](docs/GENERATION.md).
 }
 ```
 
-| Field | Notes |
+| Campo | Notas |
 | --- | --- |
-| `externalId` | Required, unique in the opposition, 3 to 64 characters. **Never reuse or change it**: importing the same one again updates that question and keeps its statistics |
-| `type` | `theoretical` or `practical` |
-| `difficulty` | `easy`, `medium` or `hard` |
-| `options` | As many as the opposition defines (3 for Mairena) |
-| `correctOptionIndex` | Counts from **0** |
-| `source`, `reference`, `explanation`, `tags` | Optional |
-| `caseName`, `casePosition` | Optional, always together. Questions with the same `caseName` form one practical case, taken whole in *Practicar → Supuestos*; `casePosition` is their order, from **1** |
-| `shuffleOptions` | `false` when an option mentions others by position ("A y B son correctas"). `true` by default |
+| `externalId` | Obligatorio, único en la oposición, de 3 a 64 caracteres. **No lo reutilices ni lo cambies nunca**: al importar de nuevo el mismo, la pregunta se actualiza y conserva sus estadísticas |
+| `type` | `theoretical` (teórica) o `practical` (práctica) |
+| `difficulty` | `easy` (fácil), `medium` (media) o `hard` (difícil) |
+| `options` | Tantas como defina la oposición (3 en Mairena) |
+| `correctOptionIndex` | Se cuenta desde **0** |
+| `source`, `reference`, `explanation`, `tags` | Opcionales |
+| `caseName`, `casePosition` | Opcionales, siempre juntos. Las preguntas con el mismo `caseName` forman un supuesto práctico, que se hace entero en *Practicar → Supuestos*; `casePosition` es su orden, desde **1** |
+| `shuffleOptions` | `false` si una opción menciona a otras por su posición («A y B son correctas»). Por defecto, `true` |
 
-A tag with the name of a point of the topic, such as `DAS` or `metadatos`, counts the question for that point in
-*Banco de preguntas → opposition → Cobertura*, which lists the points without questions. The points come from the
-description of the topic.
+Una etiqueta con el nombre de un punto del tema, como `DAS` o `metadatos`, cuenta la pregunta para ese punto en
+*Banco de preguntas → oposición → Cobertura*, que muestra los puntos sin preguntas. Los puntos salen de la descripción del
+tema.
 
-You see a preview before anything is saved: new, updated, unchanged, duplicated and invalid questions.
+Antes de guardar nada ves una vista previa con las preguntas nuevas, actualizadas, sin cambios, duplicadas y no válidas.
 
-The 201 sample questions carry the tag `muestra` and identifiers that start with `SAMPLE-`. They were written and checked by an AI
-against the sources in [docs/FUENTES.md](docs/FUENTES.md); no specialist has reviewed them. Replace them with your own
-bank; `SEED_SAMPLE_QUESTIONS=false` leaves them out when the opposition is first created.
+Las 201 preguntas de muestra llevan la etiqueta `muestra` e identificadores que empiezan por `SAMPLE-`. Las escribió y
+contrastó una IA con las fuentes de [docs/FUENTES.md](docs/FUENTES.md); ningún especialista las ha revisado. Sustitúyelas
+por tu propio banco: con `SEED_SAMPLE_QUESTIONS=false` no se cargan al crear la oposición.
 
-Keep imported exam papers in `private/`, which Git ignores: they are for personal study, not for redistribution. A new
-database does not include them, so import them again from there.
+Guarda los exámenes importados en `private/`, que Git ignora: son para estudio personal, no para redistribuirlos. Una base
+de datos nueva no los incluye, así que tendrás que volver a importarlos desde ahí.
 
-## Configuration
+## Configuración
 
-Every variable is described in [.env.example](.env.example). There is no password recovery by email: change your
-password in *Ajustes* while you are signed in.
+Todas las variables están explicadas en [.env.example](.env.example). No se puede recuperar la contraseña por correo: si usas
+el inicio de sesión, cámbiala en *Ajustes* con la sesión abierta.

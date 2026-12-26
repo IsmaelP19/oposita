@@ -3,7 +3,7 @@
 **Status: set aside on 26 December 2026.** The app is used on its owner's computer, so none of this is needed. Kept in
 case it is published one day.
 
-What exists today is described in [Production](../README.md#production).
+What exists today is described in [Production](../README.md#producción).
 
 ## Summary
 

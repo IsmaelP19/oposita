@@ -2,7 +2,7 @@
 
 **Status: phases 1 and 2 work, with Codex.** Written on 26 December 2026. Pending: the free local model (phase 3), text
 recognition for scanned files, and splitting one file into several topics automatically. How to use it is in the
-[README](../README.md#questions-from-your-own-topics).
+[README](../README.md#preguntas-a-partir-de-tus-temas).
 
 ## Summary
 
