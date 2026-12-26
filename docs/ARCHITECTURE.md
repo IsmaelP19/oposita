@@ -42,6 +42,25 @@ erDiagram
 [schema.prisma](../backend/prisma/schema.prisma) documents each field. Compared with the initial brief it adds
 `AuthSession`, for logins that can be revoked, and `ExamSection`, so that an exam can have any number of parts.
 
+## Where the data lives
+
+| Data | Place | In Git | In the daily copy |
+| --- | --- | --- | --- |
+| Questions, topics, answers, progress, users, Markdown of uploaded files | PostgreSQL, volume `oposita-dev_db-data` | No | Yes |
+| Original PDF or Word files | Nowhere: only their text is kept | No | No |
+| Sample questions, syllabus and summaries | `backend/seed-data/`, loaded once by the seed | Yes | Yes, once loaded |
+| Questions from official exams, as JSON | `private/` | No | Yes |
+| Passwords and tokens | `.env` | No | **No** |
+| Light or dark theme | `localStorage` of the browser | No | No |
+| The app itself, to open offline | Service worker cache, production build only | No | No |
+
+- The volume belongs to Docker and outlives the containers: `docker compose down` keeps it and `docker compose down -v`
+  **deletes it**.
+- Development and production use different volumes, `oposita-dev_db-data` and `oposita_db-data`. They share nothing.
+- `scripts/backup-daily.sh` runs `pg_dump`, packs it with `private/` and writes it to `backups/` and to iCloud Drive,
+  *Oposita copias*. A macOS task tries every hour, but there is one copy a day: what is done after it waits until the next
+  day. The copies are not encrypted by Oposita.
+
 ## A test, from start to end
 
 1. **Create.** `question-picker.ts` chooses the questions, as described in [Choice of questions](#choice-of-questions).

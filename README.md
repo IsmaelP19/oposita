@@ -1,28 +1,92 @@
 # Oposita
 
-Web app (PWA) to prepare multiple-choice exams for Spanish public-service positions. It works like a driving-school
-test app: practise by topic, take random tests, sit full mock exams, review each question when it is due
-and see where you are weak.
+Web app (PWA) to prepare multiple-choice exams for Spanish public-service positions. Open it and it tells you what to study
+today: the questions due for review, a topic to read and practise, and a mock exam every week.
+
+It runs on your own computer with Docker, without accounts or API keys. Your answers stay there; a daily copy in iCloud Drive
+is optional.
+
+| Today | Question | Topic | Progress |
+| --- | --- | --- | --- |
+| ![Start page with the plan for today](docs/images/today.png) | ![A corrected question with its explanation and source](docs/images/question.png) | ![Page of a topic with its summary](docs/images/topic.png) | ![Statistics of the answers](docs/images/progress.png) |
 
 The first opposition included is **Técnico Informático, Ayuntamiento de Mairena del Alcor (2026)**: its 38 official
-topics, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third) and 201 **sample
-questions**, enough to try every feature. You can create more oppositions from the app.
+topics with a summary each, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third)
+and 201 **sample questions**. You can create more oppositions from the app.
 
 The interface is in Spanish. Code and technical documentation are in English.
+
+## Features
+
+### Study
+
+- **Plan for today** (*Hoy*). Reviews due, one to three topics chosen by how well you know them and the days left, and a
+  weekly mock exam. It is worked out each time you open the app.
+- **Exam date**, official or estimated. No review is left for after it.
+- **Topics to read**: outline, summary with links to its sources, your own material and your progress.
+- **Initial test**: one question per topic, to find out where to start.
+
+### Practise
+
+- **By topic or the whole syllabus**, with the number of questions you want, at random or in order, or only new ones.
+- **Practical cases** (*Supuestos*), whole and in order.
+- **The answer at once**, with its explanation, source and reference.
+- **Mock exams** with the official format, penalty and pass mark. The theory covers all the topics, and solutions appear
+  only when you submit. The result separates new questions from the ones you had already seen.
+- **Keyboard shortcuts**, and an answer is not lost if the connection fails for a moment.
+
+### Remember
+
+- **Spaced review**: each question comes back 1, 3, 7, 16 and 35 days after you get it right. If you miss it, it starts
+  again.
+- **Mistakes, bookmarks and consolidated questions**, each in its own list.
+- **Progress**: results by day and by topic, mock exam marks, weak topics and the history of every test.
+
+### Question bank
+
+- **Oppositions, topics, questions and exam formats** edited from the app.
+- **Import from JSON**, with a preview of what is new, changed, repeated or invalid.
+- **Questions from your own topics**: upload a PDF, Word, Markdown or text file, and Codex writes them with your ChatGPT
+  subscription. Each one keeps the literal quote and the page it comes from.
+- **Coverage**: which points of the syllabus have no questions yet.
+- **Remove a bad question** from its explanation, without losing past results.
+
+### The app
+
+- Phone and desktop sizes, light and dark. The [production](#production) version can be installed as an app.
+- Opens without a login on your computer, with a separate [test user](#test-user) to try things.
+- [Daily backups](#backups) on your Mac and in iCloud Drive.
+
+## How it is built
+
+```mermaid
+flowchart LR
+  Browser["Browser"] --> Web["Angular client"]
+  Web -->|"/api"| API["NestJS API"]
+  API --> DB[("PostgreSQL")]
+  Generator["Generator, outside Docker"] <-->|"jobs and questions"| API
+  Generator --> Codex["Codex"]
+  DB -->|"daily copy"| Backups["backups/ and iCloud Drive"]
+```
 
 | Part | Technology |
 | --- | --- |
 | `frontend/` | Angular 22, TypeScript, Tailwind CSS 4, service worker |
 | `backend/` | NestJS 12, Prisma 7, PostgreSQL 18 |
 | `generator/` | Node program that writes questions with Codex, outside Docker |
-| Delivery | Docker Compose, Nginx |
+| `scripts/` | Backups |
+| Delivery | Docker Compose, and Nginx in production |
+
+Everything you do is stored in PostgreSQL, in a Docker volume. [Where the data lives](docs/ARCHITECTURE.md#where-the-data-lives)
+has the details.
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): design to publish it on the web, set aside: the app is used locally
 - [docs/GENERATION.md](docs/GENERATION.md): questions generated from your own topics: how it works, limits and what is pending
+- [docs/MEJORAS.md](docs/MEJORAS.md): improvement plan, what is done and what is postponed (in Spanish)
 - [docs/PLAN.md](docs/PLAN.md): phases, decisions and points checked against the official rules
 - [docs/EXAMENES.md](docs/EXAMENES.md): official past exams to practise with, by topic (in Spanish)
-- [docs/FUENTES.md](docs/FUENTES.md): source of each sample question (in Spanish)
+- [docs/FUENTES.md](docs/FUENTES.md): source of each sample question and of the summaries (in Spanish)
 - [AGENTS.md](AGENTS.md): conventions for people and coding agents
 
 ## First steps
