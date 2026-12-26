@@ -12,10 +12,15 @@ primero de la lista. Ninguno tiene el mismo temario: coinciden solo en parte.
 
 - **Fecha:** 16 de diciembre de 2025. Plaza fija, ya cubierta.
 - **Formato:** 90 preguntas (10 de reserva) con 4 opciones. Un fallo resta un tercio.
-- **Encaje:** el mismo ayuntamiento y reciente. Unas 36 preguntas entran en tu temario, según mi asignación (tabla
+- **Encaje:** el mismo ayuntamiento y reciente. 36 preguntas entran en tu temario, según mi asignación (tabla
   siguiente). Las 20 primeras, la 83, la 86 y la 89 son jurídicas.
 - **Rectificada:** la 69; la correcta es la D, no la B. No anularon ninguna.
-- **Aún no está en la app.** Falta contrastar las respuestas.
+- **Ya está en la app:** 34 preguntas, con las etiquetas `examen oficial` y `Mairena 2025`, contrastadas una a una y
+  adaptadas a 3 opciones. Fuera quedan la 70, porque la norma del expediente electrónico no respalda su respuesta, y la
+  82, que repite una que ya tenías.
+- **Imprecisas en origen:** la 38 (DKIM), la 43 (WPA3) y la 88 (fibra). Se importan con la respuesta oficial y un aviso
+  en la explicación.
+- **Con fuente débil:** la 41 se apoya en Wikipedia; la 45 y la 48, en conocimiento general. No se consultaron sus normas.
 - [Cuestionario y plantilla](https://www.mairenadelalcor.es/export/sites/mairenadelalcor/.galleries/Documentos-Ofertas-de-Empleo-2026/20251217_Otros_ACUERDO-1-CALIFICACION-PROVISIONAL-PRIMER-EJERCICIO-FASE-OPOSICION.pdf)
   (la plantilla es la última página),
   [rectificación](https://www.mairenadelalcor.es/export/sites/mairenadelalcor/.galleries/Documentos-Ofertas-de-Empleo-2026/20260116_Otros_ACUERDO-2-16012026-Resol-alegaciones-1-ejercicio_calificacion-definitiva_anuncio-apertura-de-sobre.pdf)
@@ -300,12 +305,8 @@ propias de la Junta) y estas, por dudosas:
 
 ### Lo que sigue flojo
 
-- **Parte práctica:** 96 de las 236 preguntas son prácticas, pero ningún supuesto está entero.
-- **Tema 22:** nada de PowerShell; solo Bash y cron.
-- **Tema 31:** phishing e ingeniería social y una pregunta propia de DMARC, pero nada específico de SPF ni de DKIM.
-- **Tema 38:** nada de datos abiertos ni de reutilización. Cuatro preguntas son de protección de datos y una, de
-  anonimización.
-- **Tema 3:** una sola pregunta de gestión de parches (WSUS, que Microsoft ya no amplía).
+- **Parte práctica:** 97 de las 305 preguntas son prácticas, pero ningún supuesto está entero.
+- **Temas 10, 24, 28, 32 y 37:** solo 3 preguntas teóricas cada uno.
 
 ### Cuidado con algunas respuestas
 

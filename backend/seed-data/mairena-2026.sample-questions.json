@@ -376,7 +376,8 @@
       "tags": [
         "RAID",
         "almacenamiento",
-        "muestra"
+        "muestra",
+        "redundancia"
       ]
     },
     {
@@ -480,7 +481,8 @@
       "tags": [
         "Bash",
         "scripting",
-        "muestra"
+        "muestra",
+        "scripts básicos"
       ]
     },
     {
@@ -731,7 +733,8 @@
       "tags": [
         "ENI",
         "normativa",
-        "muestra"
+        "muestra",
+        "Esquema Nacional de Interoperabilidad"
       ]
     },
     {
@@ -836,7 +839,8 @@
       "tags": [
         "RGPD",
         "anonimización",
-        "muestra"
+        "muestra",
+        "compatibilidad con la protección de datos"
       ]
     },
     {
@@ -878,7 +882,8 @@
       "tags": [
         "RAID",
         "cálculo",
-        "muestra"
+        "muestra",
+        "capacidad"
       ]
     },
     {
@@ -941,7 +946,8 @@
       "tags": [
         "cron",
         "Linux",
-        "muestra"
+        "muestra",
+        "programación de tareas"
       ]
     },
     {
@@ -1046,6 +1052,720 @@
       "tags": [
         "RPO",
         "RTO",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0003",
+      "topicNumber": 17,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué caracteriza al almacenamiento de conexión directa (DAS)?",
+      "options": [
+        "Se conecta directamente a un equipo, sin pasar por una red",
+        "Comparte carpetas con los equipos de la red mediante NFS o SMB",
+        "Ofrece volúmenes a varios servidores por una red Fibre Channel"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El DAS cuelga de un solo equipo, como un disco interno o una cabina conectada por SAS o USB. Compartir archivos por la red es propio del NAS, y dar volúmenes por una red dedicada, de la SAN.",
+      "source": "Red Hat, «¿Qué es el almacenamiento conectado a la red?»",
+      "reference": "Apartado «Almacenamiento de conexión directa»",
+      "tags": [
+        "DAS",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0004",
+      "topicNumber": 17,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué ofrece un NAS a los equipos de la red?",
+      "options": [
+        "Acceso a bloques, con protocolos como iSCSI o Fibre Channel",
+        "Acceso a archivos, con protocolos como NFS o SMB",
+        "Acceso a un disco conectado por SAS a un único servidor"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El NAS tiene su propio sistema de archivos y comparte carpetas: NFS es habitual en Linux y SMB en Windows. El acceso por bloques es propio de la SAN.",
+      "source": "Red Hat, «¿Qué es el almacenamiento conectado a la red?»",
+      "reference": "Apartado sobre los protocolos NFS y SMB",
+      "tags": [
+        "NAS",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0005",
+      "topicNumber": 17,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En una SAN, ¿qué hace el protocolo iSCSI?",
+      "options": [
+        "Comparte carpetas de Windows sobre TCP/IP",
+        "Encapsula tramas Fibre Channel sobre Ethernet",
+        "Transporta órdenes SCSI sobre TCP/IP"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Con iSCSI el servidor accede a los volúmenes por bloques a través de una red IP corriente. Las tramas Fibre Channel sobre Ethernet son FCoE, y las carpetas de Windows se comparten con SMB.",
+      "source": "RFC 7143, protocolo iSCSI (IETF)",
+      "reference": "Introducción",
+      "tags": [
+        "SAN",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0006",
+      "topicNumber": 17,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Un equipo de edición de vídeo necesita la máxima velocidad con cuatro discos y guarda los originales en otro sitio. ¿Qué nivel RAID encaja mejor?",
+      "options": [
+        "RAID 0",
+        "RAID 1",
+        "RAID 6"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "RAID 0 reparte los datos entre todos los discos sin guardar copias ni paridad: aprovecha toda la capacidad y la velocidad, pero el fallo de un disco pierde el conjunto. RAID 1 y RAID 6 dedican discos a la redundancia.",
+      "source": "Manual de Linux, md(4)",
+      "reference": "Apartado «RAID0»",
+      "tags": [
+        "RAID",
+        "rendimiento",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T17-0007",
+      "topicNumber": 17,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cómo protege los datos un RAID 10?",
+      "options": [
+        "Guarda un bloque de paridad por franja, repartido entre los discos",
+        "Duplica cada bloque y reparte las copias entre los discos",
+        "Guarda dos bloques de paridad por franja, repartidos entre los discos"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "RAID 10 combina el espejo de RAID 1 con el reparto de RAID 0. La paridad simple repartida es RAID 5 y la doble, RAID 6.",
+      "source": "Manual de Linux, md(4)",
+      "reference": "Apartados «RAID10», «RAID5» y «RAID6»",
+      "tags": [
+        "RAID",
+        "redundancia",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0003",
+      "topicNumber": 22,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En PowerShell, ¿qué recibe un cmdlet del anterior a través de la canalización (|)?",
+      "options": [
+        "Líneas de texto, que tiene que analizar",
+        "Un archivo temporal con la salida anterior",
+        "Objetos, con sus propiedades y métodos"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Por eso se puede filtrar u ordenar por una propiedad sin recortar texto, como en Get-Process | Sort-Object CPU. En Bash, en cambio, la tubería transmite texto.",
+      "source": "Microsoft Learn, about_Pipelines",
+      "reference": "Descripción larga",
+      "tags": [
+        "PowerShell",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0004",
+      "topicNumber": 22,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Con la directiva de ejecución RemoteSigned de PowerShell, ¿qué scripts necesitan la firma de un editor de confianza?",
+      "options": [
+        "Los descargados de Internet",
+        "Todos, también los escritos en el equipo",
+        "Los que se ejecutan como administrador"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los scripts creados en el propio equipo se ejecutan sin firma. Si se exige a todos, la directiva es AllSigned. Un script descargado también funciona si se desbloquea con Unblock-File.",
+      "source": "Microsoft Learn, about_Execution_Policies",
+      "reference": "Directiva «RemoteSigned»",
+      "tags": [
+        "PowerShell",
+        "scripts básicos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0005",
+      "topicNumber": 22,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En Windows, ¿qué cmdlet guarda una tarea programada a partir de una acción y un desencadenador?",
+      "options": [
+        "New-ScheduledTaskTrigger",
+        "Register-ScheduledTask",
+        "Start-ScheduledTask"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Primero se definen la acción (New-ScheduledTaskAction) y el momento (New-ScheduledTaskTrigger). Register-ScheduledTask crea la tarea con ambos, y Start-ScheduledTask lanza una que ya existe.",
+      "source": "Microsoft Learn, Register-ScheduledTask",
+      "reference": "Ejemplo 1",
+      "tags": [
+        "PowerShell",
+        "programación de tareas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0006",
+      "topicNumber": 22,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué hace Invoke-RestMethod cuando una API responde en JSON?",
+      "options": [
+        "Devuelve el texto JSON sin interpretarlo",
+        "Guarda la respuesta en un archivo .json",
+        "Convierte la respuesta en objetos de PowerShell"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Así se accede a los campos como propiedades, sin llamar a ConvertFrom-Json. Invoke-WebRequest, en cambio, devuelve la respuesta HTTP con su contenido sin convertir.",
+      "source": "Microsoft Learn, Invoke-RestMethod",
+      "reference": "Descripción",
+      "tags": [
+        "PowerShell",
+        "uso de APIs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T22-0007",
+      "topicNumber": 22,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Un script llama a una API y se corta la conexión antes de recibir la respuesta. ¿Con qué método HTTP puede repetir la misma petición con seguridad, por ser idempotente?",
+      "options": [
+        "PUT",
+        "POST",
+        "PATCH"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Repetir un PUT idéntico deja el recurso igual que hacerlo una vez. Repetir un POST puede crear un duplicado, y PATCH no es idempotente por definición. También lo son GET y DELETE.",
+      "source": "RFC 9110, semántica de HTTP (IETF)",
+      "reference": "Apartado 9.2.2, «Idempotent Methods»",
+      "tags": [
+        "uso de APIs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0003",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Un sistema tiene nivel BAJO en todas las dimensiones de seguridad menos en disponibilidad, que es ALTO. ¿Qué categoría le corresponde en el ENS?",
+      "options": [
+        "MEDIA",
+        "ALTA",
+        "BÁSICA"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Basta con que una dimensión alcance el nivel ALTO para que el sistema sea de categoría ALTA. No se hace la media.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo I, determinación de la categoría de seguridad de un sistema",
+      "tags": [
+        "ENS",
+        "categorización",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0004",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿En qué tres grupos divide las medidas de seguridad el anexo II del ENS?",
+      "options": [
+        "Medidas preventivas, medidas de detección y medidas de respuesta",
+        "Seguridad física, seguridad lógica y seguridad de las comunicaciones",
+        "Marco organizativo, marco operacional y medidas de protección"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El marco organizativo [org] trata la organización de la seguridad; el operacional [op], la operación del sistema en su conjunto; y las medidas de protección [mp], activos concretos.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, grupos de medidas",
+      "tags": [
+        "ENS",
+        "medidas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0005",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En el ENS, ¿qué documento recoge las medidas de seguridad seleccionadas para un sistema?",
+      "options": [
+        "La Declaración de Aplicabilidad",
+        "La política de seguridad",
+        "El informe de auditoría"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "La firma el responsable de la seguridad e incluye también las medidas compensatorias. La política de seguridad fija las directrices generales, y el informe de auditoría valora el cumplimiento.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Artículo 28, apartados 2 y 3",
+      "tags": [
+        "ENS",
+        "medidas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0006",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cada cuánto tiempo, como mínimo, exige el ENS una auditoría regular ordinaria?",
+      "options": [
+        "Cada año",
+        "Cada dos años",
+        "Cada cuatro años"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Si hay cambios sustanciales en el sistema, se hace además una extraordinaria, y los dos años vuelven a contar desde ella.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Artículo 31.1",
+      "tags": [
+        "ENS",
+        "auditoría",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T29-0007",
+      "topicNumber": 29,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué necesita, como mínimo, un sistema de categoría BÁSICA para declarar su conformidad con el ENS?",
+      "options": [
+        "Una auditoría de certificación",
+        "Una autorización del CCN",
+        "Una autoevaluación"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Los sistemas de categoría MEDIA o ALTA sí necesitan una auditoría de certificación. Uno de categoría BÁSICA puede someterse a ella de forma voluntaria.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Artículo 38.1",
+      "tags": [
+        "ENS",
+        "categorización",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T31-0002",
+      "topicNumber": 31,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué comprueba el servidor que recibe un correo cuando aplica SPF?",
+      "options": [
+        "Si la IP que lo envía está autorizada por el dominio",
+        "Si el contenido ha cambiado desde que se firmó",
+        "Si los adjuntos contienen código malicioso"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El dominio publica en su DNS qué servidores pueden enviar en su nombre. Detectar cambios en el mensaje es tarea de la firma DKIM.",
+      "source": "RFC 7208, SPF (IETF)",
+      "reference": "Introducción y apartado 2.6",
+      "tags": [
+        "SPF",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T31-0003",
+      "topicNumber": 31,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Un registro SPF termina en «-all». ¿Qué indica sobre los servidores que no figuran en él?",
+      "options": [
+        "Que probablemente no lo están (softfail)",
+        "Que no están autorizados (fail)",
+        "Que el dominio no se pronuncia (neutral)"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El signo da el resultado: «-» es fail, «~» es softfail y «?» es neutral. «v=spf1 mx -all» solo autoriza a los servidores de correo del dominio.",
+      "source": "RFC 7208, SPF (IETF)",
+      "reference": "Apartados 2.6 y 4.6.2",
+      "tags": [
+        "SPF",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T31-0004",
+      "topicNumber": 31,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿De dónde obtiene el servidor receptor la clave para verificar una firma DKIM?",
+      "options": [
+        "De la cabecera del propio mensaje",
+        "De una clave acordada entre ambos servidores",
+        "Del DNS del dominio que firma"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Es la clave pública, publicada bajo «selector._domainkey». La cabecera del mensaje lleva la firma, el dominio y el selector, pero no la clave.",
+      "source": "RFC 6376, DKIM (IETF)",
+      "reference": "Apartados 1 y 3.6.2.1",
+      "tags": [
+        "DKIM",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T31-0005",
+      "topicNumber": 31,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "El ayuntamiento ya tiene bien configurados SPF y DKIM en todos sus envíos, pero terceros siguen recibiendo correos falsos con su dirección en el campo «De». ¿Qué debe publicar para pedir que se rechacen?",
+      "options": [
+        "Una política DMARC con p=reject",
+        "Una política DMARC con p=none",
+        "Un registro SPF terminado en «~all»"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "DMARC compara el dominio del campo «De» con los que validan SPF y DKIM, y dice qué hacer si ninguno coincide. Con p=none no se pide ninguna medida. Antes de pasar a reject conviene revisar los informes.",
+      "source": "RFC 9989, DMARC (IETF, mayo de 2026)",
+      "reference": "Apartado 4.7, etiqueta «p»",
+      "tags": [
+        "DMARC",
+        "suplantación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T31-0006",
+      "topicNumber": 31,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué hace Microsoft Office, por defecto, con las macros de un archivo recibido como adjunto de correo?",
+      "options": [
+        "Las ejecuta",
+        "Las bloquea",
+        "Pide permiso y las ejecuta si se acepta"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Las macros son una vía habitual de entrada de malware y ransomware. Office las bloquea en los archivos que proceden de Internet. Desbloquear uno exige un paso aparte, fuera del aviso.",
+      "source": "Microsoft Learn, «Las macros de Internet están bloqueadas de forma predeterminada en Office»",
+      "reference": "Introducción",
+      "tags": [
+        "adjuntos maliciosos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T33-0002",
+      "topicNumber": 33,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según la norma técnica de interoperabilidad, ¿qué componentes tiene un expediente electrónico?",
+      "options": [
+        "Documentos, sello de tiempo de cada uno y copia en papel",
+        "Índice, informe de tramitación y certificado del órgano",
+        "Documentos, índice, firma del índice y metadatos"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El índice electrónico firmado garantiza la integridad del expediente y permite recuperarlo.",
+      "source": "Norma Técnica de Interoperabilidad de Expediente electrónico (Resolución de 19 de julio de 2011)",
+      "reference": "Apartado III.1",
+      "tags": [
+        "documentos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T33-0003",
+      "topicNumber": 33,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Cuál de estos es un metadato mínimo obligatorio del documento electrónico?",
+      "options": [
+        "La fecha de captura",
+        "El número de páginas",
+        "El nivel de seguridad"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los obligatorios son versión de la norma, identificador, órgano, fecha de captura, origen, estado de elaboración, nombre de formato, tipo documental y tipo de firma. Según el caso, se suman el CSV o el documento de origen.",
+      "source": "Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)",
+      "reference": "Anexo I",
+      "tags": [
+        "metadatos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T33-0004",
+      "topicNumber": 33,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENI, ¿cómo deben estar disponibles, como mínimo, los documentos que una Administración ofrece a la ciudadanía?",
+      "options": [
+        "En el formato en que se crearon",
+        "En estándares abiertos",
+        "En papel y en formato electrónico"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Se evita así obligar a usar un programa concreto. Se pueden añadir otros estándares de uso generalizado, como complemento.",
+      "source": "Real Decreto 4/2010, de 8 de enero, por el que se regula el Esquema Nacional de Interoperabilidad",
+      "reference": "Artículo 11.1",
+      "tags": [
+        "ENI",
+        "formatos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T33-0005",
+      "topicNumber": 33,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Cuándo se pueden modificar los metadatos mínimos obligatorios de un documento electrónico?",
+      "options": [
+        "En cada trámite del procedimiento",
+        "Nunca, aunque contengan un error",
+        "Solo para corregir errores u omisiones"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La norma los fija para todo el procedimiento, con esa única excepción. Para otras necesidades de descripción se añaden metadatos complementarios.",
+      "source": "Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)",
+      "reference": "Apartado V.1.c)",
+      "tags": [
+        "metadatos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T38-0002",
+      "topicNumber": 38,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según la Ley 37/2007, ¿qué es un formato legible por máquina?",
+      "options": [
+        "Un formato estructurado del que un programa extrae datos con facilidad",
+        "Un formato digital que se puede abrir en cualquier ordenador",
+        "Un formato independiente de plataformas y sin restricciones de uso"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Un CSV o un JSON lo son; una tabla escaneada en un PDF, no. La independencia de plataformas define el formato abierto, que es otra cosa.",
+      "source": "Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público",
+      "reference": "Anexo, definiciones 7 y 8",
+      "tags": [
+        "formatos reutilizables",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T38-0003",
+      "topicNumber": 38,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Con qué fines permite la Ley 37/2007 reutilizar los documentos del sector público?",
+      "options": [
+        "Solo no comerciales",
+        "Comerciales y no comerciales",
+        "Solo de investigación"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La reutilización puede ser libre, con las condiciones de una licencia tipo o previa solicitud, pero la ley no excluye el uso comercial.",
+      "source": "Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público",
+      "reference": "Artículos 3.1 y 4.1",
+      "tags": [
+        "datos abiertos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T38-0004",
+      "topicNumber": 38,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Cómo se deben poner a disposición los conjuntos de datos de alto valor?",
+      "options": [
+        "En PDF y mediante solicitud en el registro",
+        "En cualquier formato y mediante el pago de una tasa",
+        "En un formato legible por máquina y mediante API"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Cuando proceda, también como descarga masiva. Son datos con grandes beneficios para la sociedad, el medio ambiente y la economía, como los geoespaciales, los meteorológicos o los de movilidad.",
+      "source": "Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público",
+      "reference": "Artículo 5.5 y anexo, definición 2",
+      "tags": [
+        "datos abiertos",
+        "formatos reutilizables",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T38-0005",
+      "topicNumber": 38,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Antes de publicar unos datos anonimizados, ¿qué permite medir la k-anonimidad?",
+      "options": [
+        "El riesgo de volver a identificar a las personas",
+        "El tiempo que se pueden conservar los datos",
+        "El grado de cifrado de cada registro"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Mira los cuasi-identificadores: datos como la edad o el municipio, que por separado no señalan a nadie, pero juntos sí pueden hacerlo.",
+      "source": "AEPD, «La k-anonimidad como medida de la privacidad»",
+      "reference": "Apartado III",
+      "tags": [
+        "anonimización",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0003",
+      "topicNumber": 7,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿En qué orden se intercambian los mensajes cuando un equipo obtiene una dirección por DHCP?",
+      "options": [
+        "DISCOVER, REQUEST, OFFER, ACK",
+        "DISCOVER, OFFER, REQUEST, ACK",
+        "REQUEST, OFFER, DISCOVER, ACK"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El cliente busca servidores, estos ofrecen una dirección, el cliente pide una de ellas y el servidor la confirma.",
+      "source": "RFC 2131, DHCP (IETF)",
+      "reference": "Apartado 3.1",
+      "tags": [
+        "DHCP",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0004",
+      "topicNumber": 7,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Si el servidor DHCP no indica otra cosa, ¿cuándo intenta el cliente renovar su concesión por primera vez?",
+      "options": [
+        "Al 87,5 % de su duración",
+        "Cuando ya ha caducado",
+        "A la mitad de su duración"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "A la mitad (T1) pregunta al servidor que se la dio. Si no responde, al 87,5 % (T2) pregunta a cualquiera. Si caduca, deja de usar la dirección.",
+      "source": "RFC 2131, DHCP (IETF)",
+      "reference": "Apartado 4.4.5",
+      "tags": [
+        "DHCP",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0005",
+      "topicNumber": 7,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En NTP, ¿qué indica un número de estrato más alto?",
+      "options": [
+        "Que está más lejos del reloj de referencia",
+        "Que tiene más clientes sincronizados",
+        "Que tiene prioridad sobre los demás"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los servidores primarios son de estrato 1, y cada nivel suma uno. A mayor estrato, menor exactitud en general.",
+      "source": "RFC 5905, NTP versión 4 (IETF)",
+      "reference": "Apartado 2",
+      "tags": [
+        "NTP",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T03-0002",
+      "topicNumber": 3,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué orden repara la imagen de Windows que usa sfc para restaurar los archivos dañados?",
+      "options": [
+        "DISM /Online /Cleanup-Image /CheckHealth",
+        "DISM /Online /Cleanup-Image /RestoreHealth",
+        "DISM /Online /Cleanup-Image /ScanHealth"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Microsoft recomienda ejecutarla antes de sfc /scannow. CheckHealth y ScanHealth buscan daños, pero no los reparan.",
+      "source": "Microsoft Learn, «Reparación de una imagen de Windows»",
+      "reference": "Argumentos de /Cleanup-Image",
+      "tags": [
+        "reparación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T03-0003",
+      "topicNumber": 3,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Con Windows Update para empresas, ¿cuánto tiempo como máximo se puede aplazar una actualización de calidad?",
+      "options": [
+        "90 días",
+        "365 días",
+        "30 días"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Las de calidad son las mensuales e incluyen las correcciones de seguridad, así que el margen es corto. Las de características, con las funciones nuevas, se pueden aplazar hasta 365 días.",
+      "source": "Microsoft Learn, «¿Qué es Windows Update para empresas?»",
+      "reference": "Tabla de períodos máximos de aplazamiento",
+      "tags": [
+        "gestión de parches",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T05-0003",
+      "topicNumber": 5,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué hace la orden systemctl enable nginx?",
+      "options": [
+        "Activa el servicio en el arranque, sin iniciarlo ahora",
+        "Inicia el servicio ahora, sin activarlo en el arranque",
+        "Inicia el servicio ahora y lo activa en el arranque"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Para las dos cosas a la vez se añade --now. Para iniciarlo solo en este momento se usa systemctl start.",
+      "source": "Manual de Linux, systemctl(1)",
+      "reference": "Orden «enable»",
+      "tags": [
+        "servicios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T16-0003",
+      "topicNumber": 16,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué consigue la orden GRANT SELECT ON empleados TO consulta?",
+      "options": [
+        "Que «consulta» pueda leerla y dar ese permiso a otros",
+        "Que «consulta» pueda leer la tabla",
+        "Que «consulta» pueda leerla y modificarla"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Para que pueda conceder el permiso a otros hace falta WITH GRANT OPTION. Para modificar los datos, INSERT, UPDATE o DELETE.",
+      "source": "PostgreSQL, documentación de GRANT",
+      "reference": "Descripción",
+      "tags": [
+        "SQL",
+        "permisos",
         "muestra"
       ]
     }

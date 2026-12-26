@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppError } from '../common/app-error.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Transaction } from '../prisma/prisma.service.js';
+import { topicCoverage } from '../questions/outline.js';
 import type {
   SaveExamConfigurationDto,
   SaveOppositionDto,
@@ -81,6 +82,33 @@ export class OppositionsAdminService {
       })),
       exams: examConfigurations.map(toExamView),
     };
+  }
+
+  /** Active questions of each topic, by type and by point of its description. */
+  async coverage(id: string) {
+    const opposition = await this.prisma.opposition.findUnique({
+      where: { id },
+      select: {
+        topics: {
+          orderBy: { number: 'asc' },
+          select: {
+            id: true,
+            number: true,
+            title: true,
+            description: true,
+            questions: {
+              where: { isActive: true },
+              select: { type: true, tags: true },
+            },
+          },
+        },
+      },
+    });
+    if (!opposition) throw AppError.notFound('La oposición');
+    return opposition.topics.map(({ description, questions, ...topic }) => ({
+      ...topic,
+      ...topicCoverage(description, questions),
+    }));
   }
 
   async create(dto: SaveOppositionDto) {

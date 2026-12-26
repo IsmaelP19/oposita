@@ -47,6 +47,11 @@ export class OppositionsAdminController {
     return this.admin.detail(id);
   }
 
+  @Get('oppositions/:id/coverage')
+  coverage(@Param('id', ParseUUIDPipe) id: string) {
+    return this.admin.coverage(id);
+  }
+
   @Post('oppositions')
   create(@Body() dto: SaveOppositionDto) {
     return this.admin.create(dto);

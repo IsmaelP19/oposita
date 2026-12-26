@@ -1,6 +1,6 @@
 # Plan de mejoras
 
-Escrito el 26 de diciembre de 2026. **Estado: fase 0 hecha; siguiente, la 1.** Recoge todas las mejoras del análisis de ese día, en el
+Escrito el 26 de diciembre de 2026. **Estado: fases 0 y 1 hechas; siguiente, la 2.** Recoge todas las mejoras del análisis de ese día, en el
 orden en que conviene hacerlas.
 
 Objetivo: primero, la bolsa de Técnico Informático de Mairena del Alcor (38 temas). Después, plazas fijas en
@@ -121,8 +121,8 @@ unas 230 teóricas: de 3 a 5 simulacros sin repetir. Es una referencia, no un cu
 puesto, caída de un servicio y restauración tras un ransomware. Primero se buscan oficiales. Los propios irán marcados
 como tales y contrastados. Además, prácticas para los temas 4, 14, 15, 29, 30, 31, 33, 35 y 38, que no tienen.
 
-**3.4. Que la longitud no delate la respuesta.** Hoy la correcta es la más larga en 26 de las 50 preguntas propias y en
-78 de las 186 oficiales.
+**3.4. Que la longitud no delate la respuesta.** Hoy la correcta es la más larga en 43 de las 85 preguntas propias y en
+108 de las 220 oficiales.
 
 - Preguntas propias: reescribir las opciones descompensadas.
 - Generadas: `review.ts` rechaza las que tengan la correcta mucho más larga que las demás.

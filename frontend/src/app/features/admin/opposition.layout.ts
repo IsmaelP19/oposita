@@ -53,6 +53,7 @@ export class OppositionLayout {
     { path: 'preguntas', label: 'Preguntas' },
     { path: 'importar', label: 'Importar' },
     { path: 'temas', label: 'Temas' },
+    { path: 'cobertura', label: 'Cobertura' },
     { path: 'simulacros', label: 'Simulacros' },
     { path: 'datos', label: 'Datos' },
   ];

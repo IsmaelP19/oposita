@@ -228,6 +228,16 @@ export interface AdminTopic extends TopicData {
   documentCount: number;
 }
 
+export interface TopicCoverage {
+  id: string;
+  number: number;
+  title: string;
+  theoretical: number;
+  practical: number;
+  points: { name: string; questionCount: number }[];
+  unclassified: number;
+}
+
 export type DiscardReason = 'FORMAT' | 'QUOTE_NOT_FOUND' | 'SECOND_PASS' | 'DUPLICATE';
 
 /** Progress of the last request of questions from a document. */

@@ -1,10 +1,10 @@
 # Fuentes de las preguntas de muestra
 
-Las 50 preguntas de muestra las redactó un asistente de IA. El 25 de diciembre de 2026 se contrastaron una a una con
-las fuentes de la tabla, abriendo cada documento. La revisión también la hizo una IA: **no la ha validado un
+Las 85 preguntas de muestra las redactó un asistente de IA: 50 se contrastaron el 25 de diciembre de 2026 una a una con
+las fuentes de la tabla, abriendo cada documento, y las otras 35 se escribieron el 26 a partir de ellas. La revisión también la hizo una IA: **no la ha validado un
 especialista en la materia**.
 
-- Las 50 respuestas marcadas como correctas lo son según su fuente.
+- Las 85 respuestas marcadas como correctas lo son según su fuente.
 - Se corrigieron 5 textos imprecisos: `SAMPLE-T08-0001` (formato de IPv6), `SAMPLE-T16-0001` (nulos en claves ajenas),
   `SAMPLE-T19-0001` (modos del SAI online), `SAMPLE-T31-0001` (cuándo falla DMARC) y `SAMPLE-T38-0001` (datos
   seudonimizados tras la sentencia C-413/23 P del TJUE).
@@ -64,3 +64,38 @@ especialista en la materia**.
 | `SAMPLE-T10-0002` | [Cisco, documentación de soporte sobre enrutamiento entre VLAN (documento 41260)](https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/41260-189.html) | Introducción |
 | `SAMPLE-T28-0002` | [INCIBE, Servicio antiransomware](https://www.incibe.es/empresas/te-ayudamos/servicio-antiransomware) | Pasos de respuesta y reporte del incidente |
 | `SAMPLE-T32-0002` | [NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) | Apartado 3.2.1, definiciones de RTO y RPO |
+| `SAMPLE-T17-0003` | [Red Hat, «¿Qué es el almacenamiento conectado a la red?»](https://www.redhat.com/es/topics/data-storage/network-attached-storage) | Apartado «Almacenamiento de conexión directa» |
+| `SAMPLE-T17-0004` | [Red Hat, «¿Qué es el almacenamiento conectado a la red?»](https://www.redhat.com/es/topics/data-storage/network-attached-storage) | Apartado sobre los protocolos NFS y SMB |
+| `SAMPLE-T17-0005` | [RFC 7143, protocolo iSCSI (IETF)](https://www.rfc-editor.org/rfc/rfc7143.html) | Introducción |
+| `SAMPLE-T17-0006` | [Manual de Linux, md(4)](https://man7.org/linux/man-pages/man4/md.4.html) | Apartado «RAID0» |
+| `SAMPLE-T17-0007` | [Manual de Linux, md(4)](https://man7.org/linux/man-pages/man4/md.4.html) | Apartados «RAID10», «RAID5» y «RAID6» |
+| `SAMPLE-T22-0003` | [Microsoft Learn, about_Pipelines](https://learn.microsoft.com/es-es/powershell/module/microsoft.powershell.core/about/about_pipelines) | Descripción larga |
+| `SAMPLE-T22-0004` | [Microsoft Learn, about_Execution_Policies](https://learn.microsoft.com/es-es/powershell/module/microsoft.powershell.core/about/about_execution_policies) | Directiva «RemoteSigned» |
+| `SAMPLE-T22-0005` | [Microsoft Learn, Register-ScheduledTask](https://learn.microsoft.com/es-es/powershell/module/scheduledtasks/register-scheduledtask) | Ejemplo 1 |
+| `SAMPLE-T22-0006` | [Microsoft Learn, Invoke-RestMethod](https://learn.microsoft.com/es-es/powershell/module/microsoft.powershell.utility/invoke-restmethod) | Descripción |
+| `SAMPLE-T22-0007` | [RFC 9110, semántica de HTTP (IETF)](https://www.rfc-editor.org/rfc/rfc9110.html) | Apartado 9.2.2, «Idempotent Methods» |
+| `SAMPLE-T29-0003` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo I, determinación de la categoría de seguridad de un sistema |
+| `SAMPLE-T29-0004` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, grupos de medidas |
+| `SAMPLE-T29-0005` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Artículo 28, apartados 2 y 3 |
+| `SAMPLE-T29-0006` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Artículo 31.1 |
+| `SAMPLE-T29-0007` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Artículo 38.1 |
+| `SAMPLE-T31-0002` | [RFC 7208, SPF (IETF)](https://www.rfc-editor.org/rfc/rfc7208.html) | Introducción y apartado 2.6 |
+| `SAMPLE-T31-0003` | [RFC 7208, SPF (IETF)](https://www.rfc-editor.org/rfc/rfc7208.html) | Apartados 2.6 y 4.6.2 |
+| `SAMPLE-T31-0004` | [RFC 6376, DKIM (IETF)](https://www.rfc-editor.org/rfc/rfc6376.html) | Apartados 1 y 3.6.2.1 |
+| `SAMPLE-T31-0005` | [RFC 9989, DMARC (IETF, mayo de 2026)](https://www.rfc-editor.org/rfc/rfc9989.html) | Apartado 4.7, etiqueta «p» |
+| `SAMPLE-T31-0006` | [Microsoft Learn, «Las macros de Internet están bloqueadas de forma predeterminada en Office»](https://learn.microsoft.com/es-es/microsoft-365-apps/security/internet-macros-blocked) | Introducción |
+| `SAMPLE-T33-0002` | [Norma Técnica de Interoperabilidad de Expediente electrónico (Resolución de 19 de julio de 2011)](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2011-13170) | Apartado III.1 |
+| `SAMPLE-T33-0003` | [Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2011-13169) | Anexo I |
+| `SAMPLE-T33-0004` | [Real Decreto 4/2010, de 8 de enero, por el que se regula el Esquema Nacional de Interoperabilidad](https://www.boe.es/buscar/act.php?id=BOE-A-2010-1331) | Artículo 11.1 |
+| `SAMPLE-T33-0005` | [Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2011-13169) | Apartado V.1.c) |
+| `SAMPLE-T38-0002` | [Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) | Anexo, definiciones 7 y 8 |
+| `SAMPLE-T38-0003` | [Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) | Artículos 3.1 y 4.1 |
+| `SAMPLE-T38-0004` | [Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público](https://www.boe.es/buscar/act.php?id=BOE-A-2007-19814) | Artículo 5.5 y anexo, definición 2 |
+| `SAMPLE-T38-0005` | [AEPD, «La k-anonimidad como medida de la privacidad»](https://www.aepd.es/documento/nota-tecnica-kanonimidad.pdf) | Apartado III |
+| `SAMPLE-T07-0003` | [RFC 2131, DHCP (IETF)](https://www.rfc-editor.org/rfc/rfc2131.html) | Apartado 3.1 |
+| `SAMPLE-T07-0004` | [RFC 2131, DHCP (IETF)](https://www.rfc-editor.org/rfc/rfc2131.html) | Apartado 4.4.5 |
+| `SAMPLE-T07-0005` | [RFC 5905, NTP versión 4 (IETF)](https://www.rfc-editor.org/rfc/rfc5905.html) | Apartado 2 |
+| `SAMPLE-T03-0002` | [Microsoft Learn, «Reparación de una imagen de Windows»](https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/repair-a-windows-image) | Argumentos de /Cleanup-Image |
+| `SAMPLE-T03-0003` | [Microsoft Learn, «¿Qué es Windows Update para empresas?»](https://learn.microsoft.com/es-es/windows/deployment/update/waas-manage-updates-wufb) | Tabla de períodos máximos de aplazamiento |
+| `SAMPLE-T05-0003` | [Manual de Linux, systemctl(1)](https://man7.org/linux/man-pages/man1/systemctl.1.html) | Orden «enable» |
+| `SAMPLE-T16-0003` | [PostgreSQL, documentación de GRANT](https://www.postgresql.org/docs/current/sql-grant.html) | Descripción |

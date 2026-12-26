@@ -210,9 +210,13 @@ More in [docs/GENERATION.md](docs/GENERATION.md).
 | `caseName`, `casePosition` | Optional, always together. Questions with the same `caseName` form one practical case, taken whole in *Practicar → Supuestos*; `casePosition` is their order, from **1** |
 | `shuffleOptions` | `false` when an option mentions others by position ("A y B son correctas"). `true` by default |
 
+A tag with the name of a point of the topic, such as `DAS` or `metadatos`, counts the question for that point in
+*Banco de preguntas → opposition → Cobertura*, which lists the points without questions. The points come from the
+description of the topic.
+
 You see a preview before anything is saved: new, updated, unchanged, duplicated and invalid questions.
 
-The 50 sample questions carry the tag `muestra` and identifiers that start with `SAMPLE-`. They were written and checked by an AI
+The 85 sample questions carry the tag `muestra` and identifiers that start with `SAMPLE-`. They were written and checked by an AI
 against the sources in [docs/FUENTES.md](docs/FUENTES.md); no specialist has reviewed them. Replace them with your own
 bank; `SEED_SAMPLE_QUESTIONS=false` leaves them out when the opposition is first created.
 

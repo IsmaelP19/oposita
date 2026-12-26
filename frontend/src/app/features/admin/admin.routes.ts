@@ -54,6 +54,11 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./document.page').then((m) => m.DocumentPage),
       },
       {
+        path: 'cobertura',
+        title: 'Cobertura del temario',
+        loadComponent: () => import('./coverage.page').then((m) => m.CoveragePage),
+      },
+      {
         path: 'simulacros',
         title: 'Simulacros',
         loadComponent: () => import('./exams.page').then((m) => m.ExamsPage),

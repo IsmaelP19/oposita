@@ -217,7 +217,12 @@ describe('practice test', () => {
       randomOrder: false,
     });
     const numbers = session.questions.map((q) => q.topicNumber);
-    expect(numbers).toEqual([8, 8, 8, 17, 17]);
+    const available = await prisma.question.count({
+      where: { topicId: { in: topics.map((topic) => topic.id) } },
+    });
+    expect(numbers).toHaveLength(available);
+    expect(new Set(numbers)).toEqual(new Set([8, 17]));
+    expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
   });
 
   it('rejects invalid requests', async () => {
@@ -402,6 +407,22 @@ describe('mock exam', () => {
       blankCount: 49,
       finishedAt: deadlineAt.toISOString(),
     });
+  });
+
+  it('reports which points of a topic have questions', async () => {
+    await student
+      .get(`/api/admin/oppositions/${oppositionId}/coverage`)
+      .expect(403);
+    const { body: topics } = await admin
+      .get(`/api/admin/oppositions/${oppositionId}/coverage`)
+      .expect(200);
+    const storage = topics.find((t: { number: number }) => t.number === 17);
+    const count = (name: string) =>
+      storage.points.find((p: { name: string }) => p.name === name)
+        .questionCount;
+    expect(count('DAS')).toBeGreaterThan(0);
+    expect(storage.theoretical).toBeGreaterThan(0);
+    expect(storage.practical).toBeGreaterThan(0);
   });
 
   it('refuses to build an incomplete exam', async () => {
