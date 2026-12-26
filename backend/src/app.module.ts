@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.js';
+import { DocumentsModule } from './documents/documents.module.js';
 import { HealthController } from './health.controller.js';
+import { GenerationModule } from './generation/generation.module.js';
 import { ImportModule } from './import/import.module.js';
 import { OppositionsModule } from './oppositions/oppositions.module.js';
 import { CoreModule } from './prisma/core.module.js';
@@ -15,6 +17,8 @@ import { StatsModule } from './stats/stats.module.js';
     OppositionsModule,
     QuestionsModule,
     ImportModule,
+    DocumentsModule,
+    GenerationModule,
     SessionsModule,
     StatsModule,
   ],

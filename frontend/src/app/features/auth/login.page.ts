@@ -5,14 +5,18 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { toApiError } from '../../core/errors';
 import { Logo } from '../../layout/logo';
+import { ThemeToggle } from '../../shared/theme-toggle';
 
 @Component({
   selector: 'app-login-page',
-  imports: [FormsModule, Logo],
+  imports: [FormsModule, Logo, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-5 py-10">
-      <app-logo class="mb-8" />
+      <div class="mb-8 flex items-center justify-between">
+        <app-logo />
+        <app-theme-toggle />
+      </div>
       <h1 class="text-3xl">{{ registering() ? 'Crea tu cuenta' : 'Sigue donde lo dejaste' }}</h1>
       <p class="mt-2 text-muted">
         {{

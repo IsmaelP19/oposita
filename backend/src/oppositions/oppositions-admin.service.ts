@@ -57,7 +57,9 @@ export class OppositionsAdminService {
       include: {
         topics: {
           orderBy: { number: 'asc' },
-          include: { _count: { select: { questions: true } } },
+          include: {
+            _count: { select: { questions: true, documents: true } },
+          },
         },
         examConfigurations: {
           orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
@@ -75,6 +77,7 @@ export class OppositionsAdminService {
         title: topic.title,
         description: topic.description,
         questionCount: topic._count.questions,
+        documentCount: topic._count.documents,
       })),
       exams: examConfigurations.map(toExamView),
     };
@@ -127,13 +130,19 @@ export class OppositionsAdminService {
   async deleteTopic(id: string): Promise<void> {
     const topic = await this.prisma.topic.findUnique({
       where: { id },
-      select: { _count: { select: { questions: true } } },
+      select: { _count: { select: { questions: true, documents: true } } },
     });
     if (!topic) throw AppError.notFound('El tema');
     if (topic._count.questions > 0) {
       throw AppError.conflict(
         'TOPIC_HAS_QUESTIONS',
         `El tema tiene ${topic._count.questions} preguntas. Muévelas o elimínalas antes de borrarlo.`,
+      );
+    }
+    if (topic._count.documents > 0) {
+      throw AppError.conflict(
+        'TOPIC_HAS_DOCUMENTS',
+        'El tema tiene material subido. Elimínalo antes de borrar el tema.',
       );
     }
     await this.prisma.topic.delete({ where: { id } });

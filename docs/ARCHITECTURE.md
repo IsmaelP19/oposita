@@ -6,6 +6,8 @@ flowchart LR
   Nginx -->|"static files"| Client["Angular build"]
   Nginx -->|"/api"| API["NestJS API"]
   API --> DB[("PostgreSQL")]
+  Generator["Generator, outside Docker"] -->|"jobs and questions"| API
+  Generator --> Codex["Codex CLI"]
   Migrate["migrate job"] -->|"migrations and seed"| DB
 ```
 
@@ -21,6 +23,9 @@ erDiagram
   Opposition ||--o{ ExamConfiguration : has
   ExamConfiguration ||--|{ ExamSection : "is made of"
   Topic ||--o{ Question : groups
+  Topic ||--o{ TopicDocument : "is studied with"
+  TopicDocument ||--o{ GenerationJob : "is split into"
+  TopicDocument |o--o{ Question : "gave rise to"
   Question ||--|{ AnswerOption : offers
   User ||--o{ AuthSession : "signs in with"
   User ||--o{ TestSession : takes
@@ -84,6 +89,11 @@ Preview and commit send the same file and run the same steps: `import-validation
   statement and options.
 - Invalid questions block the import unless the administrator chooses to discard them.
 
+## Generated questions
+
+The API converts the uploaded files (`documents/`), splits them into jobs and reviews what comes back (`generation/`). The
+program in `generator/` only calls Codex. Details in [GENERATION.md](GENERATION.md).
+
 ## Security
 
 - Passwords use scrypt with a salt for each user.
@@ -92,6 +102,7 @@ Preview and commit send the same file and run the same steps: `import-validation
 - Sign-in, registration and password changes are limited to 10 attempts a minute for each address.
 - Registration is closed unless `ALLOW_REGISTRATION=true`.
 - Only Nginx is published. The API runs as an unprivileged user, without the Prisma CLI.
+- `/api/generator` does not accept the session cookie, only `GENERATOR_TOKEN`. Without that variable it is closed.
 - `trust proxy` is 1: the API trusts only Nginx for the visitor's address.
 
 ## PWA
@@ -105,7 +116,7 @@ app finds out about new versions.
 
 ## Known limits
 
-- One API instance is assumed: the sign-in limit is kept in memory.
-- The `migrate` image includes the Prisma 7 CLI, whose dependencies had open `npm audit` alerts when this was written.
-  It runs once per deployment, accepts no traffic, and is not part of the API image.
-- No password recovery by email, automatic backups or certificate renewal.
+- One API instance is assumed: the sign-in limit and the state of the generator are kept in memory.
+- `backend/package.json` overrides two dependencies of the Prisma 7 CLI, `effect` and `mysql2`, with patched versions.
+  Remove the overrides when Prisma updates them.
+- Daily backups only exist on macOS, for the development database. No password recovery by email or certificate renewal.

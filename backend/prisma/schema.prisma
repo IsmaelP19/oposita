@@ -97,6 +97,14 @@ model Opposition {
   activeForUsers     User[]
 }
 
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELED
+}
+
 model Topic {
   id               String                @id @default(uuid(7)) @db.Uuid
   oppositionId     String                @db.Uuid
@@ -107,9 +115,56 @@ model Topic {
   createdAt        DateTime              @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime              @updatedAt @db.Timestamptz(3)
   questions        Question[]
+  documents        TopicDocument[]
   sessionQuestions TestSessionQuestion[]
 
   @@unique([oppositionId, number])
+}
+
+/// Study material of a topic, converted to Markdown. The original file is not kept.
+model TopicDocument {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  topicId    String          @db.Uuid
+  topic      Topic           @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  fileName   String
+  /// Of the original file and the chosen pages, to notice repeated uploads.
+  sha256     String
+  /// Pages converted. Null when the format has no pages.
+  pageCount  Int?
+  /// Pages without text, probably scanned.
+  emptyPages Int[]           @default([])
+  /// Pages are marked with comments: <!-- page 3 -->
+  markdown   String
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @db.Timestamptz(3)
+  jobs       GenerationJob[]
+  questions  Question[]
+
+  @@unique([topicId, sha256])
+}
+
+/// Questions to write from one part of a document. The generator, which runs outside the API, takes them in order.
+model GenerationJob {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  /// Jobs created by the same request.
+  batchId    String        @db.Uuid
+  documentId String        @db.Uuid
+  document   TopicDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  position   Int
+  /// Copy of the part, so that editing the document does not affect a job in progress.
+  text       String
+  requested  Int
+  status     JobStatus     @default(PENDING)
+  created    Int           @default(0)
+  /// Questions rejected by the checks, by reason.
+  discarded  Json          @default("{}")
+  error      String?
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  finishedAt DateTime?     @db.Timestamptz(3)
+
+  @@unique([batchId, position])
+  @@index([documentId])
+  @@index([status, createdAt])
 }
 
 model Question {
@@ -118,6 +173,11 @@ model Question {
   opposition       Opposition             @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
   topicId          String                 @db.Uuid
   topic            Topic                  @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  /// Document it was generated from. Null for imported and hand-written questions.
+  documentId       String?                @db.Uuid
+  document         TopicDocument?         @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  /// Written by an AI model. Kept when the document is deleted.
+  isGenerated      Boolean                @default(false)
   /// Stable identifier used by incremental imports.
   externalId       String
   type             QuestionType           @default(THEORETICAL)
@@ -149,6 +209,7 @@ model Question {
   @@index([oppositionId, contentHash])
   @@index([oppositionId, caseName])
   @@index([topicId, isActive])
+  @@index([documentId])
 }
 
 model AnswerOption {
@@ -243,6 +304,7 @@ model TestSessionQuestion {
   explanation       String?
   source            String?
   reference         String?
+  isGenerated       Boolean      @default(false)
   /// Option texts in the order shown.
   options           String[]
   correctIndex      Int

@@ -39,6 +39,13 @@ export class QuestionsController {
     return this.questions.update(id, dto);
   }
 
+  /** Takes the question out of new tests without losing its statistics. */
+  @Post(':id/deactivate')
+  @HttpCode(204)
+  deactivate(@Param('id', ParseUUIDPipe) id: string) {
+    return this.questions.deactivate(id);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   delete(@Param('id', ParseUUIDPipe) id: string) {

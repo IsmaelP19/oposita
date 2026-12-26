@@ -13,9 +13,12 @@ The interface is in Spanish. Code and technical documentation are in English.
 | --- | --- |
 | `frontend/` | Angular 22, TypeScript, Tailwind CSS 4, service worker |
 | `backend/` | NestJS 12, Prisma 7, PostgreSQL 18 |
+| `generator/` | Node program that writes questions with Codex, outside Docker |
 | Delivery | Docker Compose, Nginx |
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it works and why
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): design to publish it on the web, set aside: the app is used locally
+- [docs/GENERATION.md](docs/GENERATION.md): questions generated from your own topics: how it works, limits and what is pending
 - [docs/PLAN.md](docs/PLAN.md): phases, decisions and points checked against the official rules
 - [docs/EXAMENES.md](docs/EXAMENES.md): official past exams to practise with, by topic (in Spanish)
 - [docs/FUENTES.md](docs/FUENTES.md): source of each sample question (in Spanish)
@@ -118,17 +121,56 @@ The app opens without a connection, but answering questions needs one.
 
 ### Backups
 
-There are no automatic backups. To make one:
+On a Mac, install a task that keeps one copy a day, here and in iCloud Drive:
 
 ```bash
-mkdir -p backups && docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "backups/oposita-$(date +%F).dump"
+scripts/install-daily-backup.sh
 ```
+
+Give it another folder as an argument to use an external disk instead. Each copy holds the database and `private/`, not
+`.env`. The last 14 daily and 8 weekly copies are kept. If Docker is off it tries again every hour, and warns after three
+days without a copy. The log is `backups/daily.log`. It copies the development database.
+
+To check that the latest copy can be restored, without touching the current data:
+
+```bash
+scripts/check-backup.sh
+```
+
+To save a single copy in `backups/`:
+
+```bash
+scripts/backup.sh docker-compose.prod.yml
+```
+
+Without the argument, it copies the development database.
 
 To restore it, which **replaces the current data**:
 
 ```bash
 docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists' < backups/oposita-2026-12-25.dump
 ```
+
+The daily copies are `.tar.gz` files: extract `oposita.dump` first with `tar -xzf`.
+
+## Questions from your own topics
+
+*Banco de preguntas → opposition → Temas → Subir material*. Upload a PDF, Word (.docx), Markdown or text file, check the
+text, and ask for questions. They are written by a program that runs outside Docker and uses the Codex subscription of your
+computer, without API keys. The text of the topic is sent to OpenAI.
+
+You need Node.js 22 or later and [Codex CLI](https://developers.openai.com/codex/cli), signed in with `codex login`. Set
+`GENERATOR_TOKEN` in `.env` (`openssl rand -hex 32`) and restart the API. Then, when you want questions:
+
+```bash
+npm start --prefix generator
+```
+
+Leave it open while it works; Ctrl+C closes it, and what is pending waits for the next time. Each question is discarded
+unless its quote is in the text and a second pass, without the answer, reaches the same one. That does not prove that it is
+right: check the ones that look odd, and take them out of the bank from the explanation.
+
+More in [docs/GENERATION.md](docs/GENERATION.md).
 
 ## Importing questions
 

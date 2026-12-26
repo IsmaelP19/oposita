@@ -1,15 +1,33 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { Correction } from '../../core/models';
+import { RetireQuestion } from './retire-question';
 
 @Component({
   selector: 'app-explanation',
+  imports: [RetireQuestion],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let data = correction();
     <p class="whitespace-pre-line break-words">
       {{ data.explanation ?? 'Esta pregunta todavía no tiene explicación.' }}
     </p>
-    @if (data.source || data.reference) {
+    @if (data.isGenerated) {
+      <section class="mt-4 border-t border-line pt-3" aria-label="Fuente de la respuesta">
+        <p class="text-sm font-semibold">De dónde sale la respuesta</p>
+        @if (data.reference) {
+          <blockquote class="mt-1.5 border-l-4 border-brand pl-3 break-words">
+            {{ data.reference }}
+          </blockquote>
+        }
+        @if (data.source) {
+          <p class="mt-1.5 text-sm break-words text-muted">{{ data.source }}</p>
+        }
+        <p class="mt-3 text-sm text-muted">
+          Pregunta generada con IA: puede tener errores. Comprueba que la cita confirma la
+          respuesta.
+        </p>
+      </section>
+    } @else if (data.source || data.reference) {
       <dl class="mt-3 text-sm text-muted">
         @if (data.source) {
           <div>
@@ -25,9 +43,14 @@ import type { Correction } from '../../core/models';
         }
       </dl>
     }
+    @if (questionId(); as id) {
+      <app-retire-question [questionId]="id" />
+    }
   `,
   host: { class: 'block' },
 })
 export class Explanation {
   readonly correction = input.required<Correction>();
+  /** Null when the question is no longer in the bank. */
+  readonly questionId = input.required<string | null>();
 }

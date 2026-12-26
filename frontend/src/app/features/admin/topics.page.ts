@@ -38,13 +38,18 @@ import { OppositionStore } from './opposition.store';
             @if (topic.description) {
               <p class="mt-0.5 text-sm text-muted">{{ topic.description }}</p>
             }
-            <a
-              class="mt-1 inline-block text-sm font-semibold text-brand-ink"
-              routerLink="../preguntas"
-              [queryParams]="{ tema: topic.id }"
-            >
-              {{ count(topic) }}
-            </a>
+            <p class="flex flex-wrap gap-x-5 text-sm font-semibold text-brand-ink">
+              <a
+                class="inline-flex min-h-11 items-center"
+                routerLink="../preguntas"
+                [queryParams]="{ tema: topic.id }"
+              >
+                {{ count(topic) }}
+              </a>
+              <a class="inline-flex min-h-11 items-center" [routerLink]="topic.id">
+                {{ material(topic) }}
+              </a>
+            </p>
           </div>
           <button
             type="button"
@@ -147,6 +152,12 @@ export class TopicsPage {
 
   protected count(topic: AdminTopic): string {
     return plural(topic.questionCount, 'pregunta', 'preguntas');
+  }
+
+  protected material(topic: AdminTopic): string {
+    return topic.documentCount === 0
+      ? 'Subir material'
+      : `Material (${plural(topic.documentCount, 'archivo', 'archivos')})`;
   }
 
   protected open(topic: AdminTopic | null = null): void {

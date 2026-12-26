@@ -102,6 +102,11 @@ export class ListQuestionsQuery extends PageQuery {
   @IsUUID()
   topicId?: string;
 
+  /** Study material the questions were generated from. */
+  @IsOptional()
+  @IsUUID()
+  documentId?: string;
+
   @IsOptional()
   @IsEnum(QuestionType)
   type?: QuestionType;

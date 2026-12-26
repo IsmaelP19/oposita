@@ -123,7 +123,10 @@ export interface Correction {
   correctIndex: number;
   explanation: string | null;
   source: string | null;
+  /** The literal quote that supports the answer when `isGenerated`. */
   reference: string | null;
+  /** Written by an AI model from the study material. */
+  isGenerated: boolean;
 }
 
 export interface SessionQuestion {
@@ -222,6 +225,51 @@ export interface TopicData {
 export interface AdminTopic extends TopicData {
   id: string;
   questionCount: number;
+  documentCount: number;
+}
+
+export type DiscardReason = 'FORMAT' | 'QUOTE_NOT_FOUND' | 'SECOND_PASS' | 'DUPLICATE';
+
+/** Progress of the last request of questions from a document. */
+export interface Generation {
+  batchId: string;
+  requested: number;
+  created: number;
+  discarded: Partial<Record<DiscardReason, number>>;
+  jobs: number;
+  finished: number;
+  active: boolean;
+  running: boolean;
+  failed: number;
+  canceled: number;
+  error: string | null;
+}
+
+export interface TopicDocument {
+  id: string;
+  fileName: string;
+  pageCount: number | null;
+  /** Pages without text, probably scanned. */
+  emptyPages: number[];
+  wordCount: number;
+  questionCount: number;
+  createdAt: string;
+  generation: Generation | null;
+}
+
+export interface TopicMaterial {
+  topic: { id: string; number: number; title: string };
+  generator: { online: boolean; notice: string | null };
+  documents: TopicDocument[];
+}
+
+export interface DocumentText {
+  id: string;
+  fileName: string;
+  pageCount: number | null;
+  emptyPages: number[];
+  markdown: string;
+  topic: { id: string; number: number; title: string };
 }
 
 export interface ExamSectionData {

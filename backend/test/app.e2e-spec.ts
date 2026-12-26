@@ -649,3 +649,177 @@ describe('statistics', () => {
     await student.delete(`/api/bookmarks/${id}`).expect(204);
   });
 });
+
+describe('study material and generated questions', () => {
+  const TEXT = [
+    '# Notificaciones',
+    'Toda notificación deberá ser cursada dentro del plazo de diez días a partir de la fecha en que el acto haya sido dictado.',
+    'Las notificaciones se practicarán preferentemente por medios electrónicos y, en todo caso, cuando el interesado resulte obligado.',
+  ].join('\n\n');
+  const QUESTION = {
+    statement: '¿En qué plazo debe cursarse una notificación?',
+    options: ['Diez días', 'Quince días', 'Un mes'],
+    correctIndex: 0,
+    explanation: 'El plazo cuenta desde la fecha del acto.',
+    quote: 'deberá ser cursada dentro del plazo de diez días',
+    difficulty: 'EASY',
+    validOptions: [0],
+  };
+  let topicId: string;
+  let documentId: string;
+
+  const upload = (agent: typeof admin, fileName: string, body: string) =>
+    agent
+      .post(`/api/admin/topics/${topicId}/documents`)
+      .query({ fileName })
+      .set('Content-Type', 'application/octet-stream')
+      .send(body);
+  const generator = (path: string, body: object = {}) =>
+    request(app.getHttpServer())
+      .post(`/api/generator/${path}`)
+      .set('Authorization', `Bearer ${process.env.GENERATOR_TOKEN}`)
+      .send(body);
+  const claim = async () =>
+    (await generator('jobs/claim').expect(200)).body.job as {
+      id: string;
+      text: string;
+      count: number;
+      optionsPerQuestion: number;
+    } | null;
+  const material = async () =>
+    (await admin.get(`/api/admin/topics/${topicId}/documents`).expect(200))
+      .body;
+
+  beforeAll(async () => {
+    const response = await admin
+      .post(`/api/admin/oppositions/${oppositionId}/topics`)
+      .send({ number: 900, title: 'Tema de prueba' })
+      .expect(201);
+    topicId = response.body.id;
+  });
+
+  it('is only for the administrator and for the generator', async () => {
+    await upload(student, 'tema.md', TEXT).expect(403);
+    await student.get(`/api/admin/topics/${topicId}/documents`).expect(403);
+    for (const token of ['', 'Bearer ', 'Bearer another-token']) {
+      await request(app.getHttpServer())
+        .post('/api/generator/jobs/claim')
+        .set('Authorization', token)
+        .expect(401);
+    }
+    // The session of an administrator is not enough either.
+    await admin.post('/api/generator/jobs/claim').expect(401);
+  });
+
+  it('converts a file, lets it be corrected and refuses it twice', async () => {
+    const created = await upload(admin, 'tema.md', TEXT).expect(201);
+    documentId = created.body.id;
+    const repeated = await upload(admin, 'copia.md', TEXT).expect(409);
+    expect(repeated.body.code).toBe('DOCUMENT_ALREADY_UPLOADED');
+    await upload(admin, 'virus.exe', 'MZ').expect(400);
+
+    await admin
+      .put(`/api/admin/documents/${documentId}`)
+      .send({ markdown: `${TEXT}\n\nCorregido.` })
+      .expect(204);
+    const detail = await admin
+      .get(`/api/admin/documents/${documentId}`)
+      .expect(200);
+    expect(detail.body.markdown).toContain('Corregido.');
+  });
+
+  it('saves only the questions that pass the checks', async () => {
+    await admin
+      .post(`/api/admin/documents/${documentId}/generations`)
+      .send({ count: 4 })
+      .expect(201);
+    await admin
+      .post(`/api/admin/documents/${documentId}/generations`)
+      .send({ count: 4 })
+      .expect(409);
+    expect((await material()).generator.online).toBe(false);
+    await generator('heartbeat', { starting: true }).expect(204);
+
+    const job = (await claim())!;
+    expect(job).toMatchObject({ count: 4, optionsPerQuestion: 3 });
+    expect(await claim()).toBeNull();
+    const result = await generator(`jobs/${job.id}/result`, {
+      questions: [
+        QUESTION,
+        { ...QUESTION, statement: 'Inventada', quote: 'plazo de cien años' },
+        { ...QUESTION, statement: 'Dudosa', validOptions: [0, 1] },
+        QUESTION,
+      ],
+    }).expect(200);
+    expect(result.body).toEqual({
+      created: 1,
+      discarded: { QUOTE_NOT_FOUND: 1, SECOND_PASS: 1, DUPLICATE: 1 },
+    });
+    // The same result sent again changes nothing.
+    await generator(`jobs/${job.id}/result`, { questions: [] }).expect(409);
+
+    const { generator: state, documents } = await material();
+    expect(state.online).toBe(true);
+    expect(documents).toMatchObject([
+      { questionCount: 1, generation: { created: 1, active: false } },
+    ]);
+  });
+
+  it('shows the quote after answering and retires a bad question', async () => {
+    const test = await start(
+      { mode: 'TOPICS', topicIds: [topicId], questionCount: 1 },
+      admin,
+    );
+    const [question] = test.questions;
+    expect(question.correction).toBeNull();
+    expect(JSON.stringify(test)).not.toContain('plazo de diez días');
+    const answered = await answer(test, question.id, 0, admin).expect(200);
+    expect(answered.body.correction).toMatchObject({
+      isGenerated: true,
+      source: 'tema.md',
+      reference: '«deberá ser cursada dentro del plazo de diez días»',
+    });
+
+    const { id } = await prisma.question.findFirstOrThrow({
+      where: { documentId },
+    });
+    await student.post(`/api/admin/questions/${id}/deactivate`).expect(403);
+    await admin.post(`/api/admin/questions/${id}/deactivate`).expect(204);
+    expect((await material()).documents[0].questionCount).toBe(0);
+  });
+
+  it('recovers interrupted, failed and canceled jobs', async () => {
+    const { body } = await admin
+      .post(`/api/admin/documents/${documentId}/generations`)
+      .send({ count: 20 })
+      .expect(201);
+    expect(body.jobs).toBe(2);
+    const first = (await claim())!;
+    await generator('heartbeat', { starting: true }).expect(204);
+    expect((await claim())!.id).toBe(first.id);
+    await generator(`jobs/${first.id}/failure`, {
+      message: 'No ha respondido',
+      retry: false,
+    }).expect(204);
+    await admin
+      .post(`/api/admin/generations/${body.batchId}/cancel`)
+      .expect(204);
+    expect((await material()).documents[0].generation).toMatchObject({
+      active: false,
+      failed: 1,
+      canceled: 1,
+      error: 'No ha respondido',
+    });
+    await admin
+      .post(`/api/admin/generations/${body.batchId}/retry`)
+      .expect(204);
+    expect((await claim())!.id).toBe(first.id);
+  });
+
+  it('keeps the questions when the document is deleted', async () => {
+    await admin.delete(`/api/admin/topics/${topicId}`).expect(409);
+    await admin.delete(`/api/admin/documents/${documentId}`).expect(204);
+    expect((await material()).documents).toEqual([]);
+    expect(await prisma.question.count({ where: { topicId } })).toBe(1);
+  });
+});

@@ -32,6 +32,7 @@ export function toCorrection(question: SessionQuestion) {
     explanation: question.explanation,
     source: question.source,
     reference: question.reference,
+    isGenerated: question.isGenerated,
   };
 }
 

@@ -17,6 +17,7 @@ export default function setup(): () => Promise<void> {
   const url = new URL(serverUrl);
   url.pathname = `/${name}`;
   process.env.DATABASE_URL = url.toString();
+  process.env.GENERATOR_TOKEN = randomBytes(24).toString('hex');
   // Creates the database if it does not exist.
   execFileSync('npx', ['prisma', 'migrate', 'deploy'], {
     stdio: 'pipe',

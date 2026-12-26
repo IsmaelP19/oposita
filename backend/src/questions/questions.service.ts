@@ -37,6 +37,7 @@ export class QuestionsService {
     const where: Prisma.QuestionWhereInput = {
       oppositionId: query.oppositionId,
       topicId: query.topicId,
+      documentId: query.documentId,
       type: query.type,
       difficulty: query.difficulty,
       ...(contains && {
@@ -121,6 +122,13 @@ export class QuestionsService {
         include: FULL_QUESTION,
       }),
     );
+  }
+
+  async deactivate(id: string): Promise<void> {
+    await this.prisma.question.update({
+      where: { id },
+      data: { isActive: false },
+    });
   }
 
   /** Past tests keep their own copy of the question. */

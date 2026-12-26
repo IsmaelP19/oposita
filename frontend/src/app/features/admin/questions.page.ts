@@ -70,6 +70,15 @@ const SEARCH_DELAY_MS = 300;
       </select>
     </div>
 
+    @if (documento()) {
+      <p class="notice mt-3 flex flex-wrap items-center gap-x-4 bg-raised">
+        Solo se muestran las generadas a partir de un archivo.
+        <a class="inline-flex min-h-11 items-center font-semibold text-brand-ink" routerLink="."
+          >Ver todas</a
+        >
+      </p>
+    }
+
     @if (questions.hasValue()) {
       @let data = questions.value();
       <p class="mt-3 text-sm text-muted" aria-live="polite">{{ count(data.total) }}</p>
@@ -119,6 +128,8 @@ export class QuestionsPage {
 
   /** Query parameter: topic selected when the page opens. */
   readonly tema = input<string>();
+  /** Query parameter: study material the questions come from. */
+  readonly documento = input<string>();
 
   protected readonly types = TYPE_LABELS;
   protected readonly difficulties = DIFFICULTY_LABELS;
@@ -135,6 +146,7 @@ export class QuestionsPage {
     if (!oppositionId) return undefined;
     const filters = {
       topicId: this.topicId(),
+      documentId: this.documento(),
       type: this.type(),
       difficulty: this.difficulty(),
       search: this.search(),

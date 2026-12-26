@@ -7,6 +7,8 @@ export interface Env {
   allowRegistration: boolean;
   consolidationStreak: number;
   timeZone: string;
+  /** Null turns the generator routes off. */
+  generatorToken: string | null;
 }
 
 /** Injection token for the validated environment. */
@@ -30,6 +32,10 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     return value;
   };
   if (!source.DATABASE_URL) throw new Error('DATABASE_URL is required');
+  const generatorToken = source.GENERATOR_TOKEN || null;
+  if (generatorToken && generatorToken.length < 32) {
+    throw new Error('GENERATOR_TOKEN must have at least 32 characters');
+  }
   const timeZone = source.APP_TIME_ZONE || 'Europe/Madrid';
   // Throws a RangeError when the zone does not exist.
   new Intl.DateTimeFormat('es', { timeZone });
@@ -40,5 +46,6 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     allowRegistration: source.ALLOW_REGISTRATION === 'true',
     consolidationStreak: integer('CONSOLIDATION_STREAK', 3, 20),
     timeZone,
+    generatorToken,
   };
 }

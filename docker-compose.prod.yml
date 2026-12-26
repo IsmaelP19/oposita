@@ -43,6 +43,7 @@ services:
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}
       CONSOLIDATION_STREAK: ${CONSOLIDATION_STREAK:-3}
       APP_TIME_ZONE: ${APP_TIME_ZONE:-Europe/Madrid}
+      GENERATOR_TOKEN: ${GENERATOR_TOKEN:-}
     depends_on:
       migrate:
         condition: service_completed_successfully

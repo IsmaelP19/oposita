@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Icon, type IconName } from '../shared/icon';
+import { ThemeToggle } from '../shared/theme-toggle';
 import { Logo } from './logo';
 
 interface NavItem {
@@ -20,7 +21,7 @@ const STUDY_ITEMS: NavItem[] = [
 
 @Component({
   selector: 'app-shell',
-  imports: [Icon, Logo, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Icon, Logo, RouterLink, RouterLinkActive, RouterOutlet, ThemeToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a
@@ -34,7 +35,10 @@ const STUDY_ITEMS: NavItem[] = [
     <aside
       class="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface px-3 py-5 md:flex"
     >
-      <a routerLink="/" class="mb-6 rounded-xl px-2"><app-logo /></a>
+      <div class="mb-6 flex items-center justify-between pl-2">
+        <a routerLink="/" class="rounded-xl"><app-logo /></a>
+        <app-theme-toggle />
+      </div>
       <nav aria-label="Principal" class="flex-1 space-y-1">
         @for (item of studyItems; track item.path) {
           <a
@@ -66,9 +70,12 @@ const STUDY_ITEMS: NavItem[] = [
       class="flex items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:hidden"
     >
       <a routerLink="/" class="rounded-xl"><app-logo /></a>
-      <a routerLink="/ajustes" class="btn-icon" aria-label="Ajustes">
-        <app-icon name="settings" class="size-6" />
-      </a>
+      <div class="flex items-center">
+        <app-theme-toggle />
+        <a routerLink="/ajustes" class="btn-icon" aria-label="Ajustes">
+          <app-icon name="settings" class="size-6" />
+        </a>
+      </div>
     </header>
 
     <main

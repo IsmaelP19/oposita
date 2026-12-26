@@ -1,4 +1,4 @@
-import { DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -12,12 +12,15 @@ export class ThemeService {
   private readonly prefersDark = signal(this.systemDark.matches);
 
   readonly theme = signal<Theme>(this.stored());
+  /** The theme on screen, once "system" is resolved. */
+  readonly dark = computed(
+    () => this.theme() === 'dark' || (this.theme() === 'system' && this.prefersDark()),
+  );
 
   constructor() {
     this.systemDark.addEventListener('change', (event) => this.prefersDark.set(event.matches));
     effect(() => {
-      const theme = this.theme();
-      const dark = theme === 'dark' || (theme === 'system' && this.prefersDark());
+      const dark = this.dark();
       this.document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
       this.document
         .querySelector('meta[name="theme-color"]')
@@ -32,6 +35,10 @@ export class ThemeService {
     } catch {
       // Storage can be blocked. The choice then lasts until the app closes.
     }
+  }
+
+  toggle(): void {
+    this.set(this.dark() ? 'light' : 'dark');
   }
 
   private stored(): Theme {

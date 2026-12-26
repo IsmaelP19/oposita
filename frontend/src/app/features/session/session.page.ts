@@ -23,6 +23,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { ProgressBar } from '../../shared/progress-bar';
 import { LoadError, Loading } from '../../shared/states';
+import { ThemeToggle } from '../../shared/theme-toggle';
 import { AnswerQueue } from './answer-queue';
 import { Explanation } from './explanation';
 import { QuestionOptions } from './question-options';
@@ -34,7 +35,16 @@ const LOW_TIME_MS = 5 * 60_000;
 /** Takes a test: practice, corrected as you go, or a mock exam. */
 @Component({
   selector: 'app-session-page',
-  imports: [ConfirmDialog, Explanation, Icon, LoadError, Loading, ProgressBar, QuestionOptions],
+  imports: [
+    ConfirmDialog,
+    Explanation,
+    Icon,
+    LoadError,
+    Loading,
+    ProgressBar,
+    QuestionOptions,
+    ThemeToggle,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown)': 'onKey($event)',
@@ -61,6 +71,7 @@ const LOW_TIME_MS = 5 * 60_000;
                 Pregunta {{ index() + 1 }} de {{ test.totalQuestions }}
               </p>
             </div>
+            <app-theme-toggle />
             @if (!test.immediateFeedback) {
               <span
                 class="tabular rounded-lg px-2 py-1 text-sm font-semibold"
@@ -171,7 +182,7 @@ const LOW_TIME_MS = 5 * 60_000;
                   >
                     {{ correction.isCorrect ? 'Correcta' : 'Incorrecta' }}
                   </h3>
-                  <app-explanation [correction]="correction" />
+                  <app-explanation [correction]="correction" [questionId]="question.questionId" />
                 </section>
               }
             </div>

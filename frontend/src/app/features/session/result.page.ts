@@ -199,6 +199,7 @@ const RING_LENGTH = 2 * Math.PI * 52;
                     <app-explanation
                       class="mt-4 rounded-xl bg-raised p-4"
                       [correction]="correction"
+                      [questionId]="question.questionId"
                     />
                   }
                 </div>

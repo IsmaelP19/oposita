@@ -21,6 +21,12 @@ location /api/ {
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $public_scheme;
+
+    # Study material. Same limit as MAX_UPLOAD_BYTES in the API.
+    location ~ ^/api/admin/topics/[0-9a-f-]+/documents$ {
+        client_max_body_size 30m;
+        proxy_pass http://api;
+    }
 }
 
 location = /manifest.webmanifest {

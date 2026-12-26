@@ -172,6 +172,7 @@ export class QuestionPicker {
           explanation: question.explanation,
           source: question.source,
           reference: question.reference,
+          isGenerated: question.isGenerated,
           pointsPerQuestion: points,
           ...presentOptions(question.options, question.shuffleOptions),
         },
