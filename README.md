@@ -50,10 +50,12 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - **Preguntas a partir de tus temas:** subes un PDF, Word, Markdown o texto, y Codex las escribe con tu suscripción de
   ChatGPT. Cada una conserva la cita literal y la página de la que sale.
 - **Cobertura:** qué puntos del temario aún no tienen preguntas.
-- **Retirar una pregunta mala** desde su explicación, sin perder los resultados anteriores.
+- **Retirar una pregunta mala** desde su explicación, o **eliminar varias** a la vez, sin perder los resultados anteriores.
 
 ### La aplicación
 
+- **Guía rápida** dentro de la aplicación, siempre a mano.
+- **Empezar de cero:** borra tus tests, estadísticas y repasos desde *Ajustes*, sin tocar las preguntas.
 - Para móvil y ordenador, en claro y oscuro. La versión de [producción](#producción) se puede instalar como aplicación.
 - En tu ordenador se abre sin iniciar sesión, y tiene un [usuario de pruebas](#usuario-de-pruebas) aparte.
 - [Copias de seguridad](#copias-de-seguridad) diarias en tu Mac y en iCloud Drive.

@@ -231,6 +231,13 @@ import { type ChartPoint, LineChart } from './line-chart';
             />
           }
         </section>
+
+        <a
+          routerLink="/ajustes"
+          class="mt-6 inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline"
+        >
+          Borrar mi progreso y empezar de cero
+        </a>
       } @else if (stats.error()) {
         <app-load-error class="mt-5 block" [error]="stats.error()" (retry)="stats.reload()" />
       } @else {

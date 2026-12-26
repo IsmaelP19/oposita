@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,12 +8,13 @@ import { toApiError } from '../../core/errors';
 import type { AccessConfig, OppositionSummary } from '../../core/models';
 import { type Theme, ThemeService } from '../../core/theme.service';
 import { ToastService } from '../../core/toast.service';
+import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { Empty, LoadError, Loading } from '../../shared/states';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [Empty, FormsModule, Icon, LoadError, Loading, RouterLink],
+  imports: [ConfirmDialog, Empty, FormsModule, Icon, LoadError, Loading, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -101,6 +102,24 @@ import { Empty, LoadError, Loading } from '../../shared/states';
         </p>
       </section>
 
+      @if (auth.oppositionId()) {
+        <section class="mt-8" aria-labelledby="reset-title">
+          <h2 id="reset-title" class="text-xl">Empezar de cero</h2>
+          <p class="mt-1.5 text-muted">
+            Borra tus tests, estadísticas y repasos de la oposición activa. Se conservan las
+            preguntas, tus favoritas y la fecha de examen.
+          </p>
+          <button
+            type="button"
+            class="btn btn-danger mt-3 w-full sm:w-auto"
+            [disabled]="resetting()"
+            (click)="resetProgress()"
+          >
+            <app-icon name="trash" /> {{ resetting() ? 'Borrando…' : 'Borrar mi progreso' }}
+          </button>
+        </section>
+      }
+
       @if (access.hasValue() && !access.value().fixedUser) {
         <section class="mt-8" aria-labelledby="password-title">
           <h2 id="password-title" class="text-xl">Contraseña</h2>
@@ -162,6 +181,16 @@ import { Empty, LoadError, Loading } from '../../shared/states';
           </button>
         </div>
       }
+
+      <app-confirm-dialog
+        #confirmReset
+        heading="¿Borrar todo tu progreso?"
+        confirmLabel="Borrar mi progreso"
+        [danger]="true"
+      >
+        Perderás todos tus tests, también el que tengas a medias, las estadísticas y los repasos. No
+        se puede deshacer.
+      </app-confirm-dialog>
     </div>
   `,
 })
@@ -179,6 +208,8 @@ export class SettingsPage {
   ];
   protected readonly oppositions = httpResource<OppositionSummary[]>(() => '/api/oppositions');
   protected readonly access = httpResource<AccessConfig>(() => '/api/auth/config');
+  protected readonly resetting = signal(false);
+  private readonly confirmReset = viewChild.required<ConfirmDialog>('confirmReset');
   protected readonly currentPassword = signal('');
   protected readonly newPassword = signal('');
   protected readonly passwordError = signal('');
@@ -189,6 +220,20 @@ export class SettingsPage {
       this.toast.info('Oposición activa cambiada.');
     } catch (error) {
       this.toast.error(toApiError(error).message);
+    }
+  }
+
+  protected async resetProgress(): Promise<void> {
+    const id = this.auth.oppositionId();
+    if (!id || this.resetting() || !(await this.confirmReset().ask())) return;
+    this.resetting.set(true);
+    try {
+      await firstValueFrom(this.http.delete(`/api/oppositions/${id}/progress`));
+      this.toast.info('Progreso borrado. Empiezas de cero.');
+    } catch (error) {
+      this.toast.error(toApiError(error).message);
+    } finally {
+      this.resetting.set(false);
     }
   }
 

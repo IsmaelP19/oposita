@@ -11,7 +11,11 @@ import {
   Query,
 } from '@nestjs/common';
 import { AdminOnly } from '../auth/auth.decorators.js';
-import { ListQuestionsQuery, SaveQuestionDto } from './questions.dto.js';
+import {
+  DeleteQuestionsDto,
+  ListQuestionsQuery,
+  SaveQuestionDto,
+} from './questions.dto.js';
 import { QuestionsService } from './questions.service.js';
 
 @AdminOnly()
@@ -22,6 +26,18 @@ export class QuestionsController {
   @Get()
   list(@Query() query: ListQuestionsQuery) {
     return this.questions.list(query);
+  }
+
+  /** Every question that matches the filters, whatever the page. */
+  @Get('ids')
+  ids(@Query() query: ListQuestionsQuery) {
+    return this.questions.ids(query);
+  }
+
+  @Post('delete')
+  @HttpCode(200)
+  deleteMany(@Body() { oppositionId, ids }: DeleteQuestionsDto) {
+    return this.questions.deleteMany(oppositionId, ids);
   }
 
   @Get(':id')

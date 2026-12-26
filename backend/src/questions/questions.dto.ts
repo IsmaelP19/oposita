@@ -1,5 +1,6 @@
 import {
   ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -20,6 +21,9 @@ import {
   EXTERNAL_ID_PATTERN,
   TEXT_LIMITS,
 } from '../import/import-validation.js';
+
+/** Of one request. Their ids fit easily in its body. */
+const MAX_DELETED = 50_000;
 
 const TrimEach = () =>
   Transform(({ value }: { value: unknown }) =>
@@ -92,6 +96,17 @@ export class SaveQuestionDto {
 
   @IsBoolean()
   isActive: boolean;
+}
+
+export class DeleteQuestionsDto {
+  @IsUUID()
+  oppositionId: string;
+
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(MAX_DELETED)
+  @IsUUID(undefined, { each: true })
+  ids: string[];
 }
 
 export class ListQuestionsQuery extends PageQuery {

@@ -852,6 +852,47 @@ describe('question bank', () => {
     });
   });
 
+  it('deletes several questions, only of that opposition', async () => {
+    const topic = await prisma.topic.findFirstOrThrow({ where: { number: 9 } });
+    const ids: string[] = [];
+    for (const number of [1, 2, 3]) {
+      const { body } = await admin
+        .post('/api/admin/questions')
+        .send({
+          topicId: topic.id,
+          externalId: `BULK-${number}`,
+          type: 'THEORETICAL',
+          difficulty: 'EASY',
+          statement: `Pregunta de sobra ${number}`,
+          options: ['a', 'b', 'c'],
+          correctOptionIndex: 0,
+          tags: [],
+          shuffleOptions: true,
+          isActive: true,
+        })
+        .expect(201);
+      ids.push(body.id);
+    }
+    const total = await prisma.question.count();
+    const matching = () =>
+      admin.get(
+        `/api/admin/questions/ids?oppositionId=${oppositionId}&search=de sobra`,
+      );
+    expect(new Set((await matching().expect(200)).body)).toEqual(new Set(ids));
+
+    const remove = (body: object, agent = admin) =>
+      agent.post('/api/admin/questions/delete').send(body);
+    await remove({ oppositionId, ids }, student).expect(403);
+    await remove({ oppositionId, ids: [] }).expect(400);
+    const other = await remove({ oppositionId: randomUUID(), ids }).expect(200);
+    expect(other.body).toEqual({ deleted: 0 });
+    const some = await remove({ oppositionId, ids: ids.slice(0, 2) });
+    expect(some.body).toEqual({ deleted: 2 });
+    expect((await matching()).body).toEqual([ids[2]]);
+    await remove({ oppositionId, ids }).expect(200);
+    expect(await prisma.question.count()).toBe(total - 3);
+  });
+
   it('rejects duplicates and wrong option counts created by hand', async () => {
     const existing = await prisma.question.findFirstOrThrow({
       where: { externalId: 'SAMPLE-T17-0001' },
@@ -1176,5 +1217,40 @@ describe('without login', () => {
     } finally {
       await other.close();
     }
+  });
+});
+
+describe('starting again', () => {
+  it('removes the results of one user and nothing else', async () => {
+    const path = `/api/oppositions/${oppositionId}`;
+    const mine = { user: { email: 'student@test.local' } };
+    const session = await start({ mode: 'RANDOM', questionCount: 1 });
+    const [{ id, questionId }] = session.questions;
+    await answer(session, id, 0).expect(200);
+    await student.put(`/api/bookmarks/${questionId}`).expect(204);
+    const count = async () => ({
+      questions: await prisma.question.count(),
+      bookmarks: await prisma.bookmark.count({ where: mine }),
+      othersTests: await prisma.testSession.count({ where: { NOT: mine } }),
+      othersProgress: await prisma.userQuestionProgress.count({
+        where: { NOT: mine },
+      }),
+    });
+    const before = await count();
+    expect(before.othersProgress).toBeGreaterThan(0);
+
+    await student.delete(`${path}/progress`).expect(204);
+    expect(await count()).toEqual(before);
+    expect(await prisma.testSession.count({ where: mine })).toBe(0);
+    const { body } = await student.get(`${path}/dashboard`).expect(200);
+    expect(body).toMatchObject({
+      initialTestDone: false,
+      inProgress: null,
+      dueCount: 0,
+      totals: { correctAnswers: 0, wrongAnswers: 0, failedCount: 0 },
+    });
+    await student
+      .delete(`/api/oppositions/${randomUUID()}/progress`)
+      .expect(404);
   });
 });

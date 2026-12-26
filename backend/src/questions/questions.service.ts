@@ -31,23 +31,7 @@ export class QuestionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(query: ListQuestionsQuery): Promise<Page<QuestionView>> {
-    const contains = query.search
-      ? ({ contains: query.search, mode: 'insensitive' } as const)
-      : null;
-    const where: Prisma.QuestionWhereInput = {
-      oppositionId: query.oppositionId,
-      topicId: query.topicId,
-      documentId: query.documentId,
-      type: query.type,
-      difficulty: query.difficulty,
-      ...(contains && {
-        OR: [
-          { statement: contains },
-          { externalId: contains },
-          { tags: { has: query.search } },
-        ],
-      }),
-    };
+    const where = this.matching(query);
     const [items, total] = await this.prisma.$transaction([
       this.prisma.question.findMany({
         where,
@@ -63,6 +47,14 @@ export class QuestionsService {
       page: query.page,
       pageSize: query.pageSize,
     };
+  }
+
+  async ids(query: ListQuestionsQuery): Promise<string[]> {
+    const questions = await this.prisma.question.findMany({
+      where: this.matching(query),
+      select: { id: true },
+    });
+    return questions.map(({ id }) => id);
   }
 
   async detail(id: string): Promise<QuestionView> {
@@ -134,6 +126,37 @@ export class QuestionsService {
   /** Past tests keep their own copy of the question. */
   async delete(id: string): Promise<void> {
     await this.prisma.question.delete({ where: { id } });
+  }
+
+  /** The same, for several of one opposition. */
+  async deleteMany(
+    oppositionId: string,
+    ids: string[],
+  ): Promise<{ deleted: number }> {
+    const { count } = await this.prisma.question.deleteMany({
+      where: { oppositionId, id: { in: ids } },
+    });
+    return { deleted: count };
+  }
+
+  private matching(query: ListQuestionsQuery): Prisma.QuestionWhereInput {
+    const contains = query.search
+      ? ({ contains: query.search, mode: 'insensitive' } as const)
+      : null;
+    return {
+      oppositionId: query.oppositionId,
+      topicId: query.topicId,
+      documentId: query.documentId,
+      type: query.type,
+      difficulty: query.difficulty,
+      ...(contains && {
+        OR: [
+          { statement: contains },
+          { externalId: contains },
+          { tags: { has: query.search } },
+        ],
+      }),
+    };
   }
 
   private optionRows(options: string[], correctIndex: number) {

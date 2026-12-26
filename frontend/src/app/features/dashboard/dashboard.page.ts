@@ -90,6 +90,12 @@ import { Today } from './today';
             >
               {{ study.starting() ? 'Preparando…' : 'Empezar la prueba' }}
             </button>
+            <a
+              routerLink="/guia"
+              class="mt-2 flex min-h-11 items-center justify-center font-semibold underline sm:ml-4 sm:inline-flex"
+            >
+              Ver cómo funciona
+            </a>
           </section>
         }
 

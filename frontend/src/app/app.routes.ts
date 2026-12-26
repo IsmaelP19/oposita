@@ -63,6 +63,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/topic/reading.page').then((m) => m.ReadingPage),
       },
       {
+        path: 'guia',
+        title: 'Guía rápida',
+        loadComponent: () => import('./features/guide/guide.page').then((m) => m.GuidePage),
+      },
+      {
         path: 'ajustes',
         title: 'Ajustes',
         loadComponent: () =>

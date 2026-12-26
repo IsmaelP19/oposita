@@ -83,6 +83,15 @@ export class StatsController {
     return this.stats.setExamDate(user, id, null);
   }
 
+  @Delete('oppositions/:id/progress')
+  @HttpCode(204)
+  resetProgress(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.stats.resetProgress(user, id);
+  }
+
   @Put('bookmarks/:questionId')
   @HttpCode(204)
   addBookmark(

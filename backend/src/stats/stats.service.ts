@@ -264,6 +264,25 @@ export class StatsService {
     await this.progress.setExamDate(user.id, oppositionId, exam);
   }
 
+  /**
+   * Back to the first day: no tests and no reviews. Bookmarks and the exam date
+   * are choices of the user, not results, so they stay.
+   */
+  async resetProgress(
+    user: CurrentUserData,
+    oppositionId: string,
+  ): Promise<void> {
+    await this.oppositions.findAccessible(user, oppositionId);
+    await this.prisma.withUserLock(user.id, async (tx) => {
+      await tx.testSession.deleteMany({
+        where: { userId: user.id, oppositionId },
+      });
+      await tx.userQuestionProgress.deleteMany({
+        where: { userId: user.id, question: { oppositionId } },
+      });
+    });
+  }
+
   async statistics(user: CurrentUserData, oppositionId: string) {
     await this.oppositions.findAccessible(user, oppositionId);
     await this.sessions.finishExpired(user.id);

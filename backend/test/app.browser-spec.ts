@@ -132,6 +132,7 @@ it('opens every page of the menu on a phone', async () => {
     ['/simulacro', 'Simulacro'],
     ['/repaso', 'Repaso'],
     ['/progreso', /./],
+    ['/guia', 'Guía rápida'],
     ['/ajustes', 'Ajustes'],
   ] as const) {
     await page.goto(path);

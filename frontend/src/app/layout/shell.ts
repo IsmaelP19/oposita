@@ -74,6 +74,9 @@ const STUDY_ITEMS: NavItem[] = [
       <a routerLink="/" class="rounded-xl"><app-logo /></a>
       <div class="flex items-center">
         <app-theme-toggle />
+        <a routerLink="/guia" class="btn-icon" aria-label="Guía rápida">
+          <app-icon name="help" class="size-6" />
+        </a>
         <a routerLink="/ajustes" class="btn-icon" aria-label="Ajustes">
           <app-icon name="settings" class="size-6" />
         </a>
@@ -128,6 +131,7 @@ export class Shell {
     ...(this.auth.isAdmin()
       ? [{ path: '/admin', label: 'Banco de preguntas', icon: 'admin' } as const]
       : []),
+    { path: '/guia', label: 'Guía rápida', icon: 'help' },
     { path: '/ajustes', label: 'Ajustes', icon: 'settings' },
   ]);
 }
