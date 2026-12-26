@@ -247,6 +247,7 @@ export class GenerationService {
             topicId,
             documentId: job.documentId,
             isGenerated: true,
+            sourcePage: page,
             externalId: `GEN-${questionId.slice(-12).toUpperCase()}`,
             difficulty: question.difficulty,
             statement: question.statement,

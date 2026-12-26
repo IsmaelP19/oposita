@@ -7,14 +7,13 @@ import { percent, plural } from '../../core/labels';
 import type { Dashboard } from '../../core/models';
 import { StudyService } from '../../core/study.service';
 import { BankProgress } from '../../shared/bank-progress';
-import { Icon } from '../../shared/icon';
 import { NoOpposition } from '../../shared/no-opposition';
 import { ProgressBar } from '../../shared/progress-bar';
 import { SessionList } from '../../shared/session-list';
 import { Empty, LoadError, Loading } from '../../shared/states';
 import { TopicList } from '../../shared/topic-list';
-
-const QUICK_TEST_QUESTIONS = 10;
+import { ExamDate } from './exam-date';
+import { Today } from './today';
 
 @Component({
   selector: 'app-dashboard-page',
@@ -22,13 +21,14 @@ const QUICK_TEST_QUESTIONS = 10;
     BankProgress,
     DecimalPipe,
     Empty,
-    Icon,
+    ExamDate,
     LoadError,
     Loading,
     NoOpposition,
     ProgressBar,
     RouterLink,
     SessionList,
+    Today,
     TopicList,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,10 +43,16 @@ const QUICK_TEST_QUESTIONS = 10;
             {{ data.opposition.organization }} · {{ data.opposition.year }}
           </p>
           <h1 class="page-title mt-1">{{ data.opposition.name }}</h1>
+          <app-exam-date
+            class="mt-1"
+            [oppositionId]="data.opposition.id"
+            [exam]="data.plan.exam"
+            (changed)="dashboard.reload()"
+          />
         </header>
 
-        <section class="mt-5 rounded-3xl bg-brand p-5 text-on-brand md:p-7">
-          @if (data.inProgress; as test) {
+        @if (data.inProgress; as test) {
+          <section class="mt-3 rounded-3xl bg-brand p-5 text-on-brand md:p-7">
             <h2 class="text-2xl">Tienes un test a medias</h2>
             <p class="mt-1.5 opacity-90">
               {{ test.title }}: {{ test.answeredCount }} de {{ test.totalQuestions }} respondidas.
@@ -69,73 +75,27 @@ const QUICK_TEST_QUESTIONS = 10;
                 </button>
               }
             </div>
-          } @else if (!data.initialTestDone && data.totals.questionCount > 0) {
+          </section>
+        } @else if (!data.initialTestDone && data.totals.questionCount > 0) {
+          <section class="mt-3 rounded-3xl bg-brand p-5 text-on-brand md:p-7">
             <h2 class="text-2xl">Haz la prueba inicial</h2>
             <p class="mt-1.5 opacity-90">
               Una pregunta de cada tema, para ver por dónde te conviene empezar.
             </p>
-            <div class="mt-5 flex flex-col gap-2 sm:flex-row">
-              <button
-                type="button"
-                class="btn w-full bg-white text-[#4a30bf] enabled:hover:bg-white/90 sm:w-auto"
-                [disabled]="study.starting()"
-                (click)="initialTest()"
-              >
-                {{ study.starting() ? 'Preparando…' : 'Empezar la prueba' }}
-              </button>
-              <button
-                type="button"
-                class="btn w-full border border-white/50 enabled:hover:bg-white/10 sm:w-auto"
-                [disabled]="study.starting()"
-                (click)="quickTest()"
-              >
-                Prefiero un test rápido
-              </button>
-            </div>
-          } @else {
-            <h2 class="text-2xl">{{ encouragement() }}</h2>
-            <p class="mt-1.5 opacity-90">Diez preguntas al azar, con la solución al momento.</p>
             <button
               type="button"
               class="btn mt-5 w-full bg-white text-[#4a30bf] enabled:hover:bg-white/90 sm:w-auto"
-              [disabled]="study.starting() || data.totals.questionCount === 0"
-              (click)="quickTest()"
+              [disabled]="study.starting()"
+              (click)="initialTest()"
             >
-              {{ study.starting() ? 'Preparando…' : 'Empezar test rápido' }}
+              {{ study.starting() ? 'Preparando…' : 'Empezar la prueba' }}
             </button>
-          }
-        </section>
+          </section>
+        }
 
-        <nav aria-label="Modos de estudio" class="mt-3 grid grid-cols-3 gap-2.5 md:gap-3">
-          <a
-            routerLink="/practicar"
-            class="card flex flex-col gap-2 transition-colors hover:bg-raised"
-          >
-            <app-icon name="practice" class="size-6 text-brand-ink" />
-            <span class="text-sm font-semibold md:text-base">Por temas</span>
-          </a>
-          <a
-            routerLink="/simulacro"
-            class="card flex flex-col gap-2 transition-colors hover:bg-raised"
-          >
-            <app-icon name="exam" class="size-6 text-brand-ink" />
-            <span class="text-sm font-semibold md:text-base">Simulacro</span>
-          </a>
-          <a
-            routerLink="/repaso"
-            class="card flex flex-col gap-2 transition-colors hover:bg-raised"
-          >
-            <app-icon name="review" class="size-6 text-brand-ink" />
-            <span class="text-sm font-semibold md:text-base">
-              Repaso
-              @if (data.dueCount > 0) {
-                <span class="tag tag-brand tabular ml-1">
-                  {{ data.dueCount }}<span class="sr-only"> para hoy</span>
-                </span>
-              }
-            </span>
-          </a>
-        </nav>
+        @if (data.totals.questionCount > 0) {
+          <app-today class="mt-4" [plan]="data.plan" [topics]="data.topics" />
+        }
 
         <section class="card mt-3" aria-labelledby="summary-title">
           <h2 id="summary-title" class="sr-only">Resumen</h2>
@@ -228,17 +188,7 @@ export class DashboardPage {
     const started = topics.filter((topic) => topic.correctAnswers + topic.wrongAnswers > 0);
     return `${started.length} de ${plural(topics.length, 'tema empezado', 'temas empezados')}`;
   });
-  protected readonly encouragement = computed(() => {
-    const answered = this.answered();
-    if (answered === 0) return 'Empieza con diez preguntas';
-    return `Ya llevas ${plural(answered, 'respuesta', 'respuestas')}`;
-  });
-
   protected initialTest(): void {
     void this.study.start({ mode: 'INITIAL' });
-  }
-
-  protected quickTest(): void {
-    void this.study.start({ mode: 'RANDOM', questionCount: QUICK_TEST_QUESTIONS });
   }
 }

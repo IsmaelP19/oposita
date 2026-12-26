@@ -116,6 +116,18 @@ import { OppositionStore } from './opposition.store';
             [(ngModel)]="description"
           ></textarea>
         </div>
+        <div>
+          <label class="label" for="summary">Resumen para estudiar</label>
+          <textarea
+            id="summary"
+            name="summary"
+            class="field font-mono !text-sm"
+            rows="8"
+            maxlength="50000"
+            [(ngModel)]="summary"
+          ></textarea>
+          <p class="hint">En Markdown. Se lee en la página del tema.</p>
+        </div>
         @if (error()) {
           <p role="alert" class="notice bg-bad-soft text-bad-ink">{{ error() }}</p>
         }
@@ -147,6 +159,7 @@ export class TopicsPage {
   protected readonly number = signal(1);
   protected readonly title = signal('');
   protected readonly description = signal('');
+  protected readonly summary = signal('');
   protected readonly error = signal('');
   protected readonly removing = signal('');
 
@@ -166,6 +179,7 @@ export class TopicsPage {
     this.number.set(topic?.number ?? Math.max(0, ...topics.map((item) => item.number)) + 1);
     this.title.set(topic?.title ?? '');
     this.description.set(topic?.description ?? '');
+    this.summary.set(topic?.summary ?? '');
     this.error.set('');
     this.dialog().nativeElement.showModal();
   }
@@ -176,6 +190,7 @@ export class TopicsPage {
       number: this.number(),
       title: this.title(),
       description: this.description(),
+      summary: this.summary(),
     };
     try {
       await firstValueFrom(

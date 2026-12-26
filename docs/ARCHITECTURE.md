@@ -34,6 +34,8 @@ erDiagram
   User ||--o{ UserQuestionProgress : accumulates
   Question ||--o{ UserQuestionProgress : about
   User ||--o{ Bookmark : saves
+  User ||--o{ ExamDate : "prepares for"
+  Opposition ||--o{ ExamDate : "is examined on"
   Question ||--o{ Bookmark : about
 ```
 
@@ -103,6 +105,23 @@ Example with the Mairena rules: 30 right, 9 wrong and 11 blank give (30 − 3) /
 - A mistake sends the question back to level 0 and *Failed*, due the same day.
 - A blank in an exam sends it back to level 0, due the next day.
 
+With an exam date, no review is left for after it. One that would be goes to a day of the final week, different for each
+question. `idealDueOn` keeps the day it would have without an exam, so moving or removing the date undoes it.
+
+### Daily plan
+
+`plan.ts` works out *Hoy* on every visit from the results, so nothing is stored that could go out of date:
+
+- Reviews due today.
+- One to three topics, enough to go through the ones not mastered before the final week. The least known go first, and a
+  topic rests three days. A topic is done when a `TOPICS` test with answers in it is finished that day.
+- A mock exam when seven days have gone by since the last one, or since the first test.
+
+### Reading
+
+`Topic.summary` holds notes in Markdown. The seed fills it only where it is null, so a summary edited or emptied by hand
+stays so. The client converts Markdown with `marked`, shows any HTML as text and lets Angular sanitize the result.
+
 ### Weak topics
 
 `weak-topics.ts` looks at the last 10 answers of each topic. Below 70 % the topic is weak. It needs 3 answers, and with
@@ -125,6 +144,10 @@ program in `generator/` only calls Codex. Details in [GENERATION.md](GENERATION.
 
 ## Security
 
+- **No login, for local use.** With `APP_USER=owner` or `test`, the API takes everyone as that user and ignores cookies.
+  There is no password to protect it, so it only accepts requests to a local address, and never from another website open
+  in the browser (`isLocalRequest`). Only the development Compose file passes the variable, because it publishes the
+  ports on this computer alone. The production one always asks for a login. The points below apply when there is one.
 - Passwords use scrypt with a salt for each user.
 - The cookie holds a random token; the database only stores its SHA-256. It is `HttpOnly`, `SameSite=Strict`, and
   `Secure` over HTTPS.

@@ -2,6 +2,7 @@ import { addDays } from '../common/calendar.js';
 import {
   applyAnswer,
   EMPTY_PROGRESS,
+  fitToExam,
   type AnswerOutcome,
   type QuestionProgress,
 } from './progress.js';
@@ -39,6 +40,7 @@ describe('applyAnswer', () => {
       correctCount: 3,
       level: 1,
       dueOn: day(1),
+      idealDueOn: day(1),
     });
   });
 
@@ -105,5 +107,32 @@ describe('applyAnswer', () => {
       status: 'FAILED',
       dueOn: day(0),
     });
+  });
+});
+
+describe('fitToExam', () => {
+  const exam = day(30);
+
+  it('leaves alone what falls before the exam, and everything without a date', () => {
+    expect(fitToExam(day(29), START, exam, 5)).toEqual(day(29));
+    expect(fitToExam(day(60), START, null, 5)).toEqual(day(60));
+    expect(fitToExam(day(60), day(30), exam, 5)).toEqual(day(60));
+  });
+
+  it('shares the last reviews among the final week', () => {
+    const days = [0, 1, 2, 3, 4, 5, 6].map((spread) =>
+      fitToExam(day(45), START, exam, spread),
+    );
+    expect(new Set(days.map((date) => date.getTime())).size).toBe(7);
+    expect(days[0]).toEqual(day(29));
+    expect(days[6]).toEqual(day(23));
+  });
+
+  it('never goes beyond the exam nor repeats every day at the end', () => {
+    expect(fitToExam(day(45), day(23), exam, 6)).toEqual(exam);
+    for (let today = 0; today < 30; today++) {
+      const due = fitToExam(day(today + 35), day(today), exam, 3);
+      expect(due > day(today) && due <= exam).toBe(true);
+    }
   });
 });

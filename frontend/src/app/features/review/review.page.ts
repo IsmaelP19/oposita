@@ -4,13 +4,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { AuthService } from '../../core/auth.service';
 import { plural } from '../../core/labels';
 import type { MyQuestion, MyQuestionsFilter, Page, Study } from '../../core/models';
-import { StudyService } from '../../core/study.service';
+import { REVIEW_TEST_SIZE, StudyService } from '../../core/study.service';
 import { Icon } from '../../shared/icon';
 import { NoOpposition } from '../../shared/no-opposition';
 import { Pager } from '../../shared/pager';
 import { Empty, LoadError, Loading } from '../../shared/states';
-
-const TEST_SIZE = 20;
 
 @Component({
   selector: 'app-review-page',
@@ -163,7 +161,7 @@ export class ReviewPage {
   }
 
   protected startLabel(total: number): string {
-    const size = Math.min(total, TEST_SIZE);
+    const size = Math.min(total, REVIEW_TEST_SIZE);
     const questions = plural(size, 'pregunta', 'preguntas');
     if (this.filter() !== 'DUE') return `Hacer un test con ${questions}`;
     return total > size ? `Repasar ${size} de ${total} preguntas` : `Repasar ${questions}`;
@@ -180,7 +178,7 @@ export class ReviewPage {
   protected start(): void {
     void this.study.start({
       mode: this.filter() === 'BOOKMARKED' ? 'BOOKMARKS' : 'REVIEW',
-      questionCount: TEST_SIZE,
+      questionCount: REVIEW_TEST_SIZE,
     });
   }
 

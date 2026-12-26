@@ -295,6 +295,8 @@ export class QuestionPicker {
           source: question.source,
           reference: question.reference,
           isGenerated: question.isGenerated,
+          documentId: question.documentId,
+          sourcePage: question.sourcePage,
           seenBefore: seen.has(question.id),
           pointsPerQuestion: points,
           ...presentOptions(question.options, question.shuffleOptions),

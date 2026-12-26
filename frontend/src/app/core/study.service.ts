@@ -7,6 +7,10 @@ import { toApiError } from './errors';
 import type { CreateSession, Session } from './models';
 import { ToastService } from './toast.service';
 
+/** Questions of each review test. */
+export const REVIEW_TEST_SIZE = 20;
+const TOPIC_TEST_SIZE = 10;
+
 /** Actions on tests and bookmarks shared by several pages. */
 @Injectable({ providedIn: 'root' })
 export class StudyService {
@@ -32,6 +36,19 @@ export class StudyService {
     } finally {
       this.starting.set(false);
     }
+  }
+
+  review(): Promise<void> {
+    return this.start({ mode: 'REVIEW', questionCount: REVIEW_TEST_SIZE });
+  }
+
+  /** Short test of one topic. */
+  topicTest(topicId: string): Promise<void> {
+    return this.start({
+      mode: 'TOPICS',
+      topicIds: [topicId],
+      questionCount: TOPIC_TEST_SIZE,
+    });
   }
 
   /** Returns the resulting state, unchanged if the request fails. */

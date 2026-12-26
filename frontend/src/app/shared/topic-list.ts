@@ -15,8 +15,7 @@ const COLLAPSED_COUNT = 8;
       @for (topic of visible(); track topic.id) {
         <li>
           <a
-            routerLink="/practicar"
-            [queryParams]="{ tema: topic.id }"
+            [routerLink]="['/temas', topic.id]"
             class="-mx-2 block rounded-xl px-2 py-2 transition-colors hover:bg-raised"
           >
             <span class="mb-1.5 flex items-baseline gap-2 text-sm">

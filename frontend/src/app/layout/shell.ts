@@ -1,6 +1,8 @@
+import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
+import type { AccessConfig } from '../core/models';
 import { Icon, type IconName } from '../shared/icon';
 import { ThemeToggle } from '../shared/theme-toggle';
 import { Logo } from './logo';
@@ -84,6 +86,14 @@ const STUDY_ITEMS: NavItem[] = [
       tabindex="-1"
       class="pb-[calc(5rem+env(safe-area-inset-bottom))] md:ml-60 md:pb-0"
     >
+      @if (access.hasValue() && access.value().fixedUser === 'test') {
+        <p
+          role="status"
+          class="bg-warn-soft px-4 py-2 text-center text-sm font-semibold text-warn-ink"
+        >
+          Usuario de pruebas: tu progreso no cambia
+        </p>
+      }
       <router-outlet />
     </main>
 
@@ -112,6 +122,7 @@ const STUDY_ITEMS: NavItem[] = [
 })
 export class Shell {
   private readonly auth = inject(AuthService);
+  protected readonly access = httpResource<AccessConfig>(() => '/api/auth/config');
   protected readonly studyItems = STUDY_ITEMS;
   protected readonly accountItems = computed<NavItem[]>(() => [
     ...(this.auth.isAdmin()

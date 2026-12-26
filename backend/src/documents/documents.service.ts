@@ -2,12 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { AppError } from '../common/app-error.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { CurrentUserData } from '../auth/auth.decorators.js';
+import { OppositionsService } from '../oppositions/oppositions.service.js';
 import { convert } from './convert.js';
 import type { UploadQuery } from './documents.dto.js';
+import { splitPages } from './markdown.js';
 
 @Injectable()
 export class DocumentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly oppositions: OppositionsService,
+  ) {}
 
   async create(topicId: string, query: UploadQuery, data: Buffer) {
     const topic = await this.prisma.topic.findUnique({
@@ -51,6 +57,26 @@ export class DocumentsService {
     });
     if (!document) throw AppError.notFound('El documento');
     return document;
+  }
+
+  /** To read it, for any user who can see the opposition. */
+  async read(user: CurrentUserData, id: string) {
+    const document = await this.prisma.topicDocument.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        fileName: true,
+        markdown: true,
+        topic: {
+          select: { id: true, number: true, title: true, oppositionId: true },
+        },
+      },
+    });
+    if (!document) throw AppError.notFound('El documento');
+    const { markdown, topic, ...data } = document;
+    const { oppositionId, ...topicData } = topic;
+    await this.oppositions.findAccessible(user, oppositionId);
+    return { ...data, topic: topicData, pages: splitPages(markdown) };
   }
 
   async update(id: string, markdown: string): Promise<void> {

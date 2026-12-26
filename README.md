@@ -36,6 +36,9 @@ cp .env.example .env
 Edit `.env`: set `POSTGRES_PASSWORD` (and the same value inside `DATABASE_URL`), `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 `openssl rand -hex 24` generates a suitable password. The administrator is created the first time the app starts.
 
+There is no login: with `APP_USER=owner`, the value in `.env.example`, the app opens as that administrator. Leave it empty
+to ask for email and password.
+
 ## Development
 
 ### Everything in Docker
@@ -46,6 +49,23 @@ docker compose up --build --watch
 
 Open <http://localhost:4200>. The API is at <http://localhost:3000/api>. Changes under `src/` reload on their own;
 changes to dependencies or to the Prisma schema rebuild the image.
+
+### Test user
+
+To try things without touching your progress, start the app as the test user. A band at the top reminds you of it:
+
+```bash
+APP_USER=test docker compose up -d --build
+```
+
+To go back to your user, start it as always:
+
+```bash
+docker compose up -d
+```
+
+The test user has its own answers, reviews and exam date, but **the question bank is shared**: a question edited or
+imported as the test user changes for you too.
 
 ### API and client on your machine
 
@@ -72,7 +92,8 @@ cd frontend && npm ci && npm start
 | `npm test` | `backend` | Scoring, shuffling, choice of questions, spaced review, import validation, weak topics. No database needed |
 | `npm run test:e2e` | `backend` | The whole API against PostgreSQL. Needs `docker compose up -d db` |
 | `npm run lint`, `npm run typecheck` | `backend` | Static checks |
-| `npm test` | `frontend` | Client logic |
+| `npm run test:browser` | `backend` | A day of study in Chrome, at phone size. Needs Chrome and the frontend built |
+| `npm test` | `frontend` | Client logic and pages |
 | `npm run build` | both | Production build |
 
 Integration tests create a temporary database, `oposita_test_<random>`, and drop it at the end. They never touch your
@@ -95,7 +116,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 ```
 
 This starts PostgreSQL, applies migrations, creates the initial content if it is missing, and starts the API and
-Nginx. Only Nginx is published, on `HTTP_PORT` (8080 by default). Run the same command to deploy a new version.
+Nginx. It always asks for a login. Only Nginx is published, on `HTTP_PORT` (8080 by default). Run the same command to deploy a new version.
 
 ### HTTPS
 

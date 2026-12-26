@@ -19,7 +19,9 @@ try {
   const { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, SEED_SAMPLE_QUESTIONS } =
     process.env;
   await seed.seedMairena2026(SEED_SAMPLE_QUESTIONS !== 'false');
+  await seed.seedSummaries();
   await seed.seedAdmin(ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME);
+  if (process.env.APP_USER === 'test') await seed.seedTestUser();
 } finally {
   await app.close();
 }

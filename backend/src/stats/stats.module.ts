@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -12,7 +13,7 @@ import {
 import { CurrentUser, type CurrentUserData } from '../auth/auth.decorators.js';
 import { OppositionsModule } from '../oppositions/oppositions.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
-import { ListMyQuestionsQuery } from './stats.dto.js';
+import { ListMyQuestionsQuery, SaveExamDateDto } from './stats.dto.js';
 import { StatsService } from './stats.service.js';
 
 @Controller()
@@ -50,6 +51,36 @@ export class StatsController {
     @Query() query: ListMyQuestionsQuery,
   ) {
     return this.stats.myQuestions(user, id, query);
+  }
+
+  @Get('topics/:id')
+  topic(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.stats.topic(user, id);
+  }
+
+  @Put('oppositions/:id/exam-date')
+  @HttpCode(204)
+  saveExamDate(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { examOn, isEstimated }: SaveExamDateDto,
+  ) {
+    return this.stats.setExamDate(user, id, {
+      examOn: new Date(examOn),
+      isEstimated,
+    });
+  }
+
+  @Delete('oppositions/:id/exam-date')
+  @HttpCode(204)
+  removeExamDate(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.stats.setExamDate(user, id, null);
   }
 
   @Put('bookmarks/:questionId')

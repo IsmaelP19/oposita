@@ -209,7 +209,7 @@ export class SessionsService {
         where: { id: question.id },
         data: { selectedIndex, isCorrect, answeredAt: new Date() },
       });
-      await this.progress.record(tx, userId, [
+      await this.progress.record(tx, session, [
         {
           questionId: question.questionId,
           outcome: isCorrect ? 'correct' : 'wrong',
@@ -242,7 +242,7 @@ export class SessionsService {
           WHERE "sessionId" = ${id}::uuid`;
         await this.progress.record(
           tx,
-          userId,
+          current,
           graded.map(({ questionId, isCorrect }) => ({
             questionId,
             outcome:

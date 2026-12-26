@@ -10,6 +10,8 @@ import { PrismaClient } from '../src/generated/prisma/client.js';
  */
 export default function setup(): () => Promise<void> {
   loadEnvFiles();
+  // The tests sign in, whatever the .env says.
+  process.env.APP_USER = '';
   const serverUrl = process.env.DATABASE_URL;
   if (!serverUrl) throw new Error('DATABASE_URL is required');
 

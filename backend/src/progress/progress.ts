@@ -16,6 +16,8 @@ export interface QuestionProgress {
   level: number;
   /** Calendar day of the next review. Null when never answered. */
   dueOn: Date | null;
+  /** The same as if there were no exam. */
+  idealDueOn: Date | null;
 }
 
 export const EMPTY_PROGRESS: QuestionProgress = {
@@ -25,7 +27,32 @@ export const EMPTY_PROGRESS: QuestionProgress = {
   blankCount: 0,
   level: 0,
   dueOn: null,
+  idealDueOn: null,
 };
+
+/** The last reviews are shared among the days of the final week. */
+const FINAL_REVIEW_DAYS = 7;
+
+/**
+ * No review is left for after the exam. One that would be gets a last chance in
+ * the final week, on the day given by `spread`, so that they do not all pile up
+ * on the eve. If that day has gone by, there are no more reviews before the exam.
+ */
+export function fitToExam(
+  idealDueOn: Date,
+  today: Date,
+  examOn: Date | null,
+  spread: number,
+): Date {
+  if (!examOn || examOn <= today || idealDueOn < examOn) return idealDueOn;
+  const lastReview = addDays(examOn, -1 - (spread % FINAL_REVIEW_DAYS));
+  return lastReview > today ? lastReview : examOn;
+}
+
+/** A stable number for each question. */
+export function spreadOf(questionId: string): number {
+  return Number.parseInt(questionId.slice(-6), 16);
+}
 
 /**
  * Spaced repetition. A right answer on or after `dueOn` raises the level and
@@ -43,13 +70,15 @@ export function applyAnswer(
 ): QuestionProgress {
   if (outcome === 'blank') {
     const tomorrow = addDays(today, 1);
+    const dueOn =
+      previous.dueOn && previous.dueOn < tomorrow ? previous.dueOn : tomorrow;
     return {
       ...previous,
       status: previous.status === 'CONSOLIDATED' ? 'CORRECT' : previous.status,
       blankCount: previous.blankCount + 1,
       level: 0,
-      dueOn:
-        previous.dueOn && previous.dueOn < tomorrow ? previous.dueOn : tomorrow,
+      dueOn,
+      idealDueOn: dueOn,
     };
   }
   if (outcome === 'wrong') {
@@ -59,6 +88,7 @@ export function applyAnswer(
       wrongCount: previous.wrongCount + 1,
       level: 0,
       dueOn: today,
+      idealDueOn: today,
     };
   }
 
@@ -68,6 +98,7 @@ export function applyAnswer(
   if (isEarly) return { ...previous, correctCount };
 
   const level = Math.min(previous.level + 1, MAX_LEVEL);
+  const dueOn = addDays(today, REVIEW_INTERVALS[level - 1]);
   let status: ProgressStatus = 'CORRECT';
   if (level >= consolidationLevel) status = 'CONSOLIDATED';
   else if (previous.status === 'FAILED') status = 'FAILED';
@@ -76,6 +107,7 @@ export function applyAnswer(
     status,
     correctCount,
     level,
-    dueOn: addDays(today, REVIEW_INTERVALS[level - 1]),
+    dueOn,
+    idealDueOn: dueOn,
   };
 }

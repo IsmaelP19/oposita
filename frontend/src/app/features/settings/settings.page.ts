@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { toApiError } from '../../core/errors';
-import type { OppositionSummary } from '../../core/models';
+import type { AccessConfig, OppositionSummary } from '../../core/models';
 import { type Theme, ThemeService } from '../../core/theme.service';
 import { ToastService } from '../../core/toast.service';
 import { Icon } from '../../shared/icon';
@@ -101,63 +101,67 @@ import { Empty, LoadError, Loading } from '../../shared/states';
         </p>
       </section>
 
-      <section class="mt-8" aria-labelledby="password-title">
-        <h2 id="password-title" class="text-xl">Contraseña</h2>
-        <form class="card mt-3 space-y-4" (ngSubmit)="changePassword()">
-          <input
-            type="email"
-            name="username"
-            autocomplete="username"
-            class="hidden"
-            [value]="auth.user()?.email"
-            readonly
-          />
-          <div>
-            <label class="label" for="current">Contraseña actual</label>
+      @if (access.hasValue() && !access.value().fixedUser) {
+        <section class="mt-8" aria-labelledby="password-title">
+          <h2 id="password-title" class="text-xl">Contraseña</h2>
+          <form class="card mt-3 space-y-4" (ngSubmit)="changePassword()">
             <input
-              id="current"
-              name="current"
-              type="password"
-              class="field"
-              autocomplete="current-password"
-              required
-              [(ngModel)]="currentPassword"
+              type="email"
+              name="username"
+              autocomplete="username"
+              class="hidden"
+              [value]="auth.user()?.email"
+              readonly
             />
-          </div>
-          <div>
-            <label class="label" for="new">Contraseña nueva</label>
-            <input
-              id="new"
-              name="new"
-              type="password"
-              class="field"
-              autocomplete="new-password"
-              required
-              [(ngModel)]="newPassword"
-            />
-            <p class="hint">
-              Al menos 10 caracteres. Se cerrará la sesión en tus otros dispositivos.
-            </p>
-          </div>
-          @if (passwordError()) {
-            <p role="alert" class="notice bg-bad-soft text-bad-ink">{{ passwordError() }}</p>
-          }
-          <button
-            type="submit"
-            class="btn btn-secondary w-full sm:w-auto"
-            [disabled]="newPassword().length < 10 || !currentPassword()"
-          >
-            Cambiar contraseña
-          </button>
-        </form>
-      </section>
+            <div>
+              <label class="label" for="current">Contraseña actual</label>
+              <input
+                id="current"
+                name="current"
+                type="password"
+                class="field"
+                autocomplete="current-password"
+                required
+                [(ngModel)]="currentPassword"
+              />
+            </div>
+            <div>
+              <label class="label" for="new">Contraseña nueva</label>
+              <input
+                id="new"
+                name="new"
+                type="password"
+                class="field"
+                autocomplete="new-password"
+                required
+                [(ngModel)]="newPassword"
+              />
+              <p class="hint">
+                Al menos 10 caracteres. Se cerrará la sesión en tus otros dispositivos.
+              </p>
+            </div>
+            @if (passwordError()) {
+              <p role="alert" class="notice bg-bad-soft text-bad-ink">{{ passwordError() }}</p>
+            }
+            <button
+              type="submit"
+              class="btn btn-secondary w-full sm:w-auto"
+              [disabled]="newPassword().length < 10 || !currentPassword()"
+            >
+              Cambiar contraseña
+            </button>
+          </form>
+        </section>
 
-      <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-        <p class="min-w-0 truncate text-sm text-muted">{{ auth.user()?.email }}</p>
-        <button type="button" class="btn btn-danger" (click)="logout()">
-          <app-icon name="logout" /> Cerrar sesión
-        </button>
-      </div>
+        <div
+          class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5"
+        >
+          <p class="min-w-0 truncate text-sm text-muted">{{ auth.user()?.email }}</p>
+          <button type="button" class="btn btn-danger" (click)="logout()">
+            <app-icon name="logout" /> Cerrar sesión
+          </button>
+        </div>
+      }
     </div>
   `,
 })
@@ -174,6 +178,7 @@ export class SettingsPage {
     { value: 'dark', label: 'Oscuro' },
   ];
   protected readonly oppositions = httpResource<OppositionSummary[]>(() => '/api/oppositions');
+  protected readonly access = httpResource<AccessConfig>(() => '/api/auth/config');
   protected readonly currentPassword = signal('');
   protected readonly newPassword = signal('');
   protected readonly passwordError = signal('');

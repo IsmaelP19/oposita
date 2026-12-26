@@ -16,7 +16,8 @@ export interface CurrentUserData {
 
 export interface AuthenticatedRequest extends Request {
   user: CurrentUserData;
-  authSessionId: string;
+  /** Null when there is no login. */
+  authSessionId: string | null;
 }
 
 export const IS_PUBLIC = 'isPublic';

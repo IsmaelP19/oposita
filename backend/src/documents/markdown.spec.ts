@@ -4,6 +4,7 @@ import {
   isLegalHeading,
   shareOut,
   splitMarkdown,
+  splitPages,
   stripPageMarkers,
 } from './markdown.js';
 
@@ -94,4 +95,23 @@ it('recognises legal headings, not sentences that mention them', () => {
 
 it('hides page marks', () => {
   expect(stripPageMarkers(DOCUMENT)).not.toContain('<!--');
+});
+
+describe('splitPages', () => {
+  it('separates the pages without their marks or the empty ones', () => {
+    expect(
+      splitPages(
+        '<!-- page 1 -->\n\nUno\n\n<!-- page 2 -->\n\n<!-- page 3 -->\nTres',
+      ),
+    ).toEqual([
+      { page: 1, markdown: 'Uno' },
+      { page: 3, markdown: 'Tres' },
+    ]);
+  });
+
+  it('keeps a document without pages whole', () => {
+    expect(splitPages('# Tema\n\nTexto')).toEqual([
+      { page: null, markdown: '# Tema\n\nTexto' },
+    ]);
+  });
 });

@@ -33,6 +33,8 @@ export function toCorrection(question: SessionQuestion) {
     source: question.source,
     reference: question.reference,
     isGenerated: question.isGenerated,
+    documentId: question.documentId,
+    sourcePage: question.sourcePage,
   };
 }
 

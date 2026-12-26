@@ -1,6 +1,15 @@
 import { existsSync } from 'node:fs';
 import { MAX_LEVEL } from '../progress/progress.js';
 
+/** Account of `APP_USER=test`. Its results never mix with those of the owner. */
+export const TEST_USER_EMAIL = 'test@oposita.local';
+
+/** User that everyone is signed in as when there is no login. */
+export interface FixedUser {
+  kind: 'owner' | 'test';
+  email: string;
+}
+
 export interface Env {
   port: number;
   databaseUrl: string;
@@ -11,6 +20,8 @@ export interface Env {
   timeZone: string;
   /** Null turns the generator routes off. */
   generatorToken: string | null;
+  /** Null asks for email and password, as an app open to others must. */
+  fixedUser: FixedUser | null;
 }
 
 /** Injection token for the validated environment. */
@@ -21,6 +32,17 @@ export function loadEnvFiles(): void {
   for (const file of ['.env', '../.env']) {
     if (existsSync(file)) process.loadEnvFile(file);
   }
+}
+
+function readFixedUser(source: NodeJS.ProcessEnv): FixedUser | null {
+  const kind = source.APP_USER || null;
+  if (kind === null) return null;
+  if (kind === 'test') return { kind, email: TEST_USER_EMAIL };
+  if (kind !== 'owner') {
+    throw new Error('APP_USER must be owner, test or empty');
+  }
+  if (!source.ADMIN_EMAIL) throw new Error('APP_USER=owner needs ADMIN_EMAIL');
+  return { kind, email: source.ADMIN_EMAIL.trim().toLowerCase() };
 }
 
 export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
@@ -49,5 +71,6 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     consolidationStreak: integer('CONSOLIDATION_STREAK', 3, MAX_LEVEL),
     timeZone,
     generatorToken,
+    fixedUser: readFixedUser(source),
   };
 }

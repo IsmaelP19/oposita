@@ -97,9 +97,54 @@ export interface SessionSummary {
   finishedAt: string | null;
 }
 
+export interface AccessConfig {
+  registrationEnabled: boolean;
+  /** Who the app opens as when there is no login. Null when there is. */
+  fixedUser: 'owner' | 'test' | null;
+}
+
+export interface PlannedTopic {
+  id: string;
+  reason: 'NEW' | 'WEAK' | 'REFRESH';
+  /** Of the latest answers in the topic. */
+  correct: number;
+  total: number;
+}
+
+/** What to do today. Worked out by the API every time it is asked. */
+export interface DailyPlan {
+  exam: { examOn: string; isEstimated: boolean; daysLeft: number } | null;
+  reviews: { due: number; doneToday: number };
+  /** `studied` has the topics whose test was finished today. */
+  topics: { studied: string[]; pending: PlannedTopic[] };
+  mockExam: { due: boolean; doneToday: boolean };
+}
+
+type TopicLink = Pick<TopicProgress, 'id' | 'number' | 'title'>;
+
+/** A topic, with what there is to read about it. */
+export interface TopicReading extends TopicLink {
+  points: string[];
+  /** Markdown. */
+  summary: string | null;
+  documents: { id: string; fileName: string; pageCount: number | null; wordCount: number }[];
+  progress: TopicProgress;
+  previous: TopicLink | null;
+  next: TopicLink | null;
+}
+
+export interface DocumentReading {
+  id: string;
+  fileName: string;
+  topic: TopicLink;
+  /** `page` is null when the document has no pages. */
+  pages: { page: number | null; markdown: string }[];
+}
+
 export interface Dashboard {
   opposition: { id: string; name: string; organization: string; year: number };
   totals: ProgressTotals;
+  plan: DailyPlan;
   /** Questions whose review is for today or earlier. */
   dueCount: number;
   initialTestDone: boolean;
@@ -141,6 +186,9 @@ export interface Correction {
   reference: string | null;
   /** Written by an AI model from the study material. */
   isGenerated: boolean;
+  /** Document it was generated from, while it exists. */
+  documentId: string | null;
+  sourcePage: number | null;
 }
 
 export interface SessionQuestion {
@@ -239,6 +287,8 @@ export interface TopicData {
   number: number;
   title: string;
   description: string | null;
+  /** Study notes in Markdown. */
+  summary: string;
 }
 
 export interface AdminTopic extends TopicData {

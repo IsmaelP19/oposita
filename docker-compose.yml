@@ -1,5 +1,7 @@
 # Development environment. Start everything with live reload:
 #   docker compose up --build --watch
+# as the test user, without touching your progress:
+#   APP_USER=test docker compose up -d --build
 # or only the database, to run the API and the client on the host:
 #   docker compose up -d db
 # For production see docker-compose.prod.yml.
@@ -29,6 +31,8 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: &database-url postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # The value of the command wins over the one in .env.
+      APP_USER: &app-user ${APP_USER:-}
     depends_on:
       db:
         condition: service_healthy
@@ -40,6 +44,7 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: *database-url
+      APP_USER: *app-user
       PORT: 3000
     ports:
       - "127.0.0.1:3000:3000"

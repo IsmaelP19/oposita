@@ -40,7 +40,12 @@ export class AuthController {
   @Public()
   @Get('config')
   config() {
-    return { registrationEnabled: this.env.allowRegistration };
+    const { allowRegistration, fixedUser } = this.env;
+    return {
+      registrationEnabled: allowRegistration && !fixedUser,
+      /** Null when the app asks for email and password. */
+      fixedUser: fixedUser?.kind ?? null,
+    };
   }
 
   @Public()

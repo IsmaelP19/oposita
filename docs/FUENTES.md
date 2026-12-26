@@ -15,6 +15,14 @@ especialista en la materia**.
   (guías de fabricantes; IEEE 802.3 no se consultó), `SAMPLE-T28-0001` (edición de 2019 de la guía CCN-STIC-801,
   anterior al ENS vigente, en una copia de la AEC) y `SAMPLE-T34-0001` (glosario ITIL reproducido por un tercero).
 
+## Resúmenes de los temas
+
+`backend/seed-data/mairena-2026.summaries.md` tiene un resumen de cada tema. Los escribió una IA el 26 de diciembre de 2026
+a partir de las explicaciones contrastadas del banco, sin copiar las preguntas. Los enlaces de «Para ampliar» salen de la
+tabla de abajo. **Tampoco los ha validado un especialista.**
+
+## Preguntas
+
 | Pregunta | Fuente | Apartado |
 | --- | --- | --- |
 | `SAMPLE-T01-0001` | [Red Hat Developer, «Reducing Memory Access Times with Caches» (blog técnico del fabricante; no se pudo abrir la documentación de Arm ni de Intel)](https://developers.redhat.com/blog/2016/03/01/reducing-memory-access-times-with-caches) | Introducción y descripción de la caché |

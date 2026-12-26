@@ -1,6 +1,7 @@
 # Plan de mejoras
 
-Escrito el 26 de diciembre de 2026. **Estado: fases 0 a 3 hechas; siguiente, la 4.** Recoge todas las mejoras del
+Escrito el 26 de diciembre de 2026. **Estado: fases 0 a 4 hechas. La 5 y la 6 están
+aplazadas: son para la plaza fija, que ahora no se prepara.** Recoge todas las mejoras del
 análisis de ese día, en el orden en que conviene hacerlas.
 
 Objetivo: primero, la bolsa de Técnico Informático de Mairena del Alcor (38 temas). Después, plazas fijas en
@@ -142,20 +143,27 @@ propias y 98 de las 230 oficiales.
 
 ## Fase 4. Plan diario y lectura
 
-- **Fecha de examen.** Se guarda por usuario y oposición. Sin fecha oficial, admite una estimada.
-- **Inicio con «Hoy».** Sustituye al test rápido: repasos que tocan, un tema recomendado, un test corto de ese tema y un
-  simulacro a la semana. El tema sale de lo flojo que vayas y del tiempo que quede. Se calcula al abrir, sin
-  calendario que se quede viejo.
-- **Repasos y examen.** Ningún repaso se programa para después de la fecha.
-- **Leer los temas.** Página de cada tema con sus epígrafes, el material subido y su progreso. El texto se limpia antes de
-  mostrarlo.
-- **De la pregunta al tema.** La explicación de una pregunta generada enlaza con la página del documento.
-- **Material.** Tus temas, si los tienes. Para los que falten, normas y guías oficiales gratuitas.
-- **Pruebas** de las páginas de inicio, practicar, simulacro, repaso y resultado, y un recorrido completo en navegador.
+**Hecha el 26 de diciembre de 2026.** Cómo quedó:
 
-**Terminada cuando** al abrir la app sabes qué hacer hoy, y los 38 temas tienen algo que leer.
+- **Fecha de examen.** Se pone en Inicio, por usuario y oposición. Admite una estimada.
+- **Inicio con «Hoy».** Sustituye al test rápido: los repasos que tocan, de 1 a 3 temas según el tiempo que quede, con
+  «Leer» y un test de 10 preguntas, y un simulacro a la semana. Se calcula al abrir.
+- **Repasos y examen.** Ninguno queda para después de la fecha: los que caerían más tarde se reparten en la última semana.
+  Al quitar o mover la fecha, vuelven a su día.
+- **Leer los temas.** Página de cada tema con epígrafes, progreso, material subido y un resumen. Se edita desde el banco.
+- **De la pregunta al tema.** La explicación de una pregunta generada abre el documento por su página.
+- **Material.** No había temario propio subido, así que los 38 temas tienen un **resumen escrito con IA** a partir de las
+  explicaciones contrastadas del banco, con enlaces a las fuentes.
+- **Pruebas** de las cinco páginas y un recorrido completo en Chrome (`npm run test:browser`), también en GitHub.
+- **Sin inicio de sesión**, por petición: la aplicación abre con el usuario propietario, y con `APP_USER=test`, con uno de
+  pruebas.
+
+**Límites.** Los resúmenes no sustituyen a un temario: cubren sobre todo lo que pregunta el banco, así que leerlos puede
+subir la nota de los simulacros más de lo que subiría la del examen. No los ha revisado un especialista.
 
 ## Fase 5. Plaza fija: test
+
+**Aplazada** el 26 de diciembre de 2026.
 
 Modelo: las [bases de la plaza de Mairena de 2025](https://www.mairenadelalcor.es/export/sites/mairenadelalcor/.galleries/documentos-ofertas-empleo/20250709_Otros_BOP-TELECO-SEVILLA-8-JULIO-2025-NUM-129.pdf).
 Esa plaza ya está cubierta; sirve para preparar las siguientes.
@@ -177,6 +185,8 @@ Esa plaza ya está cubierta; sirve para preparar las siguientes.
 preguntas en sus 17 temas.
 
 ## Fase 6. Plaza fija: escrito
+
+**Aplazada** el 26 de diciembre de 2026.
 
 - **Modo «Desarrollo».** Enunciado, tiempo y espacio para escribir. Al entregar, muestra un guion de puntos clave y te
   corriges con una rúbrica: contenido, orden y precisión. El guion no se envía antes, igual que las soluciones.

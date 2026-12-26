@@ -20,6 +20,7 @@
     "@angular/service-worker": "^22.3.4",
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource-variable/onest": "^6.0.0",
+    "marked": "^18.4.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

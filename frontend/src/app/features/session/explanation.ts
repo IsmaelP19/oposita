@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import type { Correction } from '../../core/models';
 import { RetireQuestion } from './retire-question';
 
 @Component({
   selector: 'app-explanation',
-  imports: [RetireQuestion],
+  imports: [RetireQuestion, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let data = correction();
@@ -21,6 +22,16 @@ import { RetireQuestion } from './retire-question';
         }
         @if (data.source) {
           <p class="mt-1.5 text-sm break-words text-muted">{{ data.source }}</p>
+        }
+        @if (data.documentId) {
+          <a
+            class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline"
+            target="_blank"
+            [routerLink]="['/documentos', data.documentId]"
+            [queryParams]="{ pagina: data.sourcePage }"
+          >
+            {{ data.sourcePage ? 'Leer la página en el tema' : 'Leer el tema' }}
+          </a>
         }
         <p class="mt-3 text-sm text-muted">
           Pregunta generada con IA: puede tener errores. Comprueba que la cita confirma la

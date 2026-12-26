@@ -53,6 +53,43 @@ jobs:
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
 
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: oposita
+          # Only lives for the duration of this job.
+          POSTGRES_PASSWORD: checks
+          POSTGRES_DB: oposita
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U oposita"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://oposita:checks@localhost:5432/oposita
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm ci && npm run build
+        working-directory: frontend
+      # The machine already has Chrome.
+      - run: npm run test:browser
+
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15

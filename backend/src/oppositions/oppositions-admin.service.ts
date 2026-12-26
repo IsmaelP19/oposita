@@ -77,6 +77,7 @@ export class OppositionsAdminService {
         number: topic.number,
         title: topic.title,
         description: topic.description,
+        summary: topic.summary ?? '',
         questionCount: topic._count.questions,
         documentCount: topic._count.documents,
       })),

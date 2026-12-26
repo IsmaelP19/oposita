@@ -15,6 +15,7 @@ Use Node 24.15 or later. The database comes from `docker compose up -d db`.
 | Where | Command |
 | --- | --- |
 | `backend` | `npm run start:dev`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`, `npm run build` |
+| `backend` | `npm run test:browser`, with `frontend` built: the app in Chrome |
 | `backend` | `npm run db:generate` after changing the schema or on a fresh clone |
 | `frontend` | `npm start`, `npm test`, `npm run build` |
 | `generator` | `npm start`, `npm test`. No dependencies |
@@ -36,8 +37,12 @@ if you touched the API.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.
 - **No opposition in the code.** Numbers such as 40, 10, 3 or 1/3 are data. Mairena appears only in `seed` and
   `seed-data`.
-- **Filter by user.** Every query on sessions, progress or bookmarks takes the user from the cookie, never from the
-  request.
+- **Filter by user.** Every query on sessions, progress or bookmarks takes the user from the guard (`@CurrentUser()`),
+  never from the request.
+- **Try things as the test user.** `APP_USER=test docker compose up -d --build`, never as the owner, whose progress is
+  real. Then start it again without the variable. The question bank is shared by both.
+- **No login only on this computer.** Do not pass `APP_USER` in `docker-compose.prod.yml` nor publish the development
+  ports outside `127.0.0.1`.
 - **Do not edit an applied migration.** Add another one.
 - **Do not run `prisma migrate reset`** or delete volumes without the owner's explicit consent.
 - **Do not commit `.env`**, certificates or dumps.

@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+import { TEST_USER_EMAIL } from '../config/env.js';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
@@ -14,6 +16,16 @@ const SEED_DATA = join(import.meta.dirname, '../../seed-data');
 
 async function readJson<T>(name: string): Promise<T> {
   return JSON.parse(await readFile(join(SEED_DATA, name), 'utf8')) as T;
+}
+
+/** Splits "# Tema 3" sections into the notes of each topic. */
+export function parseSummaries(file: string): Map<number, string> {
+  const [, ...rest] = file.split(/^# Tema (\d+)$/m);
+  const summaries = new Map<number, string>();
+  for (let index = 0; index < rest.length; index += 2) {
+    summaries.set(Number(rest[index]), rest[index + 1].trim());
+  }
+  return summaries;
 }
 
 /**
@@ -107,6 +119,27 @@ export class SeedService {
     }
   }
 
+  /** Only where there is nothing: notes edited or removed by hand stay so. */
+  async seedSummaries(): Promise<void> {
+    const file = await readFile(
+      join(SEED_DATA, 'mairena-2026.summaries.md'),
+      'utf8',
+    );
+    let written = 0;
+    for (const [number, summary] of parseSummaries(file)) {
+      const { count } = await this.prisma.topic.updateMany({
+        where: {
+          number,
+          summary: null,
+          opposition: { slug: 'mairena-informatica-2026' },
+        },
+        data: { summary },
+      });
+      written += count;
+    }
+    this.logger.log(`${written} topic summaries added`);
+  }
+
   async seedAdmin(
     email: string | undefined,
     password: string | undefined,
@@ -132,5 +165,25 @@ export class SeedService {
     }
     await this.auth.createUser(dto, 'ADMIN');
     this.logger.log('Administrator created');
+  }
+
+  /**
+   * To try things without touching the owner's progress. It has the same access,
+   * so the question bank it edits is the real one. Nobody can sign in as it.
+   */
+  async seedTestUser(): Promise<void> {
+    const existing = await this.prisma.user.findUnique({
+      where: { email: TEST_USER_EMAIL },
+    });
+    if (existing) return;
+    await this.auth.createUser(
+      {
+        email: TEST_USER_EMAIL,
+        password: randomBytes(32).toString('hex'),
+        displayName: 'Pruebas',
+      },
+      'ADMIN',
+    );
+    this.logger.log('Test user created');
   }
 }

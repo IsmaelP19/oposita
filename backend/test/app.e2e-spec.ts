@@ -1,10 +1,17 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { AuthService } from '../src/auth/auth.service.js';
 import { addDays, calendarDay } from '../src/common/calendar.js';
+import {
+  ENV,
+  TEST_USER_EMAIL,
+  type Env,
+  type FixedUser,
+} from '../src/config/env.js';
 import { ImportService } from '../src/import/import.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { SeedService } from '../src/seed/seed.service.js';
@@ -30,6 +37,7 @@ beforeAll(async () => {
   const auth = app.get(AuthService);
   const seed = new SeedService(prisma, app.get(ImportService), auth);
   await seed.seedMairena2026(true);
+  await seed.seedSummaries();
   await seed.seedAdmin('admin@test.local', PASSWORD, 'Admin');
   await auth.createUser(
     { email: 'student@test.local', password: PASSWORD, displayName: 'Student' },
@@ -88,6 +96,10 @@ describe('authentication', () => {
     await anonymous.get('/api/oppositions').expect(401);
     await anonymous.get(`/api/oppositions/${oppositionId}/study`).expect(401);
     await anonymous.get('/api/admin/oppositions').expect(401);
+    const id = randomUUID();
+    await anonymous.get(`/api/topics/${id}`).expect(401);
+    await anonymous.get(`/api/documents/${id}`).expect(401);
+    await anonymous.put(`/api/oppositions/${id}/exam-date`).expect(401);
   });
 
   it('keeps students out of the administration area', async () => {
@@ -163,6 +175,53 @@ describe('seed', () => {
     expect(body.exams[1]).toMatchObject({
       isDefault: false,
       durationMinutes: 60,
+    });
+  });
+});
+
+describe('topic to read', () => {
+  it('gives its summary, its outline and the topics around it', async () => {
+    const topic = await prisma.topic.findFirstOrThrow({ where: { number: 8 } });
+    const { body } = await student.get(`/api/topics/${topic.id}`).expect(200);
+    expect(body).toMatchObject({
+      number: 8,
+      documents: [],
+      previous: { number: 7 },
+      next: { number: 9 },
+    });
+    expect(body.summary).toContain('IPv4');
+    expect(body.points.length).toBeGreaterThan(1);
+    await student.get(`/api/topics/${randomUUID()}`).expect(404);
+  });
+
+  it('keeps a summary edited or removed by the administrator', async () => {
+    const topic = await prisma.topic.findFirstOrThrow({ where: { number: 9 } });
+    const path = `/api/admin/topics/${topic.id}`;
+    const { number, title, description } = topic;
+    const body = { number, title, description };
+    const seed = new SeedService(
+      prisma,
+      app.get(ImportService),
+      app.get(AuthService),
+    );
+    const read = async () =>
+      (await student.get(`/api/topics/${topic.id}`).expect(200)).body.summary;
+    for (const [summary, expected] of [
+      ['Mis notas', 'Mis notas'],
+      ['', null],
+    ]) {
+      await admin
+        .put(path)
+        .send({ ...body, summary })
+        .expect(200);
+      // Without the field, it stays as it was.
+      await admin.put(path).send(body).expect(200);
+      await seed.seedSummaries();
+      expect(await read()).toBe(expected);
+    }
+    await prisma.topic.update({
+      where: { id: topic.id },
+      data: { summary: topic.summary },
     });
   });
 });
@@ -545,6 +604,71 @@ describe('spaced review', () => {
   });
 });
 
+describe('daily plan', () => {
+  const today = () => calendarDay(new Date(), 'Europe/Madrid');
+  const day = (days: number) =>
+    addDays(today(), days).toISOString().slice(0, 10);
+  const path = () => `/api/oppositions/${oppositionId}/exam-date`;
+  const plan = async () =>
+    (await admin.get(`/api/oppositions/${oppositionId}/dashboard`).expect(200))
+      .body.plan;
+
+  it('leaves no review for after the exam, and undoes it with the date', async () => {
+    const where = { user: ADMIN, idealDueOn: { gte: addDays(today(), 5) } };
+    const before = await prisma.userQuestionProgress.findMany({ where });
+    expect(before.length).toBeGreaterThan(0);
+
+    await admin
+      .put(path())
+      .send({ examOn: day(5), isEstimated: true })
+      .expect(204);
+    expect((await plan()).exam).toEqual({
+      examOn: day(5),
+      isEstimated: true,
+      daysLeft: 5,
+    });
+    for (const { dueOn } of await prisma.userQuestionProgress.findMany({
+      where,
+    })) {
+      expect(dueOn!.getTime()).toBeLessThanOrEqual(
+        addDays(today(), 5).getTime(),
+      );
+    }
+
+    await admin.delete(path()).expect(204);
+    expect((await plan()).exam).toBeNull();
+    expect(await prisma.userQuestionProgress.findMany({ where })).toEqual(
+      before.map((row) => ({ ...row, updatedAt: expect.any(Date) })),
+    );
+  });
+
+  it('rejects a day gone by and an invalid one', async () => {
+    for (const examOn of [day(-1), '2027-02-31', 'mañana']) {
+      await admin.put(path()).send({ examOn, isEstimated: false }).expect(400);
+    }
+    await student
+      .put(`/api/oppositions/${randomUUID()}/exam-date`)
+      .send({ examOn: day(5), isEstimated: false })
+      .expect(404);
+  });
+
+  it('marks the topic as done when its test is finished', async () => {
+    const [{ id, reason }] = (await plan()).topics.pending;
+    expect(['NEW', 'WEAK']).toContain(reason);
+    const test = await start(
+      { mode: 'TOPICS', topicIds: [id], questionCount: 2 },
+      admin,
+    );
+    for (const question of test.questions) {
+      await answer(test, question.id, 0, admin).expect(200);
+    }
+    await admin.post(`/api/sessions/${test.id}/finish`);
+    const { topics } = await plan();
+    expect(topics.studied).toContain(id);
+    expect(topics.pending).toEqual([]);
+  });
+});
+
 describe('initial test', () => {
   it('asks one question per topic and is offered until it is done', async () => {
     const dashboard = async () =>
@@ -824,6 +948,16 @@ describe('study material and generated questions', () => {
       .get(`/api/admin/documents/${documentId}`)
       .expect(200);
     expect(detail.body.markdown).toContain('Corregido.');
+
+    // Any student can read it.
+    const read = await student.get(`/api/documents/${documentId}`).expect(200);
+    expect(read.body).toMatchObject({
+      fileName: 'tema.md',
+      topic: { number: 900 },
+      pages: [{ page: null }],
+    });
+    const topic = await student.get(`/api/topics/${topicId}`).expect(200);
+    expect(topic.body.documents).toMatchObject([{ fileName: 'tema.md' }]);
   });
 
   it('saves only the questions that pass the checks', async () => {
@@ -875,6 +1009,8 @@ describe('study material and generated questions', () => {
     expect(answered.body.correction).toMatchObject({
       isGenerated: true,
       source: 'tema.md',
+      documentId,
+      sourcePage: null,
       reference: '«deberá ser cursada dentro del plazo de diez días»',
     });
 
@@ -919,5 +1055,72 @@ describe('study material and generated questions', () => {
     await admin.delete(`/api/admin/documents/${documentId}`).expect(204);
     expect((await material()).documents).toEqual([]);
     expect(await prisma.question.count({ where: { topicId } })).toBe(1);
+  });
+});
+
+describe('without login', () => {
+  const open = async (fixedUser: FixedUser) => {
+    const module = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(ENV)
+      .useValue({ ...app.get<Env>(ENV), fixedUser })
+      .compile();
+    const other = module.createNestApplication<NestExpressApplication>();
+    configureApp(other);
+    await other.init();
+    return other;
+  };
+
+  it('opens as the owner, only from this computer, and refuses passwords', async () => {
+    const other = await open({ kind: 'owner', email: 'admin@test.local' });
+    try {
+      const http = request(other.getHttpServer());
+      const me = await http.get('/api/auth/me').expect(200);
+      expect(me.body).toMatchObject({ email: ADMIN.email, role: 'ADMIN' });
+      const config = await http.get('/api/auth/config').expect(200);
+      expect(config.body).toEqual({
+        registrationEnabled: false,
+        fixedUser: 'owner',
+      });
+      await http.get('/api/auth/me').set('Host', 'evil.example').expect(403);
+      await http
+        .post('/api/sessions')
+        .set('Sec-Fetch-Site', 'cross-site')
+        .expect(403);
+      await http
+        .post('/api/auth/login')
+        .send({ email: ADMIN.email, password: PASSWORD })
+        .expect(403);
+    } finally {
+      await other.close();
+    }
+  });
+
+  it('keeps the test user apart, even with the cookie of another', async () => {
+    const seed = new SeedService(
+      prisma,
+      app.get(ImportService),
+      app.get(AuthService),
+    );
+    await seed.seedTestUser();
+    await seed.seedTestUser();
+    const other = await open({ kind: 'test', email: TEST_USER_EMAIL });
+    try {
+      const login = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: ADMIN.email, password: PASSWORD })
+        .expect(200);
+      const http = request(other.getHttpServer());
+      const me = await http
+        .get('/api/auth/me')
+        .set('Cookie', login.headers['set-cookie'])
+        .expect(200);
+      expect(me.body.email).toBe(TEST_USER_EMAIL);
+      const { body } = await http
+        .get(`/api/oppositions/${oppositionId}/dashboard`)
+        .expect(200);
+      expect(body.recentSessions).toEqual([]);
+    } finally {
+      await other.close();
+    }
   });
 });

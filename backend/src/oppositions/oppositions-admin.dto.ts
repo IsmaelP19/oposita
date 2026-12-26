@@ -92,6 +92,13 @@ export class SaveTopicDto {
   @IsString()
   @MaxLength(2000)
   description?: string | null;
+
+  /** Study notes in Markdown. Empty leaves the topic without them. */
+  @IsOptional()
+  @Trim()
+  @IsString()
+  @MaxLength(50_000)
+  summary?: string;
 }
 
 export class ExamSectionDto {

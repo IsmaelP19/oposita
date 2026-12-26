@@ -67,6 +67,8 @@ const correction = (isCorrect: boolean): Correction => ({
   source: 'RFC 791',
   reference: null,
   isGenerated: false,
+  documentId: null,
+  sourcePage: null,
 });
 
 describe('SessionPage', () => {

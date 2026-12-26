@@ -128,7 +128,7 @@ const RING_LENGTH = 2 * Math.PI * 52;
               type="button"
               class="btn btn-primary"
               [disabled]="study.starting()"
-              (click)="review()"
+              (click)="study.review()"
             >
               Repasar mis errores
             </button>
@@ -354,10 +354,6 @@ export class ResultPage {
     const isCorrect = question.correction?.isCorrect ?? null;
     if (isCorrect === null) return 'blank';
     return isCorrect ? 'correct' : 'wrong';
-  }
-
-  protected review(): void {
-    void this.study.start({ mode: 'REVIEW', questionCount: 20 });
   }
 
   protected async toggleBookmark(question: SessionQuestion): Promise<void> {

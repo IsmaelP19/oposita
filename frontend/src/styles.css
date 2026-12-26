@@ -218,6 +218,44 @@
     @apply border-bad-ink bg-bad-ink text-surface;
   }
 
+  /* Study text converted from Markdown. */
+  .reading {
+    @apply space-y-3 leading-relaxed break-words;
+  }
+  .reading :is(h1, h2, h3, h4, h5, h6) {
+    @apply pt-3 text-lg;
+  }
+  .reading > :first-child {
+    @apply pt-0;
+  }
+  .reading :is(ul, ol) {
+    @apply space-y-1.5 pl-5;
+  }
+  .reading ul {
+    @apply list-disc;
+  }
+  .reading ol {
+    @apply list-decimal;
+  }
+  .reading a {
+    @apply text-brand-ink underline;
+  }
+  .reading code {
+    @apply rounded bg-raised px-1 py-0.5 text-[0.9em];
+  }
+  .reading pre {
+    @apply overflow-x-auto rounded-xl bg-raised p-3;
+  }
+  .reading table {
+    @apply block overflow-x-auto text-sm;
+  }
+  .reading :is(th, td) {
+    @apply border-b border-line py-2 pr-4 text-left align-top;
+  }
+  .reading blockquote {
+    @apply border-l-4 border-line pl-3;
+  }
+
   .modal {
     @apply m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-line bg-surface p-5 text-ink;
   }

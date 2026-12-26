@@ -17,6 +17,25 @@ export function stripPageMarkers(markdown: string): string {
     .trim();
 }
 
+export interface PageText {
+  /** Null when the document has no pages. */
+  page: number | null;
+  markdown: string;
+}
+
+/** The document page by page, without the marks and without the empty pages. */
+export function splitPages(markdown: string): PageText[] {
+  const [before, ...rest] = markdown.split(PAGE_MARKER);
+  const pages: PageText[] = [{ page: null, markdown: before }];
+  // The capture group leaves the numbers between the texts.
+  for (let index = 0; index < rest.length; index += 2) {
+    pages.push({ page: Number(rest[index]), markdown: rest[index + 1] });
+  }
+  return pages
+    .map(({ page, markdown: text }) => ({ page, markdown: text.trim() }))
+    .filter(({ markdown: text }) => text !== '');
+}
+
 export function countWords(markdown: string): number {
   return stripPageMarkers(markdown).match(/[\p{L}\p{N}]+/gu)?.length ?? 0;
 }

@@ -9,6 +9,6 @@ import { SessionsService } from './sessions.service.js';
   imports: [OppositionsModule],
   controllers: [SessionsController],
   providers: [SessionsService, QuestionPicker, ProgressService],
-  exports: [SessionsService],
+  exports: [SessionsService, ProgressService],
 })
 export class SessionsModule {}

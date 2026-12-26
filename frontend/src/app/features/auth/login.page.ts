@@ -1,8 +1,9 @@
 import { httpResource } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import type { AccessConfig } from '../../core/models';
 import { toApiError } from '../../core/errors';
 import { Logo } from '../../layout/logo';
 import { ThemeToggle } from '../../shared/theme-toggle';
@@ -93,15 +94,21 @@ export class LoginPage {
   /** Query parameter: page to return to. */
   readonly volver = input<string>();
 
-  protected readonly config = httpResource<{ registrationEnabled: boolean }>(
-    () => '/api/auth/config',
-  );
+  protected readonly config = httpResource<AccessConfig>(() => '/api/auth/config');
   protected readonly registering = signal(false);
   protected readonly name = signal('');
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+
+  constructor() {
+    effect(() => {
+      if (this.config.hasValue() && this.config.value().fixedUser) {
+        void this.router.navigateByUrl('/', { replaceUrl: true });
+      }
+    });
+  }
 
   protected async submit(): Promise<void> {
     if (this.busy()) return;

@@ -1,12 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
 import { AppError } from '../common/app-error.js';
-import { calendarDay } from '../common/calendar.js';
+import { calendarDay, daysBetween, formatDay } from '../common/calendar.js';
 import { pageArgs } from '../common/pagination.js';
 import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { OppositionsService } from '../oppositions/oppositions.service.js';
+import { isExamDue, planTopics } from '../plan/plan.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ProgressService } from '../progress/progress.service.js';
+import { countWords } from '../documents/markdown.js';
+import { outlinePoints } from '../questions/outline.js';
 import { toSessionSummary } from '../sessions/session-view.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { QuestionFilter, type ListMyQuestionsQuery } from './stats.dto.js';
@@ -52,12 +56,22 @@ export interface DailyResult {
   wrong: number;
 }
 
+/** Days as YYYY-MM-DD, or null if there are none. */
+interface Activity {
+  topics: { topicId: string; lastOn: string }[];
+  firstStudyOn: string | null;
+  lastExamOn: string | null;
+  /** Answers given today in review tests. */
+  reviewedToday: number;
+}
+
 @Injectable()
 export class StatsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly oppositions: OppositionsService,
     private readonly sessions: SessionsService,
+    private readonly progress: ProgressService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -131,40 +145,54 @@ export class StatsService {
     );
     await this.sessions.finishExpired(user.id);
     const mine = { userId: user.id, oppositionId };
-    const [topics, dueCount, initialTests, exams, recent, inProgress] =
-      await Promise.all([
-        this.topicProgress(user.id, oppositionId),
-        this.prisma.userQuestionProgress.count({
-          where: {
-            ...this.due(user.id),
-            question: { oppositionId, isActive: true },
-          },
-        }),
-        this.prisma.testSession.count({
-          where: { ...mine, mode: 'INITIAL', status: 'COMPLETED' },
-        }),
-        this.prisma.testSession.aggregate({
-          where: { ...mine, mode: 'EXAM', status: 'COMPLETED' },
-          _avg: { score: true },
-          _count: true,
-        }),
-        this.prisma.testSession.findMany({
-          where: { ...mine, status: 'COMPLETED' },
-          orderBy: { finishedAt: 'desc' },
-          take: RECENT_SESSIONS,
-        }),
-        this.prisma.testSession.findFirst({
-          where: { ...mine, status: 'IN_PROGRESS' },
-          orderBy: { startedAt: 'desc' },
-          include: {
-            _count: {
-              select: {
-                questions: { where: { selectedIndex: { not: null } } },
-              },
+    const [
+      topics,
+      results,
+      activity,
+      examDate,
+      dueCount,
+      initialTests,
+      exams,
+      recent,
+      inProgress,
+    ] = await Promise.all([
+      this.topicProgress(user.id, oppositionId),
+      this.recentResults(user.id, oppositionId),
+      this.activity(user.id, oppositionId),
+      this.prisma.examDate.findUnique({
+        where: { userId_oppositionId: mine },
+      }),
+      this.prisma.userQuestionProgress.count({
+        where: {
+          ...this.due(user.id),
+          question: { oppositionId, isActive: true },
+        },
+      }),
+      this.prisma.testSession.count({
+        where: { ...mine, mode: 'INITIAL', status: 'COMPLETED' },
+      }),
+      this.prisma.testSession.aggregate({
+        where: { ...mine, mode: 'EXAM', status: 'COMPLETED' },
+        _avg: { score: true },
+        _count: true,
+      }),
+      this.prisma.testSession.findMany({
+        where: { ...mine, status: 'COMPLETED' },
+        orderBy: { finishedAt: 'desc' },
+        take: RECENT_SESSIONS,
+      }),
+      this.prisma.testSession.findFirst({
+        where: { ...mine, status: 'IN_PROGRESS' },
+        orderBy: { startedAt: 'desc' },
+        include: {
+          _count: {
+            select: {
+              questions: { where: { selectedIndex: { not: null } } },
             },
           },
-        }),
-      ]);
+        },
+      }),
+    ]);
     return {
       opposition: {
         id: opposition.id,
@@ -173,6 +201,7 @@ export class StatsService {
         year: opposition.year,
       },
       totals: this.totals(topics),
+      plan: this.plan(topics, results, activity, examDate, dueCount),
       dueCount,
       initialTestDone: initialTests > 0,
       exams: {
@@ -186,6 +215,53 @@ export class StatsService {
         answeredCount: inProgress._count.questions,
       },
     };
+  }
+
+  /** What the page of a topic shows. */
+  async topic(user: CurrentUserData, id: string) {
+    const topic = await this.prisma.topic.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        number: true,
+        title: true,
+        description: true,
+        summary: true,
+        oppositionId: true,
+        documents: {
+          orderBy: { createdAt: 'asc' },
+          select: { id: true, fileName: true, pageCount: true, markdown: true },
+        },
+      },
+    });
+    if (!topic) throw AppError.notFound('El tema');
+    const { oppositionId, documents, description, summary, ...data } = topic;
+    await this.oppositions.findAccessible(user, oppositionId);
+    const topics = await this.topicProgress(user.id, oppositionId);
+    const index = topics.findIndex((item) => item.id === id);
+    const link = (item: TopicProgress | undefined) =>
+      item ? { id: item.id, number: item.number, title: item.title } : null;
+    return {
+      ...data,
+      points: outlinePoints(description),
+      summary: summary || null,
+      documents: documents.map(({ markdown, ...document }) => ({
+        ...document,
+        wordCount: countWords(markdown),
+      })),
+      progress: topics[index],
+      previous: link(topics[index - 1]),
+      next: link(topics[index + 1]),
+    };
+  }
+
+  async setExamDate(
+    user: CurrentUserData,
+    oppositionId: string,
+    exam: { examOn: Date; isEstimated: boolean } | null,
+  ): Promise<void> {
+    await this.oppositions.findAccessible(user, oppositionId);
+    await this.progress.setExamDate(user.id, oppositionId, exam);
   }
 
   async statistics(user: CurrentUserData, oppositionId: string) {
@@ -306,6 +382,92 @@ export class StatsService {
   private due(userId: string) {
     const today = calendarDay(new Date(), this.env.timeZone);
     return { userId, dueOn: { lte: today } };
+  }
+
+  private plan(
+    topics: readonly TopicProgress[],
+    results: readonly RecentResult[],
+    activity: Activity,
+    examDate: { examOn: Date; isEstimated: boolean } | null,
+    dueCount: number,
+  ) {
+    const today = calendarDay(new Date(), this.env.timeZone);
+    const daysLeft = examDate && daysBetween(today, examDate.examOn);
+    const recent = new Map(results.map((result) => [result.topicId, result]));
+    const studiedOn = new Map(
+      activity.topics.map(({ topicId, lastOn }) => [topicId, new Date(lastOn)]),
+    );
+    const { studied, pending } = planTopics(
+      topics.map(({ id, number, questionCount }) => ({
+        id,
+        number,
+        questionCount,
+        correct: recent.get(id)?.correct ?? 0,
+        total: recent.get(id)?.total ?? 0,
+        lastStudiedOn: studiedOn.get(id) ?? null,
+      })),
+      today,
+      // A date that has gone by says nothing about the time left.
+      daysLeft !== null && daysLeft >= 0 ? daysLeft : null,
+    );
+    const { lastExamOn, firstStudyOn } = activity;
+    const lastExam = lastExamOn ? new Date(lastExamOn) : null;
+    return {
+      exam: examDate && {
+        examOn: formatDay(examDate.examOn),
+        isEstimated: examDate.isEstimated,
+        daysLeft,
+      },
+      reviews: { due: dueCount, doneToday: activity.reviewedToday },
+      topics: { studied, pending },
+      mockExam: {
+        due: isExamDue(
+          today,
+          lastExam,
+          firstStudyOn ? new Date(firstStudyOn) : null,
+        ),
+        doneToday: lastExam?.getTime() === today.getTime(),
+      },
+    };
+  }
+
+  /** When the user studied, in calendar days. */
+  private async activity(
+    userId: string,
+    oppositionId: string,
+  ): Promise<Activity> {
+    const { timeZone } = this.env;
+    const [topics, [summary]] = await Promise.all([
+      this.prisma.$queryRaw<Activity['topics']>`
+        SELECT sq."topicId",
+               to_char(max(s."finishedAt" AT TIME ZONE ${timeZone}), 'YYYY-MM-DD') AS "lastOn"
+        FROM "TestSession" s
+        JOIN "TestSessionQuestion" sq ON sq."sessionId" = s.id
+        WHERE s."userId" = ${userId}::uuid
+          AND s."oppositionId" = ${oppositionId}::uuid
+          AND s.mode = 'TOPICS'
+          AND s.status = 'COMPLETED'
+          AND sq."topicId" IS NOT NULL
+          AND sq."isCorrect" IS NOT NULL
+        GROUP BY sq."topicId"`,
+      this.prisma.$queryRaw<Omit<Activity, 'topics'>[]>`
+        SELECT to_char(min(s."finishedAt" AT TIME ZONE ${timeZone}), 'YYYY-MM-DD') AS "firstStudyOn",
+               to_char(max(s."finishedAt" AT TIME ZONE ${timeZone}) FILTER (WHERE s.mode = 'EXAM'), 'YYYY-MM-DD') AS "lastExamOn",
+               (
+                 SELECT count(*)::int
+                 FROM "TestSessionQuestion" sq
+                 JOIN "TestSession" r ON r.id = sq."sessionId"
+                 WHERE r."userId" = ${userId}::uuid
+                   AND r."oppositionId" = ${oppositionId}::uuid
+                   AND r.mode = 'REVIEW'
+                   AND (sq."answeredAt" AT TIME ZONE ${timeZone})::date = (now() AT TIME ZONE ${timeZone})::date
+               ) AS "reviewedToday"
+        FROM "TestSession" s
+        WHERE s."userId" = ${userId}::uuid
+          AND s."oppositionId" = ${oppositionId}::uuid
+          AND s.status = 'COMPLETED'`,
+    ]);
+    return { topics, ...summary };
   }
 
   private totals(topics: readonly TopicProgress[]) {

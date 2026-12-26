@@ -1,7 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { AppError } from '../common/app-error.js';
-import { ENV, type Env } from '../config/env.js';
+import { ENV, type Env, type FixedUser } from '../config/env.js';
 import type { User, UserRole } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { CurrentUserData } from './auth.decorators.js';
@@ -38,6 +38,7 @@ export class AuthService {
   ) {}
 
   async login({ email, password }: LoginDto): Promise<LoginResult> {
+    this.requireLogin();
     const user = await this.prisma.user.findUnique({ where: { email } });
     const valid = await verifyPassword(
       password,
@@ -54,6 +55,7 @@ export class AuthService {
   }
 
   async register(dto: RegisterDto): Promise<LoginResult> {
+    this.requireLogin();
     if (!this.env.allowRegistration) {
       throw new AppError(
         HttpStatus.FORBIDDEN,
@@ -102,6 +104,18 @@ export class AuthService {
     return { user: toCurrentUser(session.user), authSessionId: session.id };
   }
 
+  async findFixedUser({ email }: FixedUser): Promise<CurrentUserData> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      throw new AppError(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        'APP_USER_MISSING',
+        'El usuario con el que se abre la aplicación no existe. Vuelve a arrancarla.',
+      );
+    }
+    return toCurrentUser(user);
+  }
+
   async logout(token: string): Promise<void> {
     await this.prisma.authSession.deleteMany({
       where: { tokenHash: hashToken(token) },
@@ -136,9 +150,10 @@ export class AuthService {
   /** Closes every other session, in case the old password was compromised. */
   async changePassword(
     userId: string,
-    currentSessionId: string,
+    currentSessionId: string | null,
     dto: ChangePasswordDto,
   ): Promise<void> {
+    this.requireLogin();
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
@@ -154,9 +169,18 @@ export class AuthService {
         data: { passwordHash: await hashPassword(dto.newPassword) },
       }),
       this.prisma.authSession.deleteMany({
-        where: { userId, id: { not: currentSessionId } },
+        where: { userId, id: { not: currentSessionId ?? undefined } },
       }),
     ]);
+  }
+
+  private requireLogin(): void {
+    if (!this.env.fixedUser) return;
+    throw new AppError(
+      HttpStatus.FORBIDDEN,
+      'LOGIN_DISABLED',
+      'El inicio de sesión está desactivado.',
+    );
   }
 
   private async openSession(user: User): Promise<LoginResult> {
