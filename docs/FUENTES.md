@@ -1,10 +1,13 @@
 # Fuentes de las preguntas de muestra
 
-Las 85 preguntas de muestra las redactó un asistente de IA: 50 se contrastaron el 25 de diciembre de 2026 una a una con
-las fuentes de la tabla, abriendo cada documento, y las otras 35 se escribieron el 26 a partir de ellas. La revisión también la hizo una IA: **no la ha validado un
+Las 201 preguntas de muestra las redactó un asistente de IA: 50 se contrastaron el 25 de diciembre de 2026 una a una con
+las fuentes de la tabla, abriendo cada documento, y las otras 151 se escribieron el 26 a partir de sus fuentes. La revisión también la hizo una IA: **no la ha validado un
 especialista en la materia**.
 
-- Las 85 respuestas marcadas como correctas lo son según su fuente.
+- Las 201 respuestas marcadas como correctas lo son según su fuente.
+- 30 forman los tres supuestos propios (etiqueta `supuesto propio`). Las situaciones son inventadas; lo que se contrasta es
+  la respuesta.
+- Las de ITIL (temas 34 y 35) citan sobre todo guías de Atlassian: el texto oficial de ITIL es de pago.
 - Se corrigieron 5 textos imprecisos: `SAMPLE-T08-0001` (formato de IPv6), `SAMPLE-T16-0001` (nulos en claves ajenas),
   `SAMPLE-T19-0001` (modos del SAI online), `SAMPLE-T31-0001` (cuándo falla DMARC) y `SAMPLE-T38-0001` (datos
   seudonimizados tras la sentencia C-413/23 P del TJUE).
@@ -99,3 +102,119 @@ especialista en la materia**.
 | `SAMPLE-T03-0003` | [Microsoft Learn, «¿Qué es Windows Update para empresas?»](https://learn.microsoft.com/es-es/windows/deployment/update/waas-manage-updates-wufb) | Tabla de períodos máximos de aplazamiento |
 | `SAMPLE-T05-0003` | [Manual de Linux, systemctl(1)](https://man7.org/linux/man-pages/man1/systemctl.1.html) | Orden «enable» |
 | `SAMPLE-T16-0003` | [PostgreSQL, documentación de GRANT](https://www.postgresql.org/docs/current/sql-grant.html) | Descripción |
+| `SAMPLE-T01-0002` | [Microsoft Learn, «Desarrollo de controladores para dispositivos de interfaz humana (HID)»](https://learn.microsoft.com/es-es/windows-hardware/drivers/hid/) | Introducción |
+| `SAMPLE-T02-0002` | [Microsoft Learn, «Redirección de carpetas y perfiles de usuario móviles»](https://learn.microsoft.com/es-es/windows-server/storage/folder-redirection/folder-redirection-rup-overview) | Introducción |
+| `SAMPLE-T02-0003` | [Microsoft Learn, «Funcionamiento del Control de cuentas de usuario»](https://learn.microsoft.com/es-es/windows/security/application-security/application-control/user-account-control/how-it-works) | Proceso de inicio de sesión |
+| `SAMPLE-T02-0004` | [Microsoft Learn, «Cómo se controlan los permisos al copiar y mover archivos y carpetas»](https://learn.microsoft.com/es-es/troubleshoot/windows-client/windows-security/permissions-on-copying-moving-files) | Resumen |
+| `SAMPLE-T03-0004` | [Microsoft Learn, «Entorno de recuperación de Windows (Windows RE)»](https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/windows-recovery-environment--windows-re--technical-reference) | Puntos de entrada a WinRE |
+| `SAMPLE-T03-0005` | [Microsoft Learn, «Introducción al restablecimiento con botón de comando»](https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/push-button-reset-overview) | Características de restablecimiento |
+| `SAMPLE-T04-0002` | [Microsoft Learn, «Permisos de recurso compartido y NTFS en un servidor de archivos»](https://learn.microsoft.com/es-es/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754178(v=ws.11)) | Introducción |
+| `SAMPLE-T04-0003` | [Microsoft Learn, «icacls»](https://learn.microsoft.com/es-es/windows-server/administration/windows-commands/icacls) | Comentarios, orden canónico de las entradas |
+| `SAMPLE-T04-0004` | [Microsoft Learn, «Información general del Administrador de recursos del servidor de archivos»](https://learn.microsoft.com/es-es/windows-server/storage/fsrm/fsrm-overview) | Características |
+| `SAMPLE-T04-0005` | [Microsoft Learn, «Clave Eventlog»](https://learn.microsoft.com/es-es/windows/win32/eventlog/eventlog-key) | Tabla de registros |
+| `SAMPLE-T04-0006` | [Microsoft Learn, «Instalación y configuración de Administración remota de Windows»](https://learn.microsoft.com/es-es/windows/win32/winrm/installation-and-configuration-for-windows-remote-management) | Configuración predeterminada |
+| `SAMPLE-T05-0004` | [Manual de Linux, usermod(8)](https://man7.org/linux/man-pages/man8/usermod.8.html) | Opciones -a, -g y -G |
+| `SAMPLE-T05-0005` | [Manual de Debian, apt(8)](https://manpages.debian.org/bookworm/apt/apt.8.es.html) | Orden «update» |
+| `SAMPLE-T05-0006` | [Manual de Linux, df(1)](https://man7.org/linux/man-pages/man1/df.1.html) | Descripción y opción -h |
+| `SAMPLE-T06-0002` | [Microsoft Learn, «Roles FSMO de Active Directory en Windows»](https://learn.microsoft.com/es-es/troubleshoot/windows-server/active-directory/fsmo-roles) | Rol FSMO del emulador de PDC |
+| `SAMPLE-T06-0003` | [Microsoft Learn, «Delegar la administración mediante objetos de unidad organizativa»](https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/plan/delegating-administration-by-using-ou-objects) | Introducción |
+| `SAMPLE-T06-0004` | [Microsoft Learn, «Grupos de seguridad de Active Directory»](https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/manage/understand-security-groups) | Tabla de ámbitos de grupo |
+| `SAMPLE-T06-0005` | [Microsoft Learn, «Maximum tolerance for computer clock synchronization»](https://learn.microsoft.com/es-es/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization) | Valores predeterminados |
+| `SAMPLE-T07-0006` | [Microsoft Learn, «Ubicación de controladores de dominio»](https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/manage/dc-locator) | Proceso del localizador |
+| `SAMPLE-T07-0007` | [Microsoft Learn, «Requisitos de puertos y servicios de red para Windows»](https://learn.microsoft.com/es-es/troubleshoot/windows-server/networking/service-overview-and-network-port-requirements) | Active Directory (autoridad de seguridad local) |
+| `SAMPLE-T08-0004` | [RFC 826, ARP (IETF)](https://www.rfc-editor.org/rfc/rfc826.txt) | Introducción y ejemplo |
+| `SAMPLE-T08-0005` | [RFC 1918 (IETF)](https://www.rfc-editor.org/rfc/rfc1918.txt) | Apartado 3 |
+| `SAMPLE-T09-0002` | [IBM, «¿Qué es la topología de red?»](https://www.ibm.com/es-es/think/topics/network-topology) | Topología en estrella |
+| `SAMPLE-T10-0003` | [Juniper Networks, «Spanning-Tree Protocol Overview»](https://www.juniper.net/documentation/us/en/software/junos/stp-l2/topics/topic-map/spanning-tree-overview.html) | Prioridad del puente |
+| `SAMPLE-T10-0004` | [Juniper Networks, «Bridging and VLANs»](https://www.juniper.net/documentation/us/en/software/junos/multicast-l2/topics/topic-map/bridging-and-vlans.html) | Modo troncal y VLAN nativa |
+| `SAMPLE-T10-0005` | [Juniper Networks, «Bridging and VLANs»](https://www.juniper.net/documentation/us/en/software/junos/multicast-l2/topics/topic-map/bridging-and-vlans.html) | Introducción |
+| `SAMPLE-T11-0002` | [Cisco Meraki, «Channel Planning Best Practices»](https://documentation.meraki.com/MR/Wi-Fi_Basics_and_Best_Practices/Channel_Planning_Best_Practices) | 2,4 GHz |
+| `SAMPLE-T11-0003` | [NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-153.pdf) | Resumen ejecutivo y apartado 2.1 |
+| `SAMPLE-T13-0002` | [RFC 2865, RADIUS (IETF)](https://www.rfc-editor.org/rfc/rfc2865.txt) | Apartados 1 y 2 |
+| `SAMPLE-T13-0003` | [RFC 2475, Architecture for Differentiated Services (IETF)](https://www.rfc-editor.org/rfc/rfc2475.txt) | Resumen y apartado 2 |
+| `SAMPLE-T13-0004` | [RFC 5424, The Syslog Protocol (IETF)](https://www.rfc-editor.org/rfc/rfc5424.txt) | Apartado 6.2.1, tabla 2 |
+| `SAMPLE-T14-0002` | [Microsoft Learn, «Planeación de redes de Hyper-V»](https://learn.microsoft.com/es-es/windows-server/virtualization/hyper-v/plan/plan-hyper-v-networking-in-windows-server) | Tipos de conmutador virtual |
+| `SAMPLE-T14-0003` | [Microsoft Learn, «Hyper-V storage I/O performance»](https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/role/hyper-v-server/storage-io-performance) | Virtual files |
+| `SAMPLE-T14-0004` | [Microsoft Learn, «Clústeres de conmutación por error»](https://learn.microsoft.com/es-es/windows-server/failover-clustering/failover-clustering-overview) | Introducción |
+| `SAMPLE-T14-0005` | [Microsoft Learn, «Información general sobre la migración en vivo»](https://learn.microsoft.com/es-es/windows-server/virtualization/hyper-v/manage/live-migration-overview) | Introducción |
+| `SAMPLE-T15-0002` | [Microsoft Learn, «Roles de Servicios de Escritorio remoto»](https://learn.microsoft.com/es-es/windows-server/remote/remote-desktop-services/rds-roles) | Puerta de enlace de Escritorio remoto |
+| `SAMPLE-T15-0003` | [Microsoft Learn, «Tipos de contenedores de FSLogix»](https://learn.microsoft.com/es-es/fslogix/concepts-container-types) | Introducción |
+| `SAMPLE-T15-0004` | [Microsoft Learn, «Configuración del Agente de conexión a Escritorio remoto para alta disponibilidad»](https://learn.microsoft.com/es-es/windows-server/remote/remote-desktop-services/rds-connection-broker-cluster) | Requisitos previos |
+| `SAMPLE-T16-0004` | [PostgreSQL, documentación de CREATE ROLE](https://www.postgresql.org/docs/current/sql-createrole.html) | Parámetros LOGIN y NOLOGIN |
+| `SAMPLE-T16-0005` | [PostgreSQL, «SQL Dump»](https://www.postgresql.org/docs/current/backup-dump.html) | Introducción |
+| `SAMPLE-T16-0006` | [PostgreSQL, «Continuous Archiving and Point-in-Time Recovery»](https://www.postgresql.org/docs/current/continuous-archiving.html) | Introducción |
+| `SAMPLE-T18-0003` | [CISA, «#StopRansomware Guide»](https://www.cisa.gov/stopransomware/ransomware-guide) | Parte 1, preparación |
+| `SAMPLE-T18-0004` | [Microsoft Learn, «Almacenamiento inmutable para blobs»](https://learn.microsoft.com/es-es/azure/storage/blobs/immutable-storage-overview) | Introducción |
+| `SAMPLE-T18-0005` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.info.6, refuerzo R1 |
+| `SAMPLE-T18-0006` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.info.6.1 |
+| `SAMPLE-T19-0002` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.if.2 |
+| `SAMPLE-T19-0003` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.if.3.1 |
+| `SAMPLE-T20-0002` | [Microsoft Learn, «Acerca de los buzones compartidos»](https://learn.microsoft.com/es-es/microsoft-365/admin/email/about-shared-mailboxes) | Límites de almacenamiento y licencias |
+| `SAMPLE-T21-0002` | [RFC 6960, OCSP (IETF)](https://www.rfc-editor.org/rfc/rfc6960.txt) | Resumen y apartado 1 |
+| `SAMPLE-T21-0003` | [Apache HTTP Server 2.4, «Log Files»](https://httpd.apache.org/docs/2.4/logs.html) | Error Log |
+| `SAMPLE-T23-0002` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Artículo 9.2 y anexo II, medida mp.if.1 |
+| `SAMPLE-T23-0003` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Artículo 9.2 y anexo II, medida mp.eq.3 |
+| `SAMPLE-T24-0002` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo IV, glosario |
+| `SAMPLE-T24-0003` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo IV, glosario |
+| `SAMPLE-T24-0004` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo IV, glosario |
+| `SAMPLE-T25-0002` | [RFC 8446, TLS 1.3 (IETF)](https://www.rfc-editor.org/rfc/rfc8446.txt) | Apartado 1.2 |
+| `SAMPLE-T26-0002` | [CISA, «#StopRansomware Guide»](https://www.cisa.gov/stopransomware/ransomware-guide) | Parte 1, vulnerabilidades expuestas a Internet |
+| `SAMPLE-T27-0002` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.eq.2 |
+| `SAMPLE-T27-0003` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida op.exp.4, refuerzo R1 |
+| `SAMPLE-T27-0004` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.eq.1 |
+| `SAMPLE-T28-0003` | [MAGERIT versión 3, Libro I: Método](https://administracionelectronica.gob.es/pae_Home/dam/jcr:fb373672-f804-4d05-8567-2d44b3020387/2012_Magerit_v3_libro1_metodo_es_NIPO_630-12-171-8.pdf) | Apartado 4.1.9 |
+| `SAMPLE-T28-0004` | [NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf) | Apartado 3, figura 3-1 |
+| `SAMPLE-T28-0005` | [NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf) | Apartado 2.3 |
+| `SAMPLE-T28-0006` | [NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf) | Apartado 3.3.4 |
+| `SAMPLE-T28-0007` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Artículo 33 |
+| `SAMPLE-T28-0008` | [Reglamento (UE) 2016/679, General de Protección de Datos](https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807) | Artículo 33.1 |
+| `SAMPLE-T30-0002` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida op.exp.8.1 |
+| `SAMPLE-T30-0003` | [NIST SP 800-92, Guide to Computer Security Log Management](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf) | Resumen ejecutivo y apartado 2.3 |
+| `SAMPLE-T30-0004` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida op.exp.8, refuerzo R3 |
+| `SAMPLE-T30-0005` | [NIST SP 800-92, Guide to Computer Security Log Management](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf) | Apartado 3.2 |
+| `SAMPLE-T32-0003` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida op.cont.2 |
+| `SAMPLE-T32-0004` | [NIST SP 800-34 Rev. 1, Contingency Planning Guide](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) | Apartado 3.4.3 |
+| `SAMPLE-T32-0005` | [NIST SP 800-34 Rev. 1, Contingency Planning Guide](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) | Apartado 3.5.3 |
+| `SAMPLE-T34-0002` | [Atlassian, «Gestión de problemas»](https://www.atlassian.com/es/itsm/problem-management) | Proceso de gestión de problemas |
+| `SAMPLE-T34-0003` | [Atlassian, «¿Qué es una base de conocimientos?»](https://www.atlassian.com/es/itsm/knowledge-management/what-is-a-knowledge-base) | Definición y ventajas |
+| `SAMPLE-T35-0002` | [Atlassian, «Gestión de solicitudes de servicio»](https://www.atlassian.com/es/itsm/service-request-management) | Solicitudes frente a incidentes |
+| `SAMPLE-T35-0003` | [Atlassian, «Gestión de cambios»](https://www.atlassian.com/es/itsm/change-management) | Tipos de cambios |
+| `SAMPLE-T35-0004` | [Atlassian, «Catálogo de servicios de TI»](https://www.atlassian.com/es/itsm/service-request-management/service-catalog) | Definición |
+| `SAMPLE-T35-0005` | [Atlassian, «¿Qué es un SLA?»](https://www.atlassian.com/es/itsm/service-request-management/slas) | Definición y componentes |
+| `SAMPLE-T36-0002` | [Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público](https://www.boe.es/buscar/act.php?id=BOE-A-2017-12902) | Artículo 210.3 |
+| `SAMPLE-T36-0003` | [Microsoft Learn, «Windows 10 Home y Pro, ciclo de vida»](https://learn.microsoft.com/es-es/lifecycle/products/windows-10-home-and-pro) | Fechas de soporte |
+| `SAMPLE-T36-0004` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida mp.eq.3.1 |
+| `SAMPLE-T37-0002` | [W3C, «Principios de accesibilidad»](https://www.w3.org/WAI/fundamentals/accessibility-principles/es) | Principios |
+| `SAMPLE-T37-0003` | [W3C, Web Content Accessibility Guidelines (WCAG) 2.1](https://www.w3.org/TR/WCAG21/) | Criterio 1.4.3 |
+| `SAMPLE-T37-0004` | [Real Decreto 1112/2018, sobre accesibilidad de los sitios web y aplicaciones móviles del sector público](https://www.boe.es/buscar/act.php?id=BOE-A-2018-12699) | Artículo 15.1 |
+| `SAMPLE-T37-0005` | [Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común](https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565) | Artículo 14 |
+| `SAMPLE-T35-0006` | [Atlassian, «¿Qué es un SLA?»](https://www.atlassian.com/es/itsm/service-request-management/slas) | Definición y componentes |
+| `SAMPLE-T01-0003` | [Microsoft Learn, «Requisitos de Windows 11»](https://learn.microsoft.com/es-es/windows/whats-new/windows-11-requirements) | Requisitos de hardware |
+| `SAMPLE-T02-0005` | [Microsoft Learn, «Generalización de una instalación de Windows con Sysprep»](https://learn.microsoft.com/es-es/windows-hardware/manufacture/desktop/sysprep--generalize--a-windows-installation) | Introducción |
+| `SAMPLE-T06-0006` | [Microsoft Learn, «Group Policy processing»](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing) | Orden de procesamiento |
+| `SAMPLE-T04-0007` | [Microsoft Learn, «Grupos de seguridad de Active Directory»](https://learn.microsoft.com/es-es/windows-server/identity/ad-ds/manage/understand-security-groups) | Grupos de seguridad |
+| `SAMPLE-T27-0005` | [Microsoft Learn, «Resumen de Windows LAPS»](https://learn.microsoft.com/es-es/windows-server/identity/laps/laps-overview) | Introducción |
+| `SAMPLE-T29-0008` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida op.acc.6.6 |
+| `SAMPLE-T20-0003` | [Microsoft Learn, «Acerca de los buzones compartidos»](https://learn.microsoft.com/es-es/microsoft-365/admin/email/about-shared-mailboxes) | Introducción |
+| `SAMPLE-T15-0005` | [Microsoft Learn, «¿Qué es FSLogix?»](https://learn.microsoft.com/es-es/fslogix/overview-what-is-fslogix) | Introducción |
+| `SAMPLE-T33-0006` | [Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2011-13169) | Anexo I |
+| `SAMPLE-T12-0002` | [Microsoft Learn, «Test-NetConnection»](https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection) | Descripción y parámetro -Port |
+| `SAMPLE-T21-0004` | [RFC 9110, HTTP Semantics (IETF)](https://www.rfc-editor.org/rfc/rfc9110.html) | Apartado 15.6.5 |
+| `SAMPLE-T05-0007` | [Manual de Linux, du(1)](https://man7.org/linux/man-pages/man1/du.1.html) | Opciones -s y -h |
+| `SAMPLE-T30-0006` | [Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad](https://www.boe.es/buscar/act.php?id=BOE-A-2022-7191) | Anexo II, medida op.exp.8, refuerzos R3 y R4 |
+| `SAMPLE-T16-0007` | [PostgreSQL, «Continuous Archiving and Point-in-Time Recovery»](https://www.postgresql.org/docs/current/continuous-archiving.html) | Introducción |
+| `SAMPLE-T30-0007` | [Zabbix, documentación, «Configuring a trigger»](https://www.zabbix.com/documentation/current/en/manual/config/triggers/trigger) | Expresión del disparador |
+| `SAMPLE-T14-0006` | [Microsoft Learn, «Clústeres de conmutación por error»](https://learn.microsoft.com/es-es/windows-server/failover-clustering/failover-clustering-overview) | Introducción |
+| `SAMPLE-T14-0007` | [Microsoft Learn, «Clústeres de conmutación por error»](https://learn.microsoft.com/es-es/windows-server/failover-clustering/failover-clustering-overview) | Volumen compartido de clúster |
+| `SAMPLE-T37-0006` | [Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común](https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565) | Artículo 32.4 |
+| `SAMPLE-T35-0007` | [Atlassian, «Gestión de cambios»](https://www.atlassian.com/es/itsm/change-management) | Tipos de cambios |
+| `SAMPLE-T28-0009` | [CISA, «#StopRansomware Guide»](https://www.cisa.gov/stopransomware/ransomware-guide) | Parte 2, detección y análisis |
+| `SAMPLE-T31-0007` | [MITRE ATT&CK, técnica T1566, «Phishing»](https://attack.mitre.org/techniques/T1566/) | Descripción |
+| `SAMPLE-T30-0008` | [NIST SP 800-92, Guide to Computer Security Log Management](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf) | Apartados 2.3.2 y 3.1 |
+| `SAMPLE-T38-0006` | [Reglamento (UE) 2016/679, General de Protección de Datos](https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807) | Artículo 34 |
+| `SAMPLE-T18-0007` | [CISA, «#StopRansomware Guide»](https://www.cisa.gov/stopransomware/ransomware-guide) | Partes 1 y 2 |
+| `SAMPLE-T14-0008` | [Microsoft Learn, «Uso de puntos de control de Hyper-V»](https://learn.microsoft.com/es-es/windows-server/virtualization/hyper-v/checkpoints) | Tipos de puntos de control |
+| `SAMPLE-T28-0010` | [NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf) | Apartado 3.3.4 |
+| `SAMPLE-T32-0006` | [NIST SP 800-34 Rev. 1, Contingency Planning Guide](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) | Apartado 3.2.3 |
+| `SAMPLE-T04-0008` | [Microsoft Learn, «robocopy»](https://learn.microsoft.com/es-es/windows-server/administration/windows-commands/robocopy) | Opciones de copia |
+| `SAMPLE-T38-0007` | [Reglamento (UE) 2016/679, General de Protección de Datos](https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807) | Artículo 4.5 y considerando 26 |

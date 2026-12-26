@@ -156,9 +156,9 @@ type Origin = 'TOPICS' | 'ALL' | 'CASES';
                       />
                       <span class="min-w-0 flex-1">
                         <span class="block font-medium">{{ item.name }}</span>
-                        @if (item.source) {
-                          <span class="block text-sm text-muted">{{ item.source }}</span>
-                        }
+                        <span class="block text-sm text-muted">{{
+                          item.source ?? 'Supuesto propio, no es de un examen'
+                        }}</span>
                         <span class="block text-sm text-muted">{{ describe(item) }}</span>
                       </span>
                     </label>

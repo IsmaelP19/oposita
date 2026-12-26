@@ -52,6 +52,17 @@ it.each([
     'FORMAT',
   ],
   [
+    'a right answer much longer than the rest',
+    {
+      options: [
+        'Diez días desde que se dicta el acto que se notifica',
+        'Quince días',
+        'Un mes',
+      ],
+    },
+    'LENGTH',
+  ],
+  [
     'a question already in the bank',
     { statement: 'Qué es un recurso' },
     'DUPLICATE',
@@ -61,6 +72,13 @@ it.each([
     accepted: [],
     discarded: { [reason]: 1 },
   });
+});
+
+it('accepts short options of different lengths', () => {
+  const { accepted } = review(
+    question({ options: ['Diez días naturales', 'Un mes', 'Un año'] }),
+  );
+  expect(accepted).toHaveLength(1);
 });
 
 it('discards a question repeated in the same answer', () => {

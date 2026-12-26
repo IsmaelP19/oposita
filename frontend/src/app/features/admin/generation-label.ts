@@ -7,6 +7,10 @@ const REASONS: Record<DiscardReason, [one: string, many: string]> = {
     'sin una única respuesta clara al comprobarla',
     'sin una única respuesta clara al comprobarlas',
   ],
+  LENGTH: [
+    'con la respuesta correcta mucho más larga que las demás',
+    'con la respuesta correcta mucho más larga que las demás',
+  ],
   DUPLICATE: ['repetida', 'repetidas'],
   FORMAT: ['mal formada', 'mal formadas'],
 };

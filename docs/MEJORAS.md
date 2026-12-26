@@ -1,6 +1,6 @@
 # Plan de mejoras
 
-Escrito el 26 de diciembre de 2026. **Estado: fases 0, 1 y 2 hechas; siguiente, la 3.** Recoge todas las mejoras del
+Escrito el 26 de diciembre de 2026. **Estado: fases 0 a 3 hechas; siguiente, la 4.** Recoge todas las mejoras del
 análisis de ese día, en el orden en que conviene hacerlas.
 
 Objetivo: primero, la bolsa de Técnico Informático de Mairena del Alcor (38 temas). Después, plazas fijas en
@@ -121,8 +121,8 @@ unas 230 teóricas: de 3 a 5 simulacros sin repetir. Es una referencia, no un cu
 puesto, caída de un servicio y restauración tras un ransomware. Primero se buscan oficiales. Los propios irán marcados
 como tales y contrastados. Además, prácticas para los temas 4, 14, 15, 29, 30, 31, 33, 35 y 38, que no tienen.
 
-**3.4. Que la longitud no delate la respuesta.** Hoy la correcta es la más larga en 43 de las 85 preguntas propias y en
-108 de las 220 oficiales.
+**3.4. Que la longitud no delate la respuesta.** Antes de esta fase, la correcta era la más larga en 36 de las 85 preguntas
+propias y en 96 de las 220 oficiales (43 %).
 
 - Preguntas propias: reescribir las opciones descompensadas.
 - Generadas: `review.ts` rechaza las que tengan la correcta mucho más larga que las demás.
@@ -130,6 +130,15 @@ como tales y contrastados. Además, prácticas para los temas 4, 14, 15, 29, 30,
 
 **Terminada cuando** ningún epígrafe de las bases está sin preguntas, o su hueco está anotado, y la correcta es la más
 larga en menos del 38 %.
+
+**Cómo quedó** (26 de diciembre). El banco pasó de 305 a 431 preguntas: 294 teóricas y 137 prácticas. Todos los epígrafes
+tienen alguna y todos los temas, al menos 6 teóricas y 1 práctica. La correcta es la más larga en 137 (32 %): 39 de las 201
+propias y 98 de las 230 oficiales.
+
+- Se escribieron 86 teóricas y tres supuestos propios de 10 preguntas. Se importó otro supuesto oficial, el de Las Rozas
+  (10 preguntas).
+- En las oficiales solo se cambiaron dos distractores: en casi todas las demás, el que se quitó era más corto o el examen
+  ya tenía 3 opciones.
 
 ## Fase 4. Plan diario y lectura
 

@@ -42,6 +42,7 @@ export interface TopicProgress {
 /** A practical case: its questions are answered together and in order. */
 export interface CaseProgress {
   name: string;
+  /** Exam it comes from, or null if it is not from one. */
   source: string | null;
   questionCount: number;
   newCount: number;
@@ -256,7 +257,7 @@ export interface TopicCoverage {
   unclassified: number;
 }
 
-export type DiscardReason = 'FORMAT' | 'QUOTE_NOT_FOUND' | 'SECOND_PASS' | 'DUPLICATE';
+export type DiscardReason = 'FORMAT' | 'QUOTE_NOT_FOUND' | 'SECOND_PASS' | 'LENGTH' | 'DUPLICATE';
 
 /** Progress of the last request of questions from a document. */
 export interface Generation {

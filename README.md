@@ -5,7 +5,7 @@ test app: practise by topic, take random tests, sit full mock exams, review each
 and see where you are weak.
 
 The first opposition included is **Técnico Informático, Ayuntamiento de Mairena del Alcor (2026)**: its 38 official
-topics, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third) and 85 **sample
+topics, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third) and 201 **sample
 questions**, enough to try every feature. You can create more oppositions from the app.
 
 The interface is in Spanish. Code and technical documentation are in English.
@@ -168,8 +168,9 @@ npm start --prefix generator
 ```
 
 Leave it open while it works; Ctrl+C closes it, and what is pending waits for the next time. Each question is discarded
-unless its quote is in the text and a second pass, without the answer, reaches the same one. That does not prove that it is
-right: check the ones that look odd, and take them out of the bank from the explanation.
+unless its quote is in the text, a second pass, without the answer, reaches the same one, and the right option is not much
+longer than the rest. That does not prove that it is right: check the ones that look odd, and
+take them out of the bank from the explanation.
 
 More in [docs/GENERATION.md](docs/GENERATION.md).
 
@@ -217,7 +218,7 @@ description of the topic.
 
 You see a preview before anything is saved: new, updated, unchanged, duplicated and invalid questions.
 
-The 85 sample questions carry the tag `muestra` and identifiers that start with `SAMPLE-`. They were written and checked by an AI
+The 201 sample questions carry the tag `muestra` and identifiers that start with `SAMPLE-`. They were written and checked by an AI
 against the sources in [docs/FUENTES.md](docs/FUENTES.md); no specialist has reviewed them. Replace them with your own
 bank; `SEED_SAMPLE_QUESTIONS=false` leaves them out when the opposition is first created.
 

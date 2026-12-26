@@ -11,6 +11,7 @@ export const DISCARD_REASONS = [
   'FORMAT',
   'QUOTE_NOT_FOUND',
   'SECOND_PASS',
+  'LENGTH',
   'DUPLICATE',
 ] as const;
 export type DiscardReason = (typeof DISCARD_REASONS)[number];
@@ -36,6 +37,23 @@ export interface ReviewContext {
 /** An option that depends on the others breaks when they are shuffled. */
 const REFERS_TO_OTHERS =
   /\b(todas|ninguna|ambas) (de )?(las|los)?\s*(anteriores|respuestas|opciones)|\b[abcd]\)? y (la )?[abcd]\)?\s+(son|es)\b/i;
+
+/** Short options may differ a lot in proportion without giving anything away. */
+const LENGTH_RATIO = 1.5;
+const LENGTH_MARGIN = 20;
+
+/** A right answer much longer than the rest is guessed without knowing it. */
+function lengthGivesItAway(options: readonly string[], correctIndex: number) {
+  const right = options[correctIndex].length;
+  const longestWrong = Math.max(
+    ...options
+      .filter((_, index) => index !== correctIndex)
+      .map((o) => o.length),
+  );
+  return (
+    right > longestWrong * LENGTH_RATIO && right - longestWrong > LENGTH_MARGIN
+  );
+}
 
 /**
  * Decides which generated questions enter the bank. The model proposes; these
@@ -89,6 +107,7 @@ function reject(
   if (validOptions.length !== 1 || validOptions[0] !== correctIndex) {
     return 'SECOND_PASS';
   }
+  if (lengthGivesItAway(options, correctIndex)) return 'LENGTH';
   return seen.has(normalizeStatement(statement)) ? 'DUPLICATE' : null;
 }
 

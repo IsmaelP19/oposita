@@ -290,7 +290,9 @@ describe('practical case', () => {
   );
 
   it('presents the whole case in order and tracks its progress', async () => {
-    expect(await cases()).toEqual([]);
+    const caseNamed = async () =>
+      (await cases()).filter((item: { name: string }) => item.name === name);
+    expect(await caseNamed()).toEqual([]);
     // The order of the case differs from the order of the identifiers.
     await load([
       question('CASE-A', 3),
@@ -305,7 +307,7 @@ describe('practical case', () => {
       newCount: 3,
       failedCount: 0,
     };
-    expect(await cases()).toEqual([listed]);
+    expect(await caseNamed()).toEqual([listed]);
 
     const session = await start({ mode: 'CASE', caseName: name });
     expect(session.title).toBe(name);
@@ -320,7 +322,9 @@ describe('practical case', () => {
     const wrong = ((await correctIndexOf(first.id)) + 1) % 3;
     const { body } = await answer(session, first.id, wrong).expect(200);
     expect(body.correction.isCorrect).toBe(false);
-    expect(await cases()).toEqual([{ ...listed, newCount: 2, failedCount: 1 }]);
+    expect(await caseNamed()).toEqual([
+      { ...listed, newCount: 2, failedCount: 1 },
+    ]);
 
     await prisma.question.updateMany({
       where: { externalId: 'CASE-C' },
@@ -328,6 +332,13 @@ describe('practical case', () => {
     });
     const shorter = await start({ mode: 'CASE', caseName: name });
     expect(shorter.questions).toHaveLength(2);
+  });
+
+  it('names no exam when the questions of a case cite different sources', async () => {
+    const own = (await cases()).find(
+      (item: { name: string }) => item.name === 'Caída de la sede electrónica',
+    );
+    expect(own).toMatchObject({ source: null, questionCount: 10 });
   });
 
   it('rejects a missing or unknown case', async () => {

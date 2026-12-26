@@ -253,12 +253,12 @@ se adaptó el enunciado para que se entienda sin leer el supuesto completo.
 
 ### Supuestos prácticos
 
-La app tiene 86 preguntas de 9 supuestos de examen, 11 de ellas ya importadas antes como casos sueltos. Cada pregunta
-repite el contexto del supuesto, resumido, y lleva una etiqueta `supuesto: …`. En la tabla, los de la Junta de 2021 van
+La app tiene 96 preguntas de 10 supuestos de examen, 11 de ellas ya importadas antes como casos sueltos. Cada pregunta
+repite el contexto del supuesto, resumido. En la tabla, los de la Junta de 2021 van
 divididos por bloques, porque cada bloque cambia de situación.
 
 Se hacen seguidos y en su orden en *Practicar → Supuestos*. Ahí cada supuesto de la Junta de 2021 aparece completo, con todos
-sus bloques, así que la lista tiene 9: el A es «Puestos de usuario y bases de datos» y el B, «Redes, subidas a explotación y
+sus bloques, así que son 10 en la lista: el A es «Puestos de usuario y bases de datos» y el B, «Redes, subidas a explotación y
 monitorización». Las mismas preguntas siguen saliendo en los tests por temas y en los simulacros.
 
 | Supuesto | Examen | Preguntas | Números | Temas |
@@ -277,6 +277,11 @@ monitorización». Las mismas preguntas siguen saliendo en los tests por temas y
 | Cortafuegos y VLAN | Zaragoza 2026 | 5 | 6, 7, 8, 9, 10 | 7, 8, 10, 13, 26 |
 | Base de datos de Recursos Humanos | Zaragoza 2026 | 4 | 11, 13, 14, 15 | 16 |
 | Página web en Apache | Zaragoza 2026 | 3 | 23, 24, 25 | 21 |
+| Incidencias en el Ayuntamiento de Las Rozas | Las Rozas 2026 | 10 | 10, 11, 14, 18, 20, 24, 25, 28 y reservas 2 y 4 | 5, 7, 11, 14, 16, 17, 18, 30 |
+
+La lista incluye además **tres supuestos propios** de 10 preguntas, que no son de ningún examen: «Alta de un puesto en
+Urbanismo», «Caída de la sede electrónica» y «Restauración tras un ransomware». Llevan las etiquetas `supuesto propio` y
+`muestra`, y cada pregunta cita su fuente en [FUENTES.md](FUENTES.md).
 
 **Exámenes nuevos en esta tanda:**
 
@@ -289,6 +294,10 @@ monitorización». Las mismas preguntas siguen saliendo en los tests por temas y
   [examen](http://www.baquedano.es/C_ejer_2_libre_ZAR_2026.pdf) y
   [respuestas](http://www.baquedano.es/C_sol_2_libre_ZAR_2026.pdf). El examen está escaneado: sus enunciados se han
   transcrito y retocado a mano.
+- Ayuntamiento de Las Rozas de Madrid, Técnico/a Ayudante de Informática (PI-10-2025), julio de 2026:
+  [supuesto práctico con las respuestas en negrita](https://www.lasrozas.es/sites/default/files/20260728_Otros_SUPUESTO%20PRACTICO%20N%C2%BA%202%20DEFINITIVO%20CON%20R.pdf).
+  Son 40 preguntas y 5 de reserva, con 3 opciones, como en Mairena. Es fácil y muchas apenas dependen del supuesto. Se
+  importaron 10; el resto repite otras del banco o no se pudo contrastar.
 
 **No están enteros.** Se quitaron las preguntas ajenas al temario (Java, HTML, CSS, integración continua, TETRA y aplicaciones
 propias de la Junta) y estas, por dudosas:
@@ -305,8 +314,9 @@ propias de la Junta) y estas, por dudosas:
 
 ### Lo que sigue flojo
 
-- **Parte práctica:** 97 de las 305 preguntas son prácticas, pero ningún supuesto está entero.
-- **Temas 10, 24, 28, 32 y 37:** solo 3 preguntas teóricas cada uno.
+- **Parte práctica:** 137 de las 431 preguntas son prácticas. Los supuestos oficiales no están enteros, y los tres propios no
+  los ha revisado un especialista.
+- **Temas 15, 19, 29, 33, 34:** una sola pregunta práctica cada uno.
 
 ### Cuidado con algunas respuestas
 

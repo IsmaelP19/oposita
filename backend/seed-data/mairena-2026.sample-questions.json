@@ -51,9 +51,9 @@
       "difficulty": "medium",
       "statement": "¿Qué comando de Windows comprueba la integridad de los archivos protegidos del sistema y repara los dañados?",
       "options": [
-        "chkdsk /f",
+        "chkdsk /f /r /x",
         "sfc /scannow",
-        "diskpart"
+        "diskpart /s"
       ],
       "correctOptionIndex": 1,
       "explanation": "SFC (System File Checker) verifica los archivos protegidos y sustituye los dañados. chkdsk revisa el sistema de archivos del volumen y diskpart gestiona particiones.",
@@ -73,8 +73,8 @@
       "statement": "¿Qué cmdlet de PowerShell instala un rol o una característica en Windows Server?",
       "options": [
         "Install-WindowsFeature",
-        "New-ServerRole",
-        "Enable-WindowsRole"
+        "New-WindowsServerRole",
+        "Enable-WindowsServerRole"
       ],
       "correctOptionIndex": 0,
       "explanation": "Install-WindowsFeature instala roles y características. Con -IncludeManagementTools añade también sus herramientas de administración.",
@@ -83,6 +83,7 @@
       "tags": [
         "Windows Server",
         "PowerShell",
+        "administración de roles",
         "muestra"
       ]
     },
@@ -241,7 +242,7 @@
       "options": [
         "TKIP",
         "WEP de clave abierta",
-        "SAE (Simultaneous Authentication of Equals)"
+        "SAE"
       ],
       "correctOptionIndex": 2,
       "explanation": "SAE protege frente a ataques de diccionario sin conexión y aporta secreto hacia adelante. TKIP y WEP son mecanismos obsoletos e inseguros.",
@@ -260,12 +261,12 @@
       "difficulty": "medium",
       "statement": "¿Qué caracteriza a una VPN de sitio a sitio?",
       "options": [
-        "Conecta un único equipo de un teletrabajador con la red corporativa",
-        "Conecta redes completas de distintas sedes mediante sus equipos de borde",
+        "Conecta el equipo de cada teletrabajador con la red corporativa",
+        "Conecta las redes de dos sedes mediante sus equipos de borde",
         "Sustituye el direccionamiento IP de las sedes por direcciones públicas"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El túnel se establece entre los equipos de borde de cada sede, de forma transparente para los usuarios. El primer caso describe una VPN de acceso remoto.",
+      "explanation": "El túnel se establece entre los equipos de borde de cada sede, de forma transparente para los usuarios. La que conecta a cada teletrabajador es una VPN de acceso remoto.",
       "source": "NIST SP 800-77 Rev. 1, Guide to IPsec VPNs",
       "reference": "Secciones 2.4.1 (Gateway-to-Gateway) y 2.4.2 (Remote Access)",
       "tags": [
@@ -292,6 +293,7 @@
       "tags": [
         "SNMP",
         "monitorización",
+        "dispositivos",
         "muestra"
       ]
     },
@@ -313,6 +315,7 @@
       "tags": [
         "virtualización",
         "hipervisor",
+        "hipervisores",
         "muestra"
       ]
     },
@@ -323,7 +326,7 @@
       "difficulty": "medium",
       "statement": "En una infraestructura de escritorios virtuales (VDI), ¿qué ocurre en un escritorio no persistente al cerrar la sesión?",
       "options": [
-        "Se descartan los cambios y el escritorio vuelve a su imagen base",
+        "Vuelve a su imagen base y se pierden los cambios",
         "Se guarda una copia completa del disco para ese usuario",
         "Se convierte en un escritorio dedicado al último usuario"
       ],
@@ -387,9 +390,9 @@
       "difficulty": "medium",
       "statement": "¿Qué datos guarda una copia de seguridad incremental?",
       "options": [
-        "Todos los datos, hayan cambiado o no",
+        "Todos los datos, hayan cambiado o no desde la última copia",
         "Los modificados desde la última copia completa",
-        "Los modificados desde la última copia realizada, sea completa o incremental"
+        "Los modificados desde la última copia, del tipo que sea"
       ],
       "correctOptionIndex": 2,
       "explanation": "La incremental parte de la última copia de cualquier tipo. La que guarda los cambios desde la última completa es la diferencial.",
@@ -397,6 +400,7 @@
       "reference": "Sección 5.1.2 (Full, Incremental, Differential)",
       "tags": [
         "copias de seguridad",
+        "tipos de copia",
         "muestra"
       ]
     },
@@ -408,7 +412,7 @@
       "statement": "¿Qué tipo de SAI alimenta la carga de forma continua desde el inversor, sin tiempo de conmutación?",
       "options": [
         "Online de doble conversión",
-        "Offline o standby",
+        "Offline, también llamado standby",
         "Interactivo"
       ],
       "correctOptionIndex": 0,
@@ -439,6 +443,7 @@
       "tags": [
         "correo",
         "IMAP",
+        "protocolos principales",
         "muestra"
       ]
     },
@@ -449,9 +454,9 @@
       "difficulty": "medium",
       "statement": "Un proxy inverso devuelve el código HTTP 502. ¿Qué significa?",
       "options": [
-        "Que el cliente no está autorizado",
-        "Que el recurso se ha movido de forma permanente",
-        "Que ha recibido una respuesta no válida del servidor de origen"
+        "Que el cliente no está autorizado para ver ese recurso",
+        "Que el recurso se ha movido de forma permanente a otra dirección",
+        "Que el servidor de origen ha dado una respuesta no válida"
       ],
       "correctOptionIndex": 2,
       "explanation": "502 Bad Gateway indica que el proxy no obtuvo una respuesta válida del servidor al que reenvía la petición. Conviene revisar ese servicio y sus registros.",
@@ -470,8 +475,8 @@
       "difficulty": "easy",
       "statement": "En Bash, ¿qué contiene la variable especial $? ?",
       "options": [
-        "El código de salida de la última orden ejecutada",
-        "El número de argumentos del script",
+        "El código de salida de la última orden",
+        "El número de argumentos que recibe el script",
         "El identificador del proceso actual"
       ],
       "correctOptionIndex": 0,
@@ -492,9 +497,9 @@
       "difficulty": "easy",
       "statement": "En seguridad de la información, ¿qué es una vulnerabilidad?",
       "options": [
-        "Un suceso que ya ha causado daños",
-        "Una debilidad que puede ser aprovechada por una amenaza",
-        "La persona que ejecuta un ataque"
+        "Un suceso que ya ha causado daños en un sistema",
+        "Una debilidad que una amenaza puede aprovechar",
+        "La persona o el grupo que ejecuta un ataque"
       ],
       "correctOptionIndex": 1,
       "explanation": "La vulnerabilidad es la debilidad; la amenaza, la causa potencial de un incidente; y el riesgo combina la probabilidad de que ocurra con su impacto.",
@@ -503,6 +508,7 @@
       "tags": [
         "conceptos",
         "riesgos",
+        "vulnerabilidades",
         "muestra"
       ]
     },
@@ -534,9 +540,9 @@
       "difficulty": "medium",
       "statement": "Con cifrado asimétrico, ¿qué clave debe usar el emisor para que solo el destinatario pueda leer un mensaje?",
       "options": [
-        "La clave pública del destinatario",
-        "La clave privada del emisor",
-        "La clave pública del emisor"
+        "La pública del destinatario",
+        "La privada del propio emisor",
+        "La pública del emisor"
       ],
       "correctOptionIndex": 0,
       "explanation": "Lo cifrado con la clave pública del destinatario solo se descifra con su clave privada. La clave privada del emisor se emplea para firmar.",
@@ -545,6 +551,7 @@
       "tags": [
         "criptografía",
         "clave pública",
+        "cifrado",
         "muestra"
       ]
     },
@@ -555,8 +562,8 @@
       "difficulty": "medium",
       "statement": "¿Cuál es la finalidad de una zona desmilitarizada (DMZ)?",
       "options": [
-        "Almacenar las copias de seguridad fuera de línea",
-        "Alojar los servicios expuestos a Internet separados de la red interna",
+        "Almacenar las copias de seguridad fuera de línea y en otra sede",
+        "Separar de la red interna los servicios expuestos a Internet",
         "Permitir el tráfico sin filtrar entre dos sedes"
       ],
       "correctOptionIndex": 1,
@@ -576,9 +583,9 @@
       "difficulty": "easy",
       "statement": "¿Qué establece el principio de mínimo privilegio?",
       "options": [
-        "Que solo puede haber un administrador por organización",
-        "Que las contraseñas deben tener la menor longitud posible",
-        "Que cada usuario debe tener solo los permisos que necesita para su trabajo"
+        "Que solo puede haber un administrador en cada organización",
+        "Que las contraseñas se cambien lo menos posible",
+        "Que cada usuario tenga solo los permisos que necesita"
       ],
       "correctOptionIndex": 2,
       "explanation": "Limitar los permisos reduce el impacto de un error o de una cuenta comprometida. Por ello no se debe trabajar a diario con una cuenta de administrador.",
@@ -606,6 +613,7 @@
       "reference": "CCN-STIC-801, apdo. 12, párr. 98; NIST, «residual risk» e «inherent risk»",
       "tags": [
         "riesgos",
+        "tratamiento",
         "muestra"
       ]
     },
@@ -658,9 +666,9 @@
       "difficulty": "medium",
       "statement": "¿Qué aporta un SIEM frente a la simple centralización de registros?",
       "options": [
-        "Correlaciona eventos de distintas fuentes y genera alertas",
+        "Relaciona eventos de distintas fuentes y genera alertas",
         "Cifra los discos de los servidores que envían registros",
-        "Sustituye al cortafuegos perimetral"
+        "Sustituye al cortafuegos en el perímetro de la red"
       ],
       "correctOptionIndex": 0,
       "explanation": "Un SIEM recopila y normaliza registros y los correlaciona, lo que permite detectar patrones que no se aprecian en un único sistema.",
@@ -679,8 +687,8 @@
       "difficulty": "hard",
       "statement": "¿Qué función cumple DMARC en la protección del correo?",
       "options": [
-        "Cifrar el contenido de los mensajes de extremo a extremo",
-        "Indicar qué hacer con los mensajes que no superan la validación alineada ni de SPF ni de DKIM",
+        "Cifrar el contenido de los mensajes de extremo a extremo entre los dos servidores",
+        "Indicar qué hacer con los mensajes que no superan SPF ni DKIM alineados",
         "Analizar los adjuntos en busca de código malicioso"
       ],
       "correctOptionIndex": 1,
@@ -701,9 +709,9 @@
       "difficulty": "medium",
       "statement": "¿Qué expresa el objetivo de punto de recuperación (RPO)?",
       "options": [
-        "El tiempo máximo para restablecer el servicio",
+        "El tiempo máximo que se acepta para restablecer el servicio",
         "El número de copias que deben conservarse",
-        "La cantidad máxima de datos, medida en tiempo, que se acepta perder"
+        "Los datos, medidos en tiempo, que se acepta perder"
       ],
       "correctOptionIndex": 2,
       "explanation": "El RPO condiciona la frecuencia de las copias. El tiempo máximo para restablecer el servicio es el RTO.",
@@ -712,6 +720,7 @@
       "tags": [
         "RPO",
         "continuidad",
+        "objetivos RPO",
         "muestra"
       ]
     },
@@ -744,8 +753,8 @@
       "difficulty": "easy",
       "statement": "¿En qué consiste el escalado funcional de una incidencia?",
       "options": [
-        "En cerrarla sin solución documentada",
-        "En trasladarla a un equipo con mayor especialización técnica",
+        "En cerrarla sin haber documentado la solución",
+        "En trasladarla a un equipo más especializado",
         "En comunicarla a la dirección para que asigne más recursos"
       ],
       "correctOptionIndex": 1,
@@ -755,6 +764,7 @@
       "tags": [
         "soporte",
         "incidencias",
+        "escalado",
         "muestra"
       ]
     },
@@ -765,9 +775,9 @@
       "difficulty": "medium",
       "statement": "En la gestión de servicios TIC, ¿cuál es el objetivo principal de la gestión de problemas?",
       "options": [
-        "Restaurar el servicio lo antes posible",
+        "Restaurar el servicio lo antes posible tras un fallo",
         "Autorizar los cambios en producción",
-        "Identificar y eliminar la causa raíz de las incidencias"
+        "Eliminar la causa raíz de las incidencias"
       ],
       "correctOptionIndex": 2,
       "explanation": "La gestión de incidencias restaura el servicio; la de problemas investiga su causa para evitar que se repitan.",
@@ -786,8 +796,8 @@
       "difficulty": "easy",
       "statement": "Antes de dar de baja un equipo que contiene información municipal, ¿qué debe hacerse?",
       "options": [
-        "Realizar un borrado seguro de los soportes o destruirlos",
-        "Vaciar la papelera de reciclaje",
+        "Borrar los soportes de forma segura o destruirlos",
+        "Vaciar la papelera de reciclaje y formatear el disco rápidamente",
         "Cambiar el nombre del equipo en el inventario"
       ],
       "correctOptionIndex": 0,
@@ -797,6 +807,7 @@
       "tags": [
         "inventario",
         "borrado seguro",
+        "baja de equipos",
         "muestra"
       ]
     },
@@ -818,6 +829,7 @@
       "tags": [
         "accesibilidad",
         "normativa",
+        "aplicaciones",
         "muestra"
       ]
     },
@@ -829,8 +841,8 @@
       "statement": "Según el considerando 26 del RGPD, ¿qué diferencia a los datos anonimizados de los seudonimizados?",
       "options": [
         "Ninguna: ambos quedan fuera del RGPD",
-        "Los seudonimizados quedan fuera del RGPD y los anonimizados no",
-        "Los anonimizados dejan de ser datos personales y los seudonimizados lo siguen siendo"
+        "Los seudonimizados dejan de ser datos personales; los anonimizados, no",
+        "Los anonimizados dejan de ser datos personales; los seudonimizados, no"
       ],
       "correctOptionIndex": 2,
       "explanation": "Los datos seudonimizados pueden volver a atribuirse a una persona usando información adicional, por lo que el RGPD los considera datos personales. El TJUE (asunto C-413/23 P) ha matizado que pueden no serlo para un tercero que no disponga de medios razonables para identificar a la persona.",
@@ -959,7 +971,7 @@
       "options": [
         "El cable de red del equipo",
         "La puerta de enlace predeterminada",
-        "La configuración y el funcionamiento del DNS"
+        "El funcionamiento del DNS"
       ],
       "correctOptionIndex": 2,
       "explanation": "Si hay respuesta desde una dirección externa, el cableado, la dirección IP y la puerta de enlace funcionan. Lo que falla es la resolución de nombres.",
@@ -989,6 +1001,7 @@
       "tags": [
         "copias de seguridad",
         "restauración",
+        "tipos de copia",
         "muestra"
       ]
     },
@@ -999,9 +1012,9 @@
       "difficulty": "medium",
       "statement": "Dos equipos conectados al mismo conmutador de capa 2 están en las VLAN 10 y 20. ¿Qué hace falta para que se comuniquen?",
       "options": [
-        "Un router o un conmutador de capa 3 que enrute entre las VLAN",
+        "Un router o un conmutador de capa 3",
         "Conectarlos a puertos contiguos del conmutador",
-        "Activar STP en ambos puertos"
+        "Activar STP en los dos puertos"
       ],
       "correctOptionIndex": 0,
       "explanation": "Cada VLAN es un dominio de difusión independiente. El tráfico entre ellas necesita un equipo que enrute en la capa 3.",
@@ -1031,6 +1044,7 @@
       "tags": [
         "ransomware",
         "incidentes",
+        "respuesta",
         "muestra"
       ]
     },
@@ -1228,7 +1242,7 @@
       "options": [
         "Devuelve el texto JSON sin interpretarlo",
         "Guarda la respuesta en un archivo .json",
-        "Convierte la respuesta en objetos de PowerShell"
+        "Convierte la respuesta en objetos"
       ],
       "correctOptionIndex": 2,
       "explanation": "Así se accede a los campos como propiedades, sin llamar a ConvertFrom-Json. Invoke-WebRequest, en cambio, devuelve la respuesta HTTP con su contenido sin convertir.",
@@ -1310,7 +1324,7 @@
       "statement": "En el ENS, ¿qué documento recoge las medidas de seguridad seleccionadas para un sistema?",
       "options": [
         "La Declaración de Aplicabilidad",
-        "La política de seguridad",
+        "La política de seguridad de la información",
         "El informe de auditoría"
       ],
       "correctOptionIndex": 0,
@@ -1372,7 +1386,7 @@
       "difficulty": "medium",
       "statement": "¿Qué comprueba el servidor que recibe un correo cuando aplica SPF?",
       "options": [
-        "Si la IP que lo envía está autorizada por el dominio",
+        "Si el dominio autoriza a la IP que lo envía",
         "Si el contenido ha cambiado desde que se firmó",
         "Si los adjuntos contienen código malicioso"
       ],
@@ -1534,7 +1548,7 @@
       "difficulty": "hard",
       "statement": "¿Cuándo se pueden modificar los metadatos mínimos obligatorios de un documento electrónico?",
       "options": [
-        "En cada trámite del procedimiento",
+        "En cada trámite por el que pasa el documento",
         "Nunca, aunque contengan un error",
         "Solo para corregir errores u omisiones"
       ],
@@ -1554,9 +1568,9 @@
       "difficulty": "medium",
       "statement": "Según la Ley 37/2007, ¿qué es un formato legible por máquina?",
       "options": [
-        "Un formato estructurado del que un programa extrae datos con facilidad",
-        "Un formato digital que se puede abrir en cualquier ordenador",
-        "Un formato independiente de plataformas y sin restricciones de uso"
+        "Uno estructurado, del que un programa extrae datos con facilidad",
+        "Uno digital, que se puede abrir en cualquier ordenador o teléfono",
+        "Uno independiente de plataformas y sin restricciones de uso"
       ],
       "correctOptionIndex": 0,
       "explanation": "Un CSV o un JSON lo son; una tabla escaneada en un PDF, no. La independencia de plataformas define el formato abierto, que es otra cosa.",
@@ -1574,9 +1588,9 @@
       "difficulty": "easy",
       "statement": "¿Con qué fines permite la Ley 37/2007 reutilizar los documentos del sector público?",
       "options": [
-        "Solo no comerciales",
+        "Solo de investigación y docencia",
         "Comerciales y no comerciales",
-        "Solo de investigación"
+        "Solo no comerciales"
       ],
       "correctOptionIndex": 1,
       "explanation": "La reutilización puede ser libre, con las condiciones de una licencia tipo o previa solicitud, pero la ley no excluye el uso comercial.",
@@ -1615,7 +1629,7 @@
       "difficulty": "hard",
       "statement": "Antes de publicar unos datos anonimizados, ¿qué permite medir la k-anonimidad?",
       "options": [
-        "El riesgo de volver a identificar a las personas",
+        "El riesgo de volver a identificar a alguien",
         "El tiempo que se pueden conservar los datos",
         "El grado de cifrado de cada registro"
       ],
@@ -1656,7 +1670,7 @@
       "statement": "Si el servidor DHCP no indica otra cosa, ¿cuándo intenta el cliente renovar su concesión por primera vez?",
       "options": [
         "Al 87,5 % de su duración",
-        "Cuando ya ha caducado",
+        "Cuando ya ha caducado del todo",
         "A la mitad de su duración"
       ],
       "correctOptionIndex": 2,
@@ -1676,7 +1690,7 @@
       "statement": "En NTP, ¿qué indica un número de estrato más alto?",
       "options": [
         "Que está más lejos del reloj de referencia",
-        "Que tiene más clientes sincronizados",
+        "Que tiene más clientes sincronizados con él",
         "Que tiene prioridad sobre los demás"
       ],
       "correctOptionIndex": 0,
@@ -1768,6 +1782,2446 @@
         "permisos",
         "muestra"
       ]
+    },
+    {
+      "externalId": "SAMPLE-T01-0002",
+      "topicNumber": 1,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿A qué clase USB pertenecen los teclados, los ratones y los lectores de códigos de barras?",
+      "options": [
+        "HID (interfaz humana)",
+        "MSC (almacenamiento masivo)",
+        "CDC (comunicaciones)"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Windows ya trae el controlador de la clase HID, así que estos periféricos funcionan al conectarlos, sin instalar nada.",
+      "source": "Microsoft Learn, «Desarrollo de controladores para dispositivos de interfaz humana (HID)»",
+      "reference": "Introducción",
+      "tags": [
+        "periféricos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T02-0002",
+      "topicNumber": 2,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué consigue un perfil de usuario móvil en un dominio de Windows?",
+      "options": [
+        "Tener Documentos en la red y el resto en el equipo",
+        "Tener la misma configuración en cualquier equipo",
+        "Descartar los cambios cada vez que se cierra la sesión"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El perfil se guarda en un recurso compartido y se carga al iniciar sesión. Llevar solo algunas carpetas a la red es la redirección de carpetas.",
+      "source": "Microsoft Learn, «Redirección de carpetas y perfiles de usuario móviles»",
+      "reference": "Introducción",
+      "tags": [
+        "perfiles",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T02-0003",
+      "topicNumber": 2,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Con el control de cuentas de usuario (UAC) activado, ¿con qué permisos se abren por defecto los programas de un administrador?",
+      "options": [
+        "Con los de administrador",
+        "Con los de la cuenta SYSTEM",
+        "Con los de un usuario estándar"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Al iniciar sesión se crean dos tokens, uno estándar y otro de administrador. El segundo solo se usa cuando se acepta el aviso de elevación.",
+      "source": "Microsoft Learn, «Funcionamiento del Control de cuentas de usuario»",
+      "reference": "Proceso de inicio de sesión",
+      "tags": [
+        "usuarios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T02-0004",
+      "topicNumber": 2,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Se mueve un archivo a otra carpeta del mismo volumen NTFS. ¿Qué permisos tiene después?",
+      "options": [
+        "Los que tenía antes",
+        "Los de la carpeta de destino",
+        "Los predeterminados del usuario que lo mueve"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Es la excepción a la regla: al copiarlo, o al moverlo a otro volumen, hereda los de la carpeta de destino.",
+      "source": "Microsoft Learn, «Cómo se controlan los permisos al copiar y mover archivos y carpetas»",
+      "reference": "Resumen",
+      "tags": [
+        "permisos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T03-0004",
+      "topicNumber": 3,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cuándo se inicia por sí solo el entorno de recuperación de Windows (WinRE)?",
+      "options": [
+        "Tras instalar una actualización acumulativa",
+        "Tras dos arranques fallidos seguidos",
+        "Tras un solo apagado inesperado"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "También se inicia tras dos apagados inesperados seguidos poco después del arranque. A mano se abre con Mayús + Reiniciar.",
+      "source": "Microsoft Learn, «Entorno de recuperación de Windows (Windows RE)»",
+      "reference": "Puntos de entrada a WinRE",
+      "tags": [
+        "recuperación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T03-0005",
+      "topicNumber": 3,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Al restablecer un equipo con Windows, ¿qué conserva la opción «Mantener mis archivos»?",
+      "options": [
+        "Los datos y los programas instalados",
+        "Los datos, los programas y las cuentas",
+        "Los datos y las cuentas de usuario"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Reinstala el sistema, así que los programas que añadió el usuario hay que volver a instalarlos. «Quitar todo» borra también cuentas y datos.",
+      "source": "Microsoft Learn, «Introducción al restablecimiento con botón de comando»",
+      "reference": "Características de restablecimiento",
+      "tags": [
+        "recuperación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T04-0002",
+      "topicNumber": 4,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Un grupo tiene «Lectura» en el recurso compartido y «Control total» en NTFS sobre la misma carpeta. ¿Qué puede hacer desde la red?",
+      "options": [
+        "Solo leer",
+        "Leer y modificar, pero no borrar",
+        "Todo, porque manda el permiso NTFS"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Desde la red se tienen en cuenta los dos y se aplica el más restrictivo. Si entra en el propio servidor, solo cuenta NTFS.",
+      "source": "Microsoft Learn, «Permisos de recurso compartido y NTFS en un servidor de archivos»",
+      "reference": "Introducción",
+      "tags": [
+        "permisos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T04-0003",
+      "topicNumber": 4,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En NTFS, un usuario tiene un permiso concedido de forma explícita y ese mismo permiso denegado por herencia. ¿Cuál prevalece?",
+      "options": [
+        "El denegado por herencia",
+        "El concedido explícitamente",
+        "Ninguno: queda sin acceso hasta corregirlo"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El orden es: denegación explícita, concesión explícita, denegación heredada y concesión heredada. La denegación solo gana dentro de su mismo nivel.",
+      "source": "Microsoft Learn, «icacls»",
+      "reference": "Comentarios, orden canónico de las entradas",
+      "tags": [
+        "permisos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T04-0004",
+      "topicNumber": 4,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué servicio de rol de Windows Server limita el espacio que puede ocupar una carpeta compartida?",
+      "options": [
+        "DFS (sistema de archivos distribuido) con réplica entre servidores",
+        "WSUS (servicio de actualizaciones de Windows Server)",
+        "FSRM (administrador de recursos del servidor de archivos)"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "FSRM aplica cuotas por carpeta o volumen, bloquea tipos de archivo y genera informes de uso.",
+      "source": "Microsoft Learn, «Información general del Administrador de recursos del servidor de archivos»",
+      "reference": "Características",
+      "tags": [
+        "almacenamiento",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T04-0005",
+      "topicNumber": 4,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿En qué registro del Visor de eventos aparecen los inicios de sesión correctos y fallidos?",
+      "options": [
+        "Seguridad",
+        "Sistema",
+        "Aplicación"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Seguridad recoge los eventos de auditoría. Sistema, los de controladores y servicios. Aplicación, los de los programas.",
+      "source": "Microsoft Learn, «Clave Eventlog»",
+      "reference": "Tabla de registros",
+      "tags": [
+        "registros",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T04-0006",
+      "topicNumber": 4,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿En qué puerto escucha por defecto WinRM, el servicio de la administración remota con PowerShell, cuando usa HTTP?",
+      "options": [
+        "3389",
+        "5985",
+        "445"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Con HTTPS usa el 5986. El 3389 es el de Escritorio remoto y el 445, el de los archivos compartidos (SMB).",
+      "source": "Microsoft Learn, «Instalación y configuración de Administración remota de Windows»",
+      "reference": "Configuración predeterminada",
+      "tags": [
+        "administración remota",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T05-0004",
+      "topicNumber": 5,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué orden añade a la usuaria «ana» al grupo «sudo» sin sacarla de sus otros grupos?",
+      "options": [
+        "usermod -G sudo ana",
+        "usermod -g sudo ana",
+        "usermod -aG sudo ana"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Sin -a, la opción -G deja solo los grupos indicados y quita los demás. Con -g se cambia el grupo principal.",
+      "source": "Manual de Linux, usermod(8)",
+      "reference": "Opciones -a, -g y -G",
+      "tags": [
+        "usuarios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T05-0005",
+      "topicNumber": 5,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En Debian o Ubuntu, ¿qué hace la orden apt update?",
+      "options": [
+        "Descarga la lista de paquetes disponibles",
+        "Instala las versiones nuevas de los paquetes",
+        "Elimina los paquetes que ya no hacen falta"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "No cambia ningún programa instalado. Para instalar las versiones nuevas se ejecuta después apt upgrade.",
+      "source": "Manual de Debian, apt(8)",
+      "reference": "Orden «update»",
+      "tags": [
+        "paquetes",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T05-0006",
+      "topicNumber": 5,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué orden muestra el espacio libre de cada sistema de archivos montado?",
+      "options": [
+        "du -sh",
+        "df -h",
+        "ls -lh"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "du suma lo que ocupan unos archivos o carpetas; ls muestra el tamaño de cada archivo. La opción -h usa unidades fáciles de leer.",
+      "source": "Manual de Linux, df(1)",
+      "reference": "Descripción y opción -h",
+      "tags": [
+        "administración básica",
+        "sistemas de archivos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T06-0002",
+      "topicNumber": 6,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En un dominio de Active Directory, ¿qué función FSMO sirve de referencia horaria y procesa los bloqueos de cuenta?",
+      "options": [
+        "Maestro de RID",
+        "Maestro de infraestructura",
+        "Emulador de PDC"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "También recibe primero los cambios de contraseña. El maestro de RID reparte los números con los que se forman los SID.",
+      "source": "Microsoft Learn, «Roles FSMO de Active Directory en Windows»",
+      "reference": "Rol FSMO del emulador de PDC",
+      "tags": [
+        "dominios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T06-0003",
+      "topicNumber": 6,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué permite reunir las cuentas de un departamento en una unidad organizativa propia?",
+      "options": [
+        "Delegar su administración en un grupo",
+        "Darles acceso a la carpeta del departamento",
+        "Exigirles otra contraseña para entrar en el dominio"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "La unidad organizativa sirve para delegar y para aplicar directivas de grupo. No da acceso a recursos: para eso están los grupos de seguridad.",
+      "source": "Microsoft Learn, «Delegar la administración mediante objetos de unidad organizativa»",
+      "reference": "Introducción",
+      "tags": [
+        "unidades organizativas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T06-0004",
+      "topicNumber": 6,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué cuentas puede contener un grupo de seguridad de ámbito global?",
+      "options": [
+        "Las de cualquier dominio del bosque",
+        "Las de su propio dominio",
+        "Las de cualquier dominio de confianza"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "A cambio, se le pueden dar permisos en cualquier dominio del bosque. El grupo universal admite cuentas de todo el bosque.",
+      "source": "Microsoft Learn, «Grupos de seguridad de Active Directory»",
+      "reference": "Tabla de ámbitos de grupo",
+      "tags": [
+        "grupos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T06-0005",
+      "topicNumber": 6,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué diferencia de hora admite Kerberos, por defecto, entre un equipo y el controlador de dominio?",
+      "options": [
+        "1 minuto",
+        "15 minutos",
+        "5 minutos"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Si el reloj se desvía más, la autenticación falla. Por eso los equipos del dominio sincronizan su hora.",
+      "source": "Microsoft Learn, «Maximum tolerance for computer clock synchronization»",
+      "reference": "Valores predeterminados",
+      "tags": [
+        "autenticación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0006",
+      "topicNumber": 7,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué registros DNS consulta un equipo para localizar un controlador de dominio de Active Directory?",
+      "options": [
+        "SRV",
+        "MX",
+        "TXT"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los controladores publican registros como _ldap._tcp.dominio. Si el equipo usa un DNS que no los tiene, no puede unirse al dominio.",
+      "source": "Microsoft Learn, «Ubicación de controladores de dominio»",
+      "reference": "Proceso del localizador",
+      "tags": [
+        "resolución de nombres",
+        "directorio",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T07-0007",
+      "topicNumber": 7,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué puerto TCP usa LDAP protegido con SSL/TLS (LDAPS)?",
+      "options": [
+        "389",
+        "636",
+        "443"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El 389 es el de LDAP sin cifrar desde el principio. El 443 corresponde a HTTPS.",
+      "source": "Microsoft Learn, «Requisitos de puertos y servicios de red para Windows»",
+      "reference": "Active Directory (autoridad de seguridad local)",
+      "tags": [
+        "directorio",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T08-0004",
+      "topicNumber": 8,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué hace el protocolo ARP en una red Ethernet?",
+      "options": [
+        "Asigna una IP a cada equipo que arranca",
+        "Traduce el nombre de un equipo a su IP",
+        "Averigua la MAC que corresponde a una IP"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El equipo pregunta por difusión quién tiene esa IP y guarda la respuesta. Asignar direcciones es tarea de DHCP; traducir nombres, de DNS.",
+      "source": "RFC 826, ARP (IETF)",
+      "reference": "Introducción y ejemplo",
+      "tags": [
+        "protocolos básicos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T08-0005",
+      "topicNumber": 8,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cuál de estas direcciones IPv4 es privada?",
+      "options": [
+        "172.20.5.10",
+        "172.40.5.10",
+        "192.186.5.10"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los rangos privados son 10.0.0.0/8, 172.16.0.0/12 (de 172.16 a 172.31) y 192.168.0.0/16. Atención a 192.186, que no es 192.168.",
+      "source": "RFC 1918 (IETF)",
+      "reference": "Apartado 3",
+      "tags": [
+        "direccionamiento",
+        "IPv4",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T09-0002",
+      "topicNumber": 9,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En una red con topología en estrella, ¿qué ocurre si se rompe el cable de un equipo?",
+      "options": [
+        "Toda la red deja de funcionar",
+        "Solo ese equipo pierde la conexión",
+        "Los equipos vecinos se quedan sin red"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Cada equipo tiene su propio enlace con el elemento central. El punto débil es ese elemento: si falla, cae toda la red.",
+      "source": "IBM, «¿Qué es la topología de red?»",
+      "reference": "Topología en estrella",
+      "tags": [
+        "topologías",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T10-0003",
+      "topicNumber": 10,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Si todos los conmutadores tienen la misma prioridad de STP, ¿cuál se elige como puente raíz?",
+      "options": [
+        "El que tiene la MAC más alta",
+        "El que tiene más enlaces activos",
+        "El que tiene la MAC más baja"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Gana el identificador más bajo, formado por la prioridad y la MAC. Para elegir tú el puente raíz, bájale la prioridad.",
+      "source": "Juniper Networks, «Spanning-Tree Protocol Overview»",
+      "reference": "Prioridad del puente",
+      "tags": [
+        "STP",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T10-0004",
+      "topicNumber": 10,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En un enlace troncal 802.1Q, ¿a qué VLAN se asignan las tramas que llegan sin etiqueta?",
+      "options": [
+        "A la VLAN nativa",
+        "A la VLAN de gestión",
+        "A ninguna: se descartan siempre"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Debe ser la misma en los dos extremos. Si no coincide, el tráfico de una VLAN acaba en otra.",
+      "source": "Juniper Networks, «Bridging and VLANs»",
+      "reference": "Modo troncal y VLAN nativa",
+      "tags": [
+        "enlaces troncales",
+        "VLAN",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T10-0005",
+      "topicNumber": 10,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Al dividir un conmutador en varias VLAN, ¿qué forma cada una?",
+      "options": [
+        "Un dominio de colisión",
+        "Un dominio de difusión",
+        "Un dominio de nombres"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Las difusiones de una VLAN no llegan a las demás. En un conmutador, cada puerto ya es un dominio de colisión distinto.",
+      "source": "Juniper Networks, «Bridging and VLANs»",
+      "reference": "Introducción",
+      "tags": [
+        "VLAN",
+        "segmentación del tráfico",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T11-0002",
+      "topicNumber": 11,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En la banda de 2,4 GHz, ¿qué canales se reparten entre puntos de acceso cercanos para que no se solapen?",
+      "options": [
+        "1, 4 y 8",
+        "2, 5 y 10",
+        "1, 6 y 11"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Cada canal ocupa unos 20 MHz y sus centros están separados solo 5 MHz, así que los vecinos se interfieren.",
+      "source": "Cisco Meraki, «Channel Planning Best Practices»",
+      "reference": "2,4 GHz",
+      "tags": [
+        "canales",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T11-0003",
+      "topicNumber": 11,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cómo conviene dar conexión wifi a quienes visitan un edificio municipal?",
+      "options": [
+        "Con una red separada de la interna",
+        "Con la red interna y una clave temporal",
+        "Con la red interna y un filtro por MAC"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Desde la red de invitados no se debe llegar a los equipos ni a los servidores internos.",
+      "source": "NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks",
+      "reference": "Resumen ejecutivo y apartado 2.1",
+      "tags": [
+        "redes de invitados",
+        "seguridad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T13-0002",
+      "topicNumber": 13,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Para qué se conecta un conmutador o un punto de acceso a un servidor RADIUS?",
+      "options": [
+        "Para enviarle una copia de su configuración",
+        "Para validar a los usuarios en un punto central",
+        "Para recibir de él las rutas de la red"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El equipo de red pregunta y RADIUS responde si acepta o rechaza el acceso. Así no hay que crear usuarios en cada aparato.",
+      "source": "RFC 2865, RADIUS (IETF)",
+      "reference": "Apartados 1 y 2",
+      "tags": [
+        "gestión de usuarios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T13-0003",
+      "topicNumber": 13,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Con servicios diferenciados (DiffServ), ¿cómo sabe un router qué paquetes debe tratar con prioridad?",
+      "options": [
+        "Por su tamaño en bytes",
+        "Por el orden en que llegan a la cola",
+        "Por la marca DSCP de su cabecera IP"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Los paquetes se marcan al entrar en la red, y cada router aplica el trato que toca a esa marca. Es habitual dar prioridad a la voz.",
+      "source": "RFC 2475, Architecture for Differentiated Services (IETF)",
+      "reference": "Resumen y apartado 2",
+      "tags": [
+        "control del tráfico",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T13-0004",
+      "topicNumber": 13,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En syslog, ¿qué nivel de gravedad es el más urgente?",
+      "options": [
+        "El 0",
+        "El 5",
+        "El 7"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "La escala va al revés de lo que parece: 0 es emergencia, 3 error, 4 aviso y 7 depuración.",
+      "source": "RFC 5424, The Syslog Protocol (IETF)",
+      "reference": "Apartado 6.2.1, tabla 2",
+      "tags": [
+        "registros",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T14-0002",
+      "topicNumber": 14,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En Hyper-V, ¿qué conmutador virtual comunica las máquinas virtuales entre sí, pero no con el servidor anfitrión?",
+      "options": [
+        "El interno",
+        "El privado",
+        "El externo"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El interno añade la comunicación con el anfitrión. El externo usa una tarjeta física y da salida a la red.",
+      "source": "Microsoft Learn, «Planeación de redes de Hyper-V»",
+      "reference": "Tipos de conmutador virtual",
+      "tags": [
+        "redes virtuales",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T14-0003",
+      "topicNumber": 14,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué caracteriza a un disco virtual dinámico?",
+      "options": [
+        "Ocupa desde el principio todo su tamaño",
+        "Guarda solo los cambios sobre otro disco",
+        "Ocupa espacio según se escriben datos"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Ahorra espacio, pero hay que vigilar el almacenamiento del anfitrión para que no se llene. El que guarda cambios es el de diferenciación.",
+      "source": "Microsoft Learn, «Hyper-V storage I/O performance»",
+      "reference": "Virtual files",
+      "tags": [
+        "almacenamiento",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T14-0004",
+      "topicNumber": 14,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "En un clúster de conmutación por error, ¿qué ocurre cuando falla un nodo?",
+      "options": [
+        "Otro nodo asume sus servicios",
+        "Los servicios esperan a que se repare",
+        "Se restaura la última copia de seguridad"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los nodos se vigilan con señales de latido. Puede haber un corte breve mientras los servicios arrancan en el otro nodo.",
+      "source": "Microsoft Learn, «Clústeres de conmutación por error»",
+      "reference": "Introducción",
+      "tags": [
+        "alta disponibilidad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T14-0005",
+      "topicNumber": 14,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué permite la migración en vivo de Hyper-V?",
+      "options": [
+        "Copiar una máquina apagada a otro anfitrión",
+        "Mover una máquina encendida a otro anfitrión",
+        "Convertir un servidor físico en máquina virtual"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Los usuarios no notan el cambio. Sirve para vaciar un anfitrión antes de su mantenimiento.",
+      "source": "Microsoft Learn, «Información general sobre la migración en vivo»",
+      "reference": "Introducción",
+      "tags": [
+        "alta disponibilidad",
+        "máquinas virtuales",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T15-0002",
+      "topicNumber": 15,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué componente de Servicios de Escritorio remoto permite conectarse desde Internet por el puerto 443?",
+      "options": [
+        "El agente de conexión",
+        "El host de sesión",
+        "La puerta de enlace"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Cifra la conexión y evita publicar el puerto 3389. El agente de conexión reparte las sesiones entre los servidores.",
+      "source": "Microsoft Learn, «Roles de Servicios de Escritorio remoto»",
+      "reference": "Puerta de enlace de Escritorio remoto",
+      "tags": [
+        "acceso remoto",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T15-0003",
+      "topicNumber": 15,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Cómo guarda FSLogix el perfil de quien usa un escritorio virtual?",
+      "options": [
+        "En un disco virtual (VHD) alojado en la red",
+        "En una copia que se descarga al iniciar sesión",
+        "En el disco local de cada escritorio"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El disco se monta al entrar y Windows lo ve como un perfil local. Así se evitan las esperas de los perfiles móviles, que se copian enteros.",
+      "source": "Microsoft Learn, «Tipos de contenedores de FSLogix»",
+      "reference": "Introducción",
+      "tags": [
+        "perfiles",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T15-0004",
+      "topicNumber": 15,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué deben compartir varios agentes de conexión a Escritorio remoto para trabajar en alta disponibilidad?",
+      "options": [
+        "Una dirección MAC",
+        "Una base de datos SQL",
+        "Un disco de arranque"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "En ella guardan las sesiones. Si cae un agente, otro puede devolver a cada usuario a la suya.",
+      "source": "Microsoft Learn, «Configuración del Agente de conexión a Escritorio remoto para alta disponibilidad»",
+      "reference": "Requisitos previos",
+      "tags": [
+        "requisitos de disponibilidad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T16-0004",
+      "topicNumber": 16,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "En PostgreSQL, ¿en qué se diferencia CREATE USER de CREATE ROLE?",
+      "options": [
+        "En que el rol creado es superusuario",
+        "En que el rol creado no admite permisos",
+        "En que el rol creado puede iniciar sesión"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "CREATE USER aplica LOGIN por defecto y CREATE ROLE, NOLOGIN. Los roles sin LOGIN se usan como grupos de permisos.",
+      "source": "PostgreSQL, documentación de CREATE ROLE",
+      "reference": "Parámetros LOGIN y NOLOGIN",
+      "tags": [
+        "usuarios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T16-0005",
+      "topicNumber": 16,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué genera pg_dump?",
+      "options": [
+        "Una copia lógica y coherente de una base",
+        "Una copia de los archivos de datos del servidor",
+        "Una copia continua de cada cambio"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Es un volcado con las órdenes para recrear la base tal como estaba al empezar. No bloquea a quienes la están usando.",
+      "source": "PostgreSQL, «SQL Dump»",
+      "reference": "Introducción",
+      "tags": [
+        "copias de seguridad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T16-0006",
+      "topicNumber": 16,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "A las 11:00 se borra por error una tabla de PostgreSQL. ¿Qué permite dejar la base como estaba a las 10:59?",
+      "options": [
+        "El pg_dump de la noche anterior",
+        "Una copia base y los WAL archivados",
+        "Una réplica que copia cada cambio al momento"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Se restaura la copia base y se repiten los cambios hasta la hora elegida. El volcado deja la base como estaba anoche, y la réplica también ha borrado la tabla.",
+      "source": "PostgreSQL, «Continuous Archiving and Point-in-Time Recovery»",
+      "reference": "Introducción",
+      "tags": [
+        "recuperación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T18-0003",
+      "topicNumber": 18,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Por qué conviene tener una copia de seguridad sin conexión a la red?",
+      "options": [
+        "Se restaura más deprisa que las demás",
+        "Ocupa menos espacio que las demás",
+        "El ransomware no puede llegar hasta ella"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Muchos programas de ransomware buscan las copias accesibles para borrarlas o cifrarlas antes de pedir el rescate.",
+      "source": "CISA, «#StopRansomware Guide»",
+      "reference": "Parte 1, preparación",
+      "tags": [
+        "protección frente a borrado o ransomware",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T18-0004",
+      "topicNumber": 18,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué garantiza un almacenamiento inmutable (WORM) durante el plazo fijado?",
+      "options": [
+        "Que nadie puede cambiar ni borrar la copia",
+        "Que la copia se actualiza con cada cambio",
+        "Que solo un administrador puede borrarla"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "WORM significa escribir una vez y leer muchas. Ni siquiera un administrador puede eliminar los datos antes de que venza el plazo.",
+      "source": "Microsoft Learn, «Almacenamiento inmutable para blobs»",
+      "reference": "Introducción",
+      "tags": [
+        "protección frente a borrado o ransomware",
+        "retención",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T18-0005",
+      "topicNumber": 18,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENS, ¿de qué depende la frecuencia con que se prueban las restauraciones?",
+      "options": [
+        "De lo que ocupen las copias",
+        "De lo críticos que sean los datos",
+        "De los usuarios que tenga el sistema"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "También depende del impacto de no tener los datos disponibles. Probar la restauración es obligatorio a partir del nivel MEDIO.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.info.6, refuerzo R1",
+      "tags": [
+        "pruebas de restauración",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T18-0006",
+      "topicNumber": 18,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENS, ¿dónde se fijan la periodicidad y el plazo de retención de las copias de seguridad?",
+      "options": [
+        "En el propio real decreto",
+        "En una guía técnica del fabricante",
+        "En la normativa interna de la organización"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El ENS obliga a hacer copias, pero deja a cada entidad decidir cada cuánto y durante cuánto tiempo.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.info.6.1",
+      "tags": [
+        "retención",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T19-0002",
+      "topicNumber": 19,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENS, ¿qué debe hacer el control de acceso a la sala de servidores?",
+      "options": [
+        "Identificar a cada persona y anotar su paso",
+        "Grabar la sala en vídeo de forma continua",
+        "Exigir que siempre haya un vigilante dentro"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Se registran las entradas y las salidas. Otra medida pide registrar también los equipos que entran o salen.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.if.2",
+      "tags": [
+        "seguridad física",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T19-0003",
+      "topicNumber": 19,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué condiciones ambientales pide el ENS asegurar en los locales donde hay sistemas?",
+      "options": [
+        "Luz y ruido",
+        "Temperatura y humedad",
+        "Presión y ventilación"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Con calor los equipos fallan, y una humedad inadecuada causa condensación o descargas. Se vigilan con sensores que avisan al salirse del margen.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.if.3.1",
+      "tags": [
+        "climatización",
+        "monitorización ambiental",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T20-0002",
+      "topicNumber": 20,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En Microsoft 365, ¿qué licencia necesita un buzón compartido que ocupa 20 GB?",
+      "options": [
+        "Una de Exchange Online Plan 1",
+        "Una de Exchange Online Plan 2",
+        "Ninguna"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Hasta 50 GB no hace falta asignarle licencia. Quienes lo abren sí necesitan la suya, y entran con su propia cuenta.",
+      "source": "Microsoft Learn, «Acerca de los buzones compartidos»",
+      "reference": "Límites de almacenamiento y licencias",
+      "tags": [
+        "gestión de cuentas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T21-0002",
+      "topicNumber": 21,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Para qué sirve el protocolo OCSP?",
+      "options": [
+        "Para consultar si un certificado está revocado",
+        "Para renovar un certificado antes de que caduque",
+        "Para pedir un certificado a una autoridad"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Responde sobre un certificado concreto, sin tener que descargar la lista completa de revocados (CRL).",
+      "source": "RFC 6960, OCSP (IETF)",
+      "reference": "Resumen y apartado 1",
+      "tags": [
+        "certificados",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T21-0003",
+      "topicNumber": 21,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Un servidor Apache no arranca tras cambiar su configuración. ¿Qué archivo conviene mirar primero?",
+      "options": [
+        "El registro de accesos",
+        "El registro de errores",
+        "El archivo .htaccess"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Ahí anota Apache los fallos de arranque y de funcionamiento. El de accesos solo recoge las peticiones que recibe.",
+      "source": "Apache HTTP Server 2.4, «Log Files»",
+      "reference": "Error Log",
+      "tags": [
+        "registros",
+        "diagnóstico",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T23-0002",
+      "topicNumber": 23,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cuál de estas medidas es de seguridad física?",
+      "options": [
+        "Pedir contraseña para entrar en un servidor",
+        "Cerrar los puertos que no se usan",
+        "Cerrar con llave la sala de servidores"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La seguridad física protege los locales y los equipos. Las otras dos medidas son lógicas.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Artículo 9.2 y anexo II, medida mp.if.1",
+      "tags": [
+        "seguridad física",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T23-0003",
+      "topicNumber": 23,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cuál de estas medidas es de seguridad lógica?",
+      "options": [
+        "Cifrar el disco de un portátil",
+        "Atar un portátil con un cable de seguridad",
+        "Guardar un portátil en un armario cerrado"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Las medidas lógicas protegen los datos con programas y configuración. El cable y el armario protegen el aparato.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Artículo 9.2 y anexo II, medida mp.eq.3",
+      "tags": [
+        "lógica",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T24-0002",
+      "topicNumber": 24,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Alguien sin autorización cambia el importe de una factura en la aplicación de contabilidad. ¿Qué dimensión de la seguridad falla?",
+      "options": [
+        "La disponibilidad",
+        "La integridad",
+        "La confidencialidad"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "La integridad consiste en que la información no se altere de manera no autorizada.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo IV, glosario",
+      "tags": [
+        "integridad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T24-0003",
+      "topicNumber": 24,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Un ataque deja la sede electrónica sin responder durante una mañana. ¿Qué dimensión de la seguridad falla?",
+      "options": [
+        "La integridad",
+        "La autenticidad",
+        "La disponibilidad"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La disponibilidad consiste en que quien está autorizado pueda acceder cuando lo necesita.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo IV, glosario",
+      "tags": [
+        "disponibilidad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T24-0004",
+      "topicNumber": 24,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Un listado de ayudas sociales se envía por error a una persona ajena. ¿Qué dimensión de la seguridad falla?",
+      "options": [
+        "La confidencialidad",
+        "La trazabilidad",
+        "La disponibilidad"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "La confidencialidad consiste en no revelar la información a quien no está autorizado.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo IV, glosario",
+      "tags": [
+        "confidencialidad",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T25-0002",
+      "topicNumber": 25,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué evita el secreto hacia delante (forward secrecy) de TLS 1.3?",
+      "options": [
+        "Conectarse a un servidor cuyo certificado ya ha caducado",
+        "Descifrar sesiones pasadas si se roba la clave del servidor",
+        "Repetir la negociación cuando el cliente cambia de red"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Cada sesión usa claves temporales que no se pueden deducir de la clave del certificado. TLS 1.3 eliminó el intercambio con RSA estático, que no lo ofrecía.",
+      "source": "RFC 8446, TLS 1.3 (IETF)",
+      "reference": "Apartado 1.2",
+      "tags": [
+        "comunicaciones protegidas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T26-0002",
+      "topicNumber": 26,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cómo conviene dar acceso desde fuera al escritorio remoto de los servidores?",
+      "options": [
+        "Con el puerto 3389 abierto a Internet",
+        "Con otro puerto en lugar del 3389",
+        "Con una VPN y doble factor"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Un escritorio remoto expuesto es una de las vías de entrada más usadas por el ransomware. Cambiar el puerto solo lo esconde.",
+      "source": "CISA, «#StopRansomware Guide»",
+      "reference": "Parte 1, vulnerabilidades expuestas a Internet",
+      "tags": [
+        "acceso remoto seguro",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T27-0002",
+      "topicNumber": 27,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Según el ENS, ¿qué debe hacer un puesto de trabajo tras un tiempo sin actividad?",
+      "options": [
+        "Bloquearse y volver a pedir la autenticación",
+        "Apagarse para ahorrar energía",
+        "Cerrar los documentos sin guardar"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Se exige desde el nivel MEDIO de autenticidad. En el ALTO, pasado más tiempo, también se cierran las sesiones.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.eq.2",
+      "tags": [
+        "bloqueo",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T27-0003",
+      "topicNumber": 27,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En un sistema de categoría MEDIA, ¿qué exige el ENS antes de poner en producción una versión con parches?",
+      "options": [
+        "Instalarla antes en un puesto cualquiera",
+        "Probarla en un entorno controlado",
+        "Esperar a que salga la versión siguiente"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Se comprueba que funciona y que no empeora la seguridad. En la categoría ALTA se prevé además cómo deshacer el cambio.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida op.exp.4, refuerzo R1",
+      "tags": [
+        "actualizaciones",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T27-0004",
+      "topicNumber": 27,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿En qué consiste la medida del ENS «puesto de trabajo despejado»?",
+      "options": [
+        "En tener abierto un solo programa",
+        "En tener el escritorio de Windows sin iconos",
+        "En tener a la vista solo lo necesario"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Evita que otras personas lean papeles o se lleven soportes. A partir de la categoría MEDIA, el material se guarda bajo llave.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.eq.1",
+      "tags": [
+        "uso seguro",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0003",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Un ayuntamiento contrata un seguro contra ciberataques. Según MAGERIT, ¿qué hace con el riesgo?",
+      "options": [
+        "Compartirlo",
+        "Eliminarlo",
+        "Mitigarlo"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Compartir, o transferir, es repartir las consecuencias con un tercero. Mitigar es reducir la probabilidad o el impacto con salvaguardas.",
+      "source": "MAGERIT versión 3, Libro I: Método",
+      "reference": "Apartado 4.1.9",
+      "tags": [
+        "tratamiento",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0004",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el NIST SP 800-61 Rev. 2, ¿qué fase sigue a la detección y el análisis de un incidente?",
+      "options": [
+        "Preparación del equipo de respuesta",
+        "Contención, erradicación y recuperación",
+        "Revisión de las lecciones aprendidas"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "El ciclo es preparación; detección y análisis; contención, erradicación y recuperación; y actividad posterior.",
+      "source": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "reference": "Apartado 3, figura 3-1",
+      "tags": [
+        "respuesta",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0005",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué hace un detector de intrusiones basado en firmas?",
+      "options": [
+        "Compara la actividad con la habitual",
+        "Compara la actividad con la de otras redes",
+        "Compara la actividad con ataques conocidos"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Acierta con lo conocido, pero se le escapan los ataques nuevos. El que compara con lo habitual es el basado en anomalías.",
+      "source": "NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems",
+      "reference": "Apartado 2.3",
+      "tags": [
+        "detección",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0006",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué actuación corresponde a la erradicación, y no a la recuperación, tras un incidente?",
+      "options": [
+        "Eliminar el malware y anular las cuentas robadas",
+        "Restaurar los datos desde una copia limpia",
+        "Comprobar que los servicios funcionan con normalidad"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Primero se quita la causa y después se devuelven los sistemas a su funcionamiento normal.",
+      "source": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "reference": "Apartado 3.3.4",
+      "tags": [
+        "recuperación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0007",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENS, ¿a quién notifica un ayuntamiento un incidente con impacto significativo en la seguridad?",
+      "options": [
+        "Al Instituto Nacional de Ciberseguridad",
+        "Al Centro Criptológico Nacional",
+        "A la Diputación Provincial"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Lo atiende su equipo CCN-CERT. El INCIBE-CERT atiende a empresas y ciudadanía. Si hay datos personales afectados, se avisa aparte a la autoridad de protección de datos.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Artículo 33",
+      "tags": [
+        "respuesta",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T28-0008",
+      "topicNumber": 28,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿En qué plazo, a ser posible, se notifica una brecha de datos personales a la autoridad de control?",
+      "options": [
+        "24 horas",
+        "10 días hábiles",
+        "72 horas"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Cuenta desde que se tiene constancia de la brecha. No hace falta si es improbable que suponga un riesgo para las personas.",
+      "source": "Reglamento (UE) 2016/679, General de Protección de Datos",
+      "reference": "Artículo 33.1",
+      "tags": [
+        "respuesta",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T30-0002",
+      "topicNumber": 30,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENS, ¿qué debe incluir, entre otros datos, cada anotación del registro de auditoría?",
+      "options": [
+        "El usuario, la fecha y el resultado",
+        "El usuario, su contraseña y el equipo",
+        "El usuario, su puesto y su horario"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "También la información afectada y el tipo de evento. Las contraseñas no deben aparecer nunca en un registro.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida op.exp.8.1",
+      "tags": [
+        "logs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T30-0003",
+      "topicNumber": 30,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Por qué se sincronizan los relojes de los equipos que generan registros?",
+      "options": [
+        "Para que los registros ocupen menos",
+        "Para poder relacionar sus eventos",
+        "Para cifrar el envío al servidor central"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Si cada equipo marca una hora distinta, no se puede reconstruir en qué orden ocurrió un ataque.",
+      "source": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "reference": "Resumen ejecutivo y apartado 2.3",
+      "tags": [
+        "logs",
+        "correlación de eventos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T30-0004",
+      "topicNumber": 30,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "Según el refuerzo R3 del ENS, ¿dónde se indica cuánto tiempo se retienen los registros de actividad?",
+      "options": [
+        "En el contrato con el proveedor de red",
+        "En el propio real decreto, con un plazo único",
+        "En la documentación de seguridad del sistema"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El ENS no fija un plazo: cada entidad lo decide, junto con los eventos que se auditan. El refuerzo se aplica desde el nivel MEDIO.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida op.exp.8, refuerzo R3",
+      "tags": [
+        "logs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T30-0005",
+      "topicNumber": 30,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué hace un sistema de gestión de registros cuando los normaliza?",
+      "options": [
+        "Pasar sus campos a un formato común",
+        "Borrar las anotaciones repetidas",
+        "Comprimir los archivos más antiguos"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Por ejemplo, escribir todas las fechas igual. Sin eso es difícil comparar registros de fabricantes distintos.",
+      "source": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "reference": "Apartado 3.2",
+      "tags": [
+        "SIEM",
+        "logs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T32-0003",
+      "topicNumber": 32,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "Según el ENS, ¿qué debe identificar un plan de continuidad?",
+      "options": [
+        "Proveedores, precios y plazos de entrega",
+        "Funciones, responsabilidades y actividades",
+        "Usuarios, equipos y licencias instaladas"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "También prevé los medios alternativos y la formación de las personas afectadas. Se exige cuando la disponibilidad es de nivel ALTO.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida op.cont.2",
+      "tags": [
+        "planes de contingencia",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T32-0004",
+      "topicNumber": 32,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué tipo de centro alternativo permite reanudar antes el servicio?",
+      "options": [
+        "El templado (warm site)",
+        "El frío (cold site)",
+        "El caliente (hot site)"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El caliente ya tiene los equipos y el personal. El frío solo ofrece el local, con electricidad y comunicaciones. Cuanto más rápido, más caro.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide",
+      "reference": "Apartado 3.4.3",
+      "tags": [
+        "recuperación ante desastres",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T32-0005",
+      "topicNumber": 32,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿En qué consiste un ejercicio de mesa (tabletop) de un plan de contingencia?",
+      "options": [
+        "En debatir en grupo la respuesta a un supuesto",
+        "En trasladar los sistemas al centro alternativo",
+        "En cortar la corriente para medir la reacción"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Repasa funciones y decisiones sin tocar los sistemas. En un ejercicio funcional, el personal sí ejecuta sus tareas.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide",
+      "reference": "Apartado 3.5.3",
+      "tags": [
+        "pruebas",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T34-0002",
+      "topicNumber": 34,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En ITIL, ¿qué es un error conocido?",
+      "options": [
+        "Una incidencia que varios usuarios han comunicado a la vez",
+        "Un problema con causa y solución temporal documentadas",
+        "Un fallo que el fabricante ha corregido en otra versión"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Se anota en una base de errores conocidos. Si el fallo se repite, se aplica la solución temporal sin volver a investigar.",
+      "source": "Atlassian, «Gestión de problemas»",
+      "reference": "Proceso de gestión de problemas",
+      "tags": [
+        "documentación de soluciones",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T34-0003",
+      "topicNumber": 34,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Para qué se escribe la solución de una incidencia en la base de conocimientos?",
+      "options": [
+        "Para poder cerrar la incidencia",
+        "Para cumplir el plazo de resolución",
+        "Para resolver antes los casos iguales"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "La pueden consultar los técnicos y también los usuarios, que a veces lo resuelven sin abrir otra incidencia.",
+      "source": "Atlassian, «¿Qué es una base de conocimientos?»",
+      "reference": "Definición y ventajas",
+      "tags": [
+        "documentación de soluciones",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T35-0002",
+      "topicNumber": 35,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "Una empleada pide que le instalen un programa que necesita. ¿Cómo se registra según ITIL?",
+      "options": [
+        "Como una petición de servicio",
+        "Como una incidencia",
+        "Como un problema"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Pide algo nuevo; no se ha interrumpido nada. Las peticiones suelen ser de poco riesgo y seguir pasos ya definidos.",
+      "source": "Atlassian, «Gestión de solicitudes de servicio»",
+      "reference": "Solicitudes frente a incidentes",
+      "tags": [
+        "peticiones",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T35-0003",
+      "topicNumber": 35,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué caracteriza a un cambio estándar en ITIL?",
+      "options": [
+        "Tiene mucho riesgo y lo aprueba un comité",
+        "Tiene poco riesgo y está aprobado de antemano",
+        "Se hace de inmediato para resolver una caída"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Es un cambio habitual, con un procedimiento conocido, como sustituir un equipo por otro idéntico. El que resuelve una caída es urgente.",
+      "source": "Atlassian, «Gestión de cambios»",
+      "reference": "Tipos de cambios",
+      "tags": [
+        "cambios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T35-0004",
+      "topicNumber": 35,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Qué recoge el catálogo de servicios del departamento de informática?",
+      "options": [
+        "Los equipos que tiene y dónde están",
+        "Los fallos conocidos y cómo resolverlos",
+        "Los servicios que ofrece y cómo pedirlos"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Los equipos figuran en el inventario, y los fallos conocidos, en la base de conocimientos.",
+      "source": "Atlassian, «Catálogo de servicios de TI»",
+      "reference": "Definición",
+      "tags": [
+        "catálogo de servicios",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T35-0005",
+      "topicNumber": 35,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué fija un acuerdo de nivel de servicio (SLA)?",
+      "options": [
+        "Los objetivos que debe cumplir el servicio",
+        "Los pasos para resolver cada incidencia",
+        "Los permisos de cada usuario del servicio"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Son compromisos medibles, como un tiempo máximo de respuesta. También dice qué pasa si no se cumplen.",
+      "source": "Atlassian, «¿Qué es un SLA?»",
+      "reference": "Definición y componentes",
+      "tags": [
+        "niveles de servicio",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T36-0002",
+      "topicNumber": 36,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "En un contrato público de suministro de ordenadores, ¿desde cuándo cuenta el plazo de garantía?",
+      "options": [
+        "Desde la firma del contrato",
+        "Desde la recepción o conformidad",
+        "Desde el pago de la factura"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Por eso conviene revisar los equipos antes de dar la conformidad y anotar esa fecha en el inventario.",
+      "source": "Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público",
+      "reference": "Artículo 210.3",
+      "tags": [
+        "garantías",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T36-0003",
+      "topicNumber": 36,
+      "type": "theoretical",
+      "difficulty": "easy",
+      "statement": "¿Cuándo terminó el soporte de Windows 10 Pro?",
+      "options": [
+        "El 14 de enero de 2025",
+        "El 31 de diciembre de 2025",
+        "El 14 de octubre de 2025"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Sin soporte no hay parches gratuitos de seguridad, un motivo para renovar los equipos que no admiten Windows 11.",
+      "source": "Microsoft Learn, «Windows 10 Home y Pro, ciclo de vida»",
+      "reference": "Fechas de soporte",
+      "tags": [
+        "renovación",
+        "software",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T36-0004",
+      "topicNumber": 36,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Qué exige el ENS para los ordenadores portátiles de una entidad?",
+      "options": [
+        "Un inventario con el responsable de cada uno",
+        "Una revisión semanal en el taller",
+        "Un número de teléfono asociado a cada uno"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "También un control regular de que siguen en manos de esa persona y un procedimiento para avisar si se pierden.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida mp.eq.3.1",
+      "tags": [
+        "asignación",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T37-0002",
+      "topicNumber": 37,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cuáles son los cuatro principios de las pautas WCAG?",
+      "options": [
+        "Perceptible, navegable, adaptable y seguro",
+        "Perceptible, operable, comprensible y robusto",
+        "Legible, operable, compatible y rápido"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Robusto significa que el contenido funciona con distintos navegadores y con productos de apoyo, como los lectores de pantalla.",
+      "source": "W3C, «Principios de accesibilidad»",
+      "reference": "Principios",
+      "tags": [
+        "principios de accesibilidad aplicables a webs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T37-0003",
+      "topicNumber": 37,
+      "type": "theoretical",
+      "difficulty": "hard",
+      "statement": "¿Qué contraste mínimo pide el nivel AA de las WCAG 2.1 para el texto de tamaño normal?",
+      "options": [
+        "3:1",
+        "7:1",
+        "4,5:1"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El 3:1 vale para el texto grande. El 7:1 es la exigencia del nivel AAA.",
+      "source": "W3C, Web Content Accessibility Guidelines (WCAG) 2.1",
+      "reference": "Criterio 1.4.3",
+      "tags": [
+        "principios de accesibilidad aplicables a webs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T37-0004",
+      "topicNumber": 37,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Cada cuánto se actualiza, como mínimo, la declaración de accesibilidad de una web o aplicación móvil pública?",
+      "options": [
+        "Una vez al año",
+        "Cada dos años",
+        "Cada cuatro años"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "También cada vez que se hace una revisión de accesibilidad. En las webs se enlaza desde todas las páginas.",
+      "source": "Real Decreto 1112/2018, sobre accesibilidad de los sitios web y aplicaciones móviles del sector público",
+      "reference": "Artículo 15.1",
+      "tags": [
+        "aplicaciones",
+        "principios de accesibilidad aplicables a webs",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T37-0005",
+      "topicNumber": 37,
+      "type": "theoretical",
+      "difficulty": "medium",
+      "statement": "¿Quién está obligado a hacer sus trámites con el ayuntamiento por medios electrónicos?",
+      "options": [
+        "Una persona jubilada",
+        "Una asociación de vecinos",
+        "Una persona en paro"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Las personas jurídicas están obligadas. Las personas físicas eligen, en general, así que hay que mantener la atención presencial.",
+      "source": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común",
+      "reference": "Artículo 14",
+      "tags": [
+        "trámites públicos",
+        "muestra"
+      ]
+    },
+    {
+      "externalId": "SAMPLE-T35-0006",
+      "topicNumber": 35,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nUrbanismo reclama porque pidió el alta hace dos días. ¿Dónde se comprueba en cuánto tiempo se comprometió informática a hacerla?",
+      "options": [
+        "En la base de datos de errores conocidos",
+        "En el inventario de equipos",
+        "En el acuerdo de nivel de servicio"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El SLA fija los plazos de cada servicio. El inventario dice qué equipos hay y quién los tiene.",
+      "source": "Atlassian, «¿Qué es un SLA?»",
+      "reference": "Definición y componentes",
+      "tags": [
+        "niveles de servicio",
+        "peticiones",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 1
+    },
+    {
+      "externalId": "SAMPLE-T01-0003",
+      "topicNumber": 1,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nEl portátil del almacén tiene 8 GB de memoria, 256 GB de disco, UEFI con arranque seguro y TPM 1.2. ¿Cumple los requisitos de Windows 11?",
+      "options": [
+        "No, porque pide TPM 2.0",
+        "No, porque pide 16 GB de memoria",
+        "Sí, los cumple todos"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Windows 11 pide al menos 4 GB de memoria, 64 GB de disco, UEFI con arranque seguro y TPM 2.0, además de un procesador compatible.",
+      "source": "Microsoft Learn, «Requisitos de Windows 11»",
+      "reference": "Requisitos de hardware",
+      "tags": [
+        "estaciones de trabajo",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 2
+    },
+    {
+      "externalId": "SAMPLE-T02-0005",
+      "topicNumber": 2,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nSe usa otro portátil. Quieres copiar en él la imagen de un equipo ya preparado. ¿Qué hay que ejecutar en ese equipo antes de capturar la imagen?",
+      "options": [
+        "DISM, con la opción RestoreHealth",
+        "Sysprep, con la opción de generalizar",
+        "sfc, con la opción scannow"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Generalizar quita lo que es propio de cada equipo, como el SID y los controladores. DISM y sfc reparan archivos del sistema.",
+      "source": "Microsoft Learn, «Generalización de una instalación de Windows con Sysprep»",
+      "reference": "Introducción",
+      "tags": [
+        "instalación",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 3
+    },
+    {
+      "externalId": "SAMPLE-T06-0006",
+      "topicNumber": 6,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nEl portátil ya está en el dominio, pero no recibe las directivas de equipo de Urbanismo. ¿Qué compruebas primero?",
+      "options": [
+        "En qué grupo está la administrativa",
+        "En qué servidor está su carpeta personal",
+        "En qué unidad organizativa está su cuenta"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Las directivas se vinculan al sitio, al dominio o a la unidad organizativa. Un equipo recién unido suele quedar en el contenedor Computers.",
+      "source": "Microsoft Learn, «Group Policy processing»",
+      "reference": "Orden de procesamiento",
+      "tags": [
+        "políticas de grupo",
+        "unidades organizativas",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 4
+    },
+    {
+      "externalId": "SAMPLE-T04-0007",
+      "topicNumber": 4,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nLa administrativa debe poder modificar los archivos de la carpeta compartida de Urbanismo. ¿Cómo le das el permiso?",
+      "options": [
+        "Añadiéndola al grupo de Urbanismo",
+        "Añadiendo su cuenta a los permisos de la carpeta",
+        "Añadiéndola al grupo de administradores"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Los permisos se asignan una vez al grupo. Así basta con cambiar quién pertenece a él cuando alguien llega o se va.",
+      "source": "Microsoft Learn, «Grupos de seguridad de Active Directory»",
+      "reference": "Grupos de seguridad",
+      "tags": [
+        "permisos",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 5
+    },
+    {
+      "externalId": "SAMPLE-T27-0005",
+      "topicNumber": 27,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nTodos los portátiles del ayuntamiento tienen la misma contraseña de administrador local. ¿Qué herramienta da a cada uno la suya y la va cambiando?",
+      "options": [
+        "AppLocker",
+        "Windows LAPS",
+        "BitLocker"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "LAPS la guarda en el directorio para que la consulte quien esté autorizado. AppLocker controla qué programas se ejecutan y BitLocker cifra el disco.",
+      "source": "Microsoft Learn, «Resumen de Windows LAPS»",
+      "reference": "Introducción",
+      "tags": [
+        "privilegios",
+        "herramientas de protección",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 6
+    },
+    {
+      "externalId": "SAMPLE-T29-0008",
+      "topicNumber": 29,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nLa persona a la que sustituye ha dejado el ayuntamiento. ¿Qué pide el ENS que se haga con sus credenciales?",
+      "options": [
+        "Pasárselas a quien la sustituye",
+        "Mantenerlas activas hasta la siguiente auditoría",
+        "Inhabilitarlas al terminar su relación"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Si dos personas usan la misma cuenta, no se puede saber quién hizo cada cosa. La nueva administrativa recibe unas credenciales propias.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida op.acc.6.6",
+      "tags": [
+        "medidas",
+        "responsabilidades",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 7
+    },
+    {
+      "externalId": "SAMPLE-T20-0003",
+      "topicNumber": 20,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nTiene que leer y contestar el correo de la dirección compartida del área. ¿Cómo se lo preparas en Microsoft 365?",
+      "options": [
+        "Dándole permisos sobre ese buzón",
+        "Dándole la contraseña de ese buzón",
+        "Reenviando a su buzón todo lo que llegue"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Entra con su propia cuenta y puede enviar como el buzón o en su nombre. Con el reenvío no contestaría desde la dirección del área.",
+      "source": "Microsoft Learn, «Acerca de los buzones compartidos»",
+      "reference": "Introducción",
+      "tags": [
+        "gestión de cuentas",
+        "configuración",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 8
+    },
+    {
+      "externalId": "SAMPLE-T15-0005",
+      "topicNumber": 15,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nDesde casa usa un escritorio virtual no persistente. Cada día pierde la firma del correo y sus ajustes. ¿Qué hay que añadir?",
+      "options": [
+        "Más memoria en el escritorio virtual",
+        "Un perfil guardado fuera del escritorio",
+        "Un segundo agente de conexión"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Al cerrar la sesión, ese escritorio vuelve a su imagen inicial. Con FSLogix, el perfil está en la red y se monta en cada inicio.",
+      "source": "Microsoft Learn, «¿Qué es FSLogix?»",
+      "reference": "Introducción",
+      "tags": [
+        "perfiles",
+        "escritorios virtuales",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 9
+    },
+    {
+      "externalId": "SAMPLE-T33-0006",
+      "topicNumber": 33,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Alta de un puesto en Urbanismo\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El lunes se incorpora una administrativa a Urbanismo. Hay que prepararle un portátil del almacén, su cuenta en el dominio de Active Directory y el acceso a los archivos y al correo del área. Trabajará dos días a la semana desde casa. El sistema de gestión de expedientes es de categoría MEDIA en el ENS.\n\nEscanea una solicitud en papel e incorpora la copia electrónica auténtica al expediente. ¿Qué metadato indica que el documento procede de un papel?",
+      "options": [
+        "El identificador del documento",
+        "El tipo documental",
+        "El estado de elaboración"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Entre sus valores está «copia electrónica auténtica de documento papel». El tipo documental dice si es una solicitud, un acta, etc., y el identificador distingue cada documento.",
+      "source": "Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)",
+      "reference": "Anexo I",
+      "tags": [
+        "metadatos",
+        "documentos",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Alta de un puesto en Urbanismo",
+      "casePosition": 10
+    },
+    {
+      "externalId": "SAMPLE-T12-0002",
+      "topicNumber": 12,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nEl servidor responde al ping. ¿Qué orden comprueba desde tu equipo si además acepta conexiones HTTPS?",
+      "options": [
+        "Test-NetConnection sede -Port 443",
+        "Test-NetConnection sede -TraceRoute",
+        "Resolve-DnsName sede"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "El ping solo indica que la máquina está encendida y se llega a ella. Con -Port se intenta abrir una conexión TCP en ese puerto.",
+      "source": "Microsoft Learn, «Test-NetConnection»",
+      "reference": "Descripción y parámetro -Port",
+      "tags": [
+        "diagnóstico de conectividad",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 1
+    },
+    {
+      "externalId": "SAMPLE-T21-0004",
+      "topicNumber": 21,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nEl navegador muestra «504 Gateway Timeout». ¿Qué indica?",
+      "options": [
+        "Que el navegador no encuentra la dirección IP del servidor",
+        "Que el proxy no recibe a tiempo la respuesta de la aplicación",
+        "Que el usuario no tiene permiso para abrir la página"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Apache está en marcha: es quien envía el error. El fallo está detrás, en la aplicación o en la base de datos. La falta de permiso sería un 403.",
+      "source": "RFC 9110, HTTP Semantics (IETF)",
+      "reference": "Apartado 15.6.5",
+      "tags": [
+        "proxy inverso",
+        "diagnóstico",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 2
+    },
+    {
+      "externalId": "SAMPLE-T05-0007",
+      "topicNumber": 5,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nLa partición /var está al 100 %. ¿Qué orden muestra cuánto ocupa cada una de sus carpetas?",
+      "options": [
+        "df -hT /var/log",
+        "ls -l /var",
+        "du -sh /var/*"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "df solo da el total de la partición. Con ls no se ve lo que hay dentro de cada carpeta.",
+      "source": "Manual de Linux, du(1)",
+      "reference": "Opciones -s y -h",
+      "tags": [
+        "sistemas de archivos",
+        "administración básica",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 3
+    },
+    {
+      "externalId": "SAMPLE-T30-0006",
+      "topicNumber": 30,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nLo que llena el disco son los registros de actividad, y un compañero propone borrarlos. ¿Qué dice el ENS en este nivel?",
+      "options": [
+        "Que solo puede eliminarlos personal autorizado",
+        "Que se pueden borrar si el servicio está caído",
+        "Que no se pueden borrar en ningún caso"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Lo prudente es llevarlos antes a otro disco. El tiempo que se guardan debe constar en la documentación de seguridad.",
+      "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
+      "reference": "Anexo II, medida op.exp.8, refuerzos R3 y R4",
+      "tags": [
+        "logs",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 4
+    },
+    {
+      "externalId": "SAMPLE-T16-0007",
+      "topicNumber": 16,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nCon espacio libre, PostgreSQL arranca y conserva las operaciones confirmadas antes del corte. ¿Por qué?",
+      "options": [
+        "Porque restaura el último volcado de pg_dump",
+        "Porque repite los cambios anotados en el WAL",
+        "Porque deshace los cambios de toda la mañana"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Cada cambio se anota en el WAL antes que en los archivos de datos. Al arrancar tras un corte, se repiten los posteriores al último punto de control.",
+      "source": "PostgreSQL, «Continuous Archiving and Point-in-Time Recovery»",
+      "reference": "Introducción",
+      "tags": [
+        "recuperación",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 5
+    },
+    {
+      "externalId": "SAMPLE-T30-0007",
+      "topicNumber": 30,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\n¿Qué habría permitido actuar antes de que se llenara el disco?",
+      "options": [
+        "Un registro más detallado de cada petición",
+        "Una copia de seguridad más frecuente",
+        "Una alerta al pasar de un porcentaje de uso"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Una herramienta como Zabbix compara cada medida con un umbral y avisa. Si el registro fuera más detallado, el disco se habría llenado antes.",
+      "source": "Zabbix, documentación, «Configuring a trigger»",
+      "reference": "Expresión del disparador",
+      "tags": [
+        "alertas",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 6
+    },
+    {
+      "externalId": "SAMPLE-T14-0006",
+      "topicNumber": 14,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nA media mañana se avería el servidor físico en el que está la máquina virtual. ¿Qué debe hacer el clúster?",
+      "options": [
+        "Arrancar la máquina en el otro servidor",
+        "Mover la máquina con una migración en vivo",
+        "Restaurar en el otro la copia de anoche"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Es la conmutación por error. La migración en vivo necesita que el servidor de origen siga funcionando.",
+      "source": "Microsoft Learn, «Clústeres de conmutación por error»",
+      "reference": "Introducción",
+      "tags": [
+        "alta disponibilidad",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 7
+    },
+    {
+      "externalId": "SAMPLE-T14-0007",
+      "topicNumber": 14,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nLa máquina no arranca en el otro servidor, porque su disco virtual está en el disco local del averiado. ¿Qué hay que cambiar?",
+      "options": [
+        "Dar más memoria al servidor que queda",
+        "Guardarlo en un volumen que vean los dos",
+        "Hacer una instantánea de la máquina cada noche"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "En Hyper-V se usan volúmenes compartidos de clúster (CSV), a los que acceden varios nodos a la vez.",
+      "source": "Microsoft Learn, «Clústeres de conmutación por error»",
+      "reference": "Volumen compartido de clúster",
+      "tags": [
+        "almacenamiento",
+        "alta disponibilidad",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 8
+    },
+    {
+      "externalId": "SAMPLE-T37-0006",
+      "topicNumber": 37,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nHoy termina el plazo de una convocatoria y la sede ha estado caída. ¿Qué puede hacer el ayuntamiento según la Ley 39/2015?",
+      "options": [
+        "Dar por presentadas todas las solicitudes",
+        "Exigir que se presenten en papel",
+        "Ampliar el plazo y publicarlo en la sede"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Puede ampliar los plazos que aún no han vencido. En la sede publica tanto la incidencia como la ampliación concreta.",
+      "source": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común",
+      "reference": "Artículo 32.4",
+      "tags": [
+        "trámites públicos",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 9
+    },
+    {
+      "externalId": "SAMPLE-T35-0007",
+      "topicNumber": 35,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Caída de la sede electrónica\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. A las 8:15 nadie puede entrar en la sede electrónica. Funciona en una máquina virtual con Debian, Apache como proxy inverso y PostgreSQL. La máquina está en uno de los dos servidores Hyper-V del ayuntamiento, que forman un clúster. El sistema tiene nivel MEDIO en la dimensión de trazabilidad del ENS.\n\nEl disco virtual se llevará a la cabina compartida el sábado, tras valorar el riesgo y pedir aprobación. ¿Qué tipo de cambio es en ITIL?",
+      "options": [
+        "Normal",
+        "Estándar",
+        "Urgente"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "No está aprobado de antemano, como los estándar, ni hay que hacerlo de inmediato, como los urgentes.",
+      "source": "Atlassian, «Gestión de cambios»",
+      "reference": "Tipos de cambios",
+      "tags": [
+        "cambios",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Caída de la sede electrónica",
+      "casePosition": 10
+    },
+    {
+      "externalId": "SAMPLE-T28-0009",
+      "topicNumber": 28,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\n¿Cómo frenas más deprisa la propagación?",
+      "options": [
+        "Pasando el antivirus en los equipos, uno por uno",
+        "Desconectando esas redes en los conmutadores",
+        "Cambiando la contraseña a cada usuario"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Con varios equipos o redes afectados, se corta en el conmutador. Apagar los equipos es la última opción, porque se pierden las pruebas de la memoria.",
+      "source": "CISA, «#StopRansomware Guide»",
+      "reference": "Parte 2, detección y análisis",
+      "tags": [
+        "respuesta",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 1
+    },
+    {
+      "externalId": "SAMPLE-T31-0007",
+      "topicNumber": 31,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nTodo empezó el miércoles, con un correo que fingía ser de Alcaldía. Se dirigía por su nombre a un empleado de Contratación y llevaba un adjunto. ¿Qué tipo de ataque es?",
+      "options": [
+        "Phishing por voz (vishing)",
+        "Redirección de DNS (pharming)",
+        "Phishing dirigido"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El phishing dirigido (spear phishing) se prepara para una persona o entidad concreta, y por eso convence más. El vishing se hace por teléfono.",
+      "source": "MITRE ATT&CK, técnica T1566, «Phishing»",
+      "reference": "Descripción",
+      "tags": [
+        "phishing",
+        "suplantación",
+        "adjuntos maliciosos",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 2
+    },
+    {
+      "externalId": "SAMPLE-T30-0008",
+      "topicNumber": 30,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nEl atacante borró los registros del servidor de archivos. ¿Dónde puedes consultar lo que ocurrió?",
+      "options": [
+        "En el servidor central de registros",
+        "En la papelera del propio servidor",
+        "En la caché DNS de los equipos"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Si cada equipo envía sus registros a otro servidor, borrar los locales no elimina la copia. Es una de las razones para centralizarlos.",
+      "source": "NIST SP 800-92, Guide to Computer Security Log Management",
+      "reference": "Apartados 2.3.2 y 3.1",
+      "tags": [
+        "logs",
+        "SIEM",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 3
+    },
+    {
+      "externalId": "SAMPLE-T38-0006",
+      "topicNumber": 38,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nSe confirma que han robado informes de Servicios Sociales, con un alto riesgo para las personas. Además de avisar a la autoridad de control, ¿a quién hay que informar?",
+      "options": [
+        "A la empresa que mantiene el servidor",
+        "A las personas afectadas",
+        "A todos los vecinos del municipio"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Con alto riesgo se les comunica sin dilación y en lenguaje sencillo. No hace falta si los datos estaban cifrados de forma que nadie pueda leerlos.",
+      "source": "Reglamento (UE) 2016/679, General de Protección de Datos",
+      "reference": "Artículo 34",
+      "tags": [
+        "compatibilidad con la protección de datos",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 4
+    },
+    {
+      "externalId": "SAMPLE-T18-0007",
+      "topicNumber": 18,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nLa copia diaria del NAS también está cifrada. ¿Desde qué copia restauras?",
+      "options": [
+        "Desde la del jueves, tras pagar el rescate",
+        "Desde la carpeta de archivos temporales",
+        "Desde la completa del domingo"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Es anterior a la entrada del malware y estaba desconectada. Se pierden los cambios desde el domingo: ese es el precio de una copia semanal.",
+      "source": "CISA, «#StopRansomware Guide»",
+      "reference": "Partes 1 y 2",
+      "tags": [
+        "protección frente a borrado o ransomware",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 5
+    },
+    {
+      "externalId": "SAMPLE-T14-0008",
+      "topicNumber": 14,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nLa máquina virtual tenía instantáneas, pero también están cifradas. ¿Qué error se cometió?",
+      "options": [
+        "Guardarlas en el mismo almacenamiento",
+        "Hacerlas mientras la máquina está encendida",
+        "Hacer más de una al día"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "Una instantánea no sustituye a una copia de seguridad: depende del disco original y cae con él. Al menos una copia debe estar en otro lugar.",
+      "source": "Microsoft Learn, «Uso de puntos de control de Hyper-V»",
+      "reference": "Tipos de puntos de control",
+      "tags": [
+        "instantáneas",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 6
+    },
+    {
+      "externalId": "SAMPLE-T28-0010",
+      "topicNumber": 28,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nAntes de volcar los datos, ¿qué haces con el servidor afectado?",
+      "options": [
+        "Borrar los archivos cifrados y reiniciarlo",
+        "Reinstalarlo desde una imagen limpia",
+        "Conectarlo a la red para que se actualice"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Puede quedar una puerta trasera aunque se borren los archivos. También se corrige el fallo por el que entraron y se cambian las contraseñas.",
+      "source": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
+      "reference": "Apartado 3.3.4",
+      "tags": [
+        "recuperación",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 7
+    },
+    {
+      "externalId": "SAMPLE-T32-0006",
+      "topicNumber": 32,
+      "type": "practical",
+      "difficulty": "medium",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nHay que restaurar varios sistemas. ¿En qué orden se hace?",
+      "options": [
+        "Según el tamaño de cada copia",
+        "Según el orden en que se cifraron",
+        "Según lo críticos que sean"
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "El orden se decide antes, con el análisis de impacto. Se cuentan también los sistemas de los que dependen, como el directorio o el DNS.",
+      "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide",
+      "reference": "Apartado 3.2.3",
+      "tags": [
+        "recuperación ante desastres",
+        "planes de contingencia",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 8
+    },
+    {
+      "externalId": "SAMPLE-T04-0008",
+      "topicNumber": 4,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nCopias los archivos restaurados al servidor nuevo con robocopy. ¿Qué opción conserva también los permisos NTFS?",
+      "options": [
+        "/SEC",
+        "/MIR",
+        "/E"
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "/SEC equivale a /COPY:DATS: datos, atributos, fechas y seguridad. /MIR deja el destino igual que el origen, borrando lo que sobre, y /E incluye las subcarpetas vacías.",
+      "source": "Microsoft Learn, «robocopy»",
+      "reference": "Opciones de copia",
+      "tags": [
+        "permisos",
+        "almacenamiento",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 9
+    },
+    {
+      "externalId": "SAMPLE-T38-0007",
+      "topicNumber": 38,
+      "type": "practical",
+      "difficulty": "hard",
+      "statement": "Supuesto: Restauración tras un ransomware\nTrabajas en el servicio de informática de un ayuntamiento de 24.000 habitantes. El viernes a las 7:50 varios usuarios no pueden abrir sus archivos y encuentran una nota que pide un rescate. Están cifrados el servidor de archivos, que es una máquina virtual, y ocho equipos de dos plantas. Hay una copia diaria en un NAS, siempre conectado, y una copia completa cada domingo que se guarda desconectada.\n\nUna empresa analizará los datos. Se le envían con un código en lugar del nombre, y el ayuntamiento guarda la lista que relaciona cada código con su persona. Para el ayuntamiento, ¿cómo quedan esos datos?",
+      "options": [
+        "Anonimizados: dejan de ser personales",
+        "Seudonimizados: siguen siendo personales",
+        "Cifrados: nadie puede leerlos"
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "Con la lista se puede volver a identificar a cada persona. Anonimizar exige que ya no sea posible.",
+      "source": "Reglamento (UE) 2016/679, General de Protección de Datos",
+      "reference": "Artículo 4.5 y considerando 26",
+      "tags": [
+        "anonimización",
+        "compatibilidad con la protección de datos",
+        "supuesto propio",
+        "muestra"
+      ],
+      "caseName": "Restauración tras un ransomware",
+      "casePosition": 10
     }
   ]
 }

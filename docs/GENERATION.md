@@ -93,7 +93,8 @@ the same model, which can repeat its own mistakes.
    quote** that supports the answer.
 3. The code looks for the quote in the text. If it is not there, the question is discarded.
 4. A second pass solves the question with the topic in front, without being told the answer. If it disagrees, or sees more
-   than one valid option, the question is discarded.
+   than one valid option, the question is discarded. So is one whose right option is much longer than
+   the rest, because it can be guessed.
 5. Existing checks apply: number of options, repeated content, length.
 
 After answering, the test shows the quote, the file and the page, and warns that an AI wrote the question. A button takes

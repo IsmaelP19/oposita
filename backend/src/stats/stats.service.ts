@@ -39,7 +39,7 @@ export interface TopicProgress {
 /** A practical case, with the user's progress on its active questions. */
 export interface CaseProgress {
   name: string;
-  /** Exam it comes from. */
+  /** Exam it comes from. Null if its questions cite different sources. */
   source: string | null;
   questionCount: number;
   newCount: number;
@@ -395,7 +395,7 @@ export class StatsService {
   ): Promise<CaseProgress[]> {
     return this.prisma.$queryRaw<CaseProgress[]>`
       SELECT q."caseName" AS name,
-             min(q.source) AS source,
+             CASE WHEN count(DISTINCT q.source) = 1 THEN min(q.source) END AS source,
              count(*)::int AS "questionCount",
              count(*) FILTER (WHERE coalesce(p.status, 'NEW') = 'NEW')::int AS "newCount",
              count(*) FILTER (WHERE p.status = 'FAILED')::int AS "failedCount"
