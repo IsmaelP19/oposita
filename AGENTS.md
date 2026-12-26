@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Oposita is a PWA to prepare multiple-choice exams for Spanish public-service positions. Angular client, NestJS API,
-PostgreSQL. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing how something works.
+PostgreSQL, and a generator that writes questions with Codex outside Docker. Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing how something works.
 
 ## Language
 
@@ -17,6 +17,9 @@ Use Node 24.15 or later. The database comes from `docker compose up -d db`.
 | `backend` | `npm run start:dev`, `npm test`, `npm run test:e2e`, `npm run lint`, `npm run typecheck`, `npm run build` |
 | `backend` | `npm run db:generate` after changing the schema or on a fresh clone |
 | `frontend` | `npm start`, `npm test`, `npm run build` |
+| `generator` | `npm start`, `npm test`. No dependencies |
+
+GitHub runs the same checks on every push to `main` (`.github/workflows/checks.yml`).
 
 Before finishing a change, run the tests, `lint`, `typecheck` and `build` of the side you touched. Run `test:e2e` too
 if you touched the API.
@@ -28,6 +31,8 @@ if you touched the API.
   routes expose answers to administrators only.
 - **Sessions are self-contained.** Read past results from `TestSessionQuestion`, never from `Question`.
 - **Correct on the server.** Exam marks come from `scoreExam` in `backend/src/exams/scoring.ts` and nowhere else.
+- **Do not trust the model.** Generated questions enter the bank only through `reviewQuestions` in
+  `backend/src/generation/review.ts`. No API keys: the generator uses the subscription of the computer.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.
 - **No opposition in the code.** Numbers such as 40, 10, 3 or 1/3 are data. Mairena appears only in `seed` and
   `seed-data`.
@@ -63,8 +68,10 @@ if you touched the API.
 | Limit | Places |
 | --- | --- |
 | Size of an import | `MAX_FILE_BYTES` (`import.page.ts`), JSON limit (`app.setup.ts`), `client_max_body_size` (`site.inc`) |
+| Size of study material | `MAX_FILE_BYTES` (`material.page.ts`), `MAX_UPLOAD_BYTES` (`read-body.ts`), nested `client_max_body_size` (`site.inc`) |
+| Generated questions | Schemas in `generator/prompts.mjs`, `generation.dto.ts` |
 | Import format | `import-validation.ts`, the example in `import.page.ts`, `README.md` |
 
 ## Out of scope for now
 
-AI features, payments, advanced gamification and social features. Do not add filler questions.
+The free local model for the generator, text recognition, other AI features, payments, advanced gamification and social features. Do not add filler questions.

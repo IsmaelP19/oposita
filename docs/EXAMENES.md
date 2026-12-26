@@ -1,12 +1,39 @@
 # Exámenes oficiales para practicar
 
 Selección para la bolsa de Técnico Informático del Ayuntamiento de Mairena del Alcor. Buscada el 25 de diciembre de
-2026. Todos los enlaces llevan a la web del organismo que hizo el examen.
+2026 y ampliada el 26. Todos los enlaces llevan a la web del organismo que hizo el examen.
 
-**No hay ningún examen publicado de esta misma plaza en Mairena.** Tampoco he encontrado otro con su mismo temario: los
-siguientes coinciden solo en parte, y la tabla del final dice en qué preguntas.
+**De esta misma bolsa no hay ningún examen publicado, pero sí de otra plaza de informática del mismo ayuntamiento:** es el
+primero de la lista. Ninguno tiene el mismo temario: coinciden solo en parte.
 
 ## Los que merece la pena hacer
+
+### 0. Ayuntamiento de Mairena del Alcor, Técnico/a Superior de Informática y Telecomunicaciones
+
+- **Fecha:** 16 de diciembre de 2025. Plaza fija, ya cubierta.
+- **Formato:** 90 preguntas (10 de reserva) con 4 opciones. Un fallo resta un tercio.
+- **Encaje:** el mismo ayuntamiento y reciente. Unas 36 preguntas entran en tu temario, según mi asignación (tabla
+  siguiente). Las 20 primeras, la 83, la 86 y la 89 son jurídicas.
+- **Rectificada:** la 69; la correcta es la D, no la B. No anularon ninguna.
+- **Aún no está en la app.** Falta contrastar las respuestas.
+- [Cuestionario y plantilla](https://www.mairenadelalcor.es/export/sites/mairenadelalcor/.galleries/Documentos-Ofertas-de-Empleo-2026/20251217_Otros_ACUERDO-1-CALIFICACION-PROVISIONAL-PRIMER-EJERCICIO-FASE-OPOSICION.pdf)
+  (la plantilla es la última página),
+  [rectificación](https://www.mairenadelalcor.es/export/sites/mairenadelalcor/.galleries/Documentos-Ofertas-de-Empleo-2026/20260116_Otros_ACUERDO-2-16012026-Resol-alegaciones-1-ejercicio_calificacion-definitiva_anuncio-apertura-de-sobre.pdf)
+  y [bases con su temario](https://www.mairenadelalcor.es/export/sites/mairenadelalcor/.galleries/documentos-ofertas-empleo/20250709_Otros_BOP-TELECO-SEVILLA-8-JULIO-2025-NUM-129.pdf)
+
+| Tema | Preguntas | Tema | Preguntas |
+| --- | --- | --- | --- |
+| 1. Arquitectura | 22 | 19. CPD | 41, 87 |
+| 5. GNU/Linux | 21 | 20. Correo | 26, 27 |
+| 6. Directorios | 46 | 21. Servidores web | 28, 52 |
+| 8. TCP/IP | 48, 85 | 23. Seguridad | 79 |
+| 9. Redes locales | 40, 45, 88 | 25. Criptografía | 78 |
+| 11. Wi-Fi | 43 | 26. Seguridad de redes | 44, 47 |
+| 12. WAN | 36 | 29. ENS | 35 |
+| 15. Escritorios virtuales | 23 | 31. Correo y fraude | 38 |
+| 16. Bases de datos | 53 | 33. Interoperabilidad | 34, 60, 67, 68, 70, 82 |
+| 17. Almacenamiento | 24 | 38. Información municipal | 31, 32, 33, 64 |
+| 18. Copias | 84 | | |
 
 ### 1. Ayuntamiento de Sevilla, Técnico/a Medio Analista Programador/a
 
@@ -65,11 +92,12 @@ siguientes coinciden solo en parte, y la tabla del final dice en qué preguntas.
 | Municipio | Resultado |
 | --- | --- |
 | Carmona | Examen de Técnico Auxiliar de Informática el 24 de junio de 2025: 60 preguntas y 5 de reserva, con 3 opciones. **Solo publicaron la [plantilla de respuestas](https://www.carmona.org/agenda/adjuntos/publicacion/2025627_000147031.pdf)**, sin el cuestionario, así que por sí sola no sirve. Sería el más valioso: puedes pedirlo a Recursos Humanos |
-| Alcalá de Guadaíra | Hubo procesos de informática en 2022 y 2023. No he podido abrir su portal de transparencia para ver si publicaron el examen |
+| Alcalá de Guadaíra | Procesos de informática en 2022 y 2023, y dos plazas en diciembre de 2025 que, según el buscador, son de promoción interna. No he localizado ningún examen |
+| El Viso del Alcor | [Bolsa de Técnico/a Auxiliar de Informática (C1)](https://bopsevilla.dipusevilla.es/export/sites/bop/.galleries/Documentos-Anuncios-en-PDF/firmado-1770940949798-final-32ac54b2.pdf), de febrero de 2026: solo concurso de méritos, sin examen |
 | Dos Hermanas | Convocó una plaza de Administrativo/a de Informática en 2026. No he encontrado el examen |
 | Mairena del Aljarafe | Anuncia una plaza de Técnico/a Superior Informático/a (oferta de 2024). No he encontrado el examen |
 | Utrera | Las convocatorias de informática localizadas son de 2007 y 2013, sin examen publicado |
-| El Viso del Alcor, La Rinconada, Tomares, San Juan de Aznalfarache | Nada de informática en las búsquedas |
+| La Rinconada, Tomares, San Juan de Aznalfarache | Nada de informática en las búsquedas |
 
 El Ayuntamiento de Sevilla tiene abierta otra convocatoria de
 [7 plazas de Técnico/a Superior Analista Informático](https://www.sevilla.org/servicios/empleo/servicio-de-recursos-humanos/convocatorias-oposiciones-concursos/ayuntamiento-de-sevilla/funcionario/acceso-libre/tecnico-a-superior-analista-informatico-a)
@@ -274,8 +302,9 @@ propias de la Junta) y estas, por dudosas:
 
 - **Parte práctica:** 96 de las 236 preguntas son prácticas, pero ningún supuesto está entero.
 - **Tema 22:** nada de PowerShell; solo Bash y cron.
-- **Tema 31:** phishing e ingeniería social, pero nada de SPF, DKIM ni DMARC como protección del correo.
-- **Tema 38:** solo una pregunta de reutilización de la información. El resto es protección de datos.
+- **Tema 31:** phishing e ingeniería social y una pregunta propia de DMARC, pero nada específico de SPF ni de DKIM.
+- **Tema 38:** nada de datos abiertos ni de reutilización. Cuatro preguntas son de protección de datos y una, de
+  anonimización.
 - **Tema 3:** una sola pregunta de gestión de parches (WSUS, que Microsoft ya no amplía).
 
 ### Cuidado con algunas respuestas
