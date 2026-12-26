@@ -33,8 +33,9 @@ const TITLES: Record<
   string
 > = {
   RANDOM: 'Test aleatorio',
-  REVIEW: 'Repaso de errores',
+  REVIEW: 'Repaso de hoy',
   BOOKMARKS: 'Favoritas',
+  INITIAL: 'Prueba inicial',
 };
 
 function isExpired(session: {
@@ -67,12 +68,25 @@ export class SessionsService {
     let questions;
     if (dto.mode === 'EXAM') {
       const exam = await this.picker.pickExam(
+        user.id,
         dto.oppositionId,
         dto.examConfigurationId,
       );
       ({ rules, questions } = exam);
     } else if (dto.mode === 'CASE') {
-      questions = await this.picker.pickCase(dto.oppositionId, dto.caseName!);
+      questions = await this.picker.pickCase(
+        user.id,
+        dto.oppositionId,
+        dto.caseName!,
+      );
+    } else if (dto.mode === 'INITIAL') {
+      questions = await this.picker.pickInitial(user.id, dto.oppositionId);
+    } else if (dto.mode === 'REVIEW') {
+      questions = await this.picker.pickReview(
+        user.id,
+        dto.oppositionId,
+        dto.questionCount!,
+      );
     } else {
       questions = await this.picker.pickPractice(user, dto);
     }

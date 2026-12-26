@@ -51,12 +51,47 @@ const QUICK_TEST_QUESTIONS = 10;
             <p class="mt-1.5 opacity-90">
               {{ test.title }}: {{ test.answeredCount }} de {{ test.totalQuestions }} respondidas.
             </p>
-            <a
-              [routerLink]="['/test', test.id]"
-              class="btn mt-5 w-full bg-white text-[#4a30bf] hover:bg-white/90 sm:w-auto"
-            >
-              Continuar
-            </a>
+            <div class="mt-5 flex flex-col gap-2 sm:flex-row">
+              <a
+                [routerLink]="['/test', test.id]"
+                class="btn w-full bg-white text-[#4a30bf] hover:bg-white/90 sm:w-auto"
+              >
+                Continuar
+              </a>
+              @if (!data.initialTestDone && test.mode !== 'INITIAL') {
+                <button
+                  type="button"
+                  class="btn w-full border border-white/50 enabled:hover:bg-white/10 sm:w-auto"
+                  [disabled]="study.starting()"
+                  (click)="initialTest()"
+                >
+                  Hacer la prueba inicial
+                </button>
+              }
+            </div>
+          } @else if (!data.initialTestDone && data.totals.questionCount > 0) {
+            <h2 class="text-2xl">Haz la prueba inicial</h2>
+            <p class="mt-1.5 opacity-90">
+              Una pregunta de cada tema, para ver por dónde te conviene empezar.
+            </p>
+            <div class="mt-5 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                class="btn w-full bg-white text-[#4a30bf] enabled:hover:bg-white/90 sm:w-auto"
+                [disabled]="study.starting()"
+                (click)="initialTest()"
+              >
+                {{ study.starting() ? 'Preparando…' : 'Empezar la prueba' }}
+              </button>
+              <button
+                type="button"
+                class="btn w-full border border-white/50 enabled:hover:bg-white/10 sm:w-auto"
+                [disabled]="study.starting()"
+                (click)="quickTest()"
+              >
+                Prefiero un test rápido
+              </button>
+            </div>
           } @else {
             <h2 class="text-2xl">{{ encouragement() }}</h2>
             <p class="mt-1.5 opacity-90">Diez preguntas al azar, con la solución al momento.</p>
@@ -92,9 +127,11 @@ const QUICK_TEST_QUESTIONS = 10;
           >
             <app-icon name="review" class="size-6 text-brand-ink" />
             <span class="text-sm font-semibold md:text-base">
-              Errores
-              @if (data.totals.failedCount > 0) {
-                <span class="tag tag-bad tabular ml-1">{{ data.totals.failedCount }}</span>
+              Repaso
+              @if (data.dueCount > 0) {
+                <span class="tag tag-brand tabular ml-1">
+                  {{ data.dueCount }}<span class="sr-only"> para hoy</span>
+                </span>
               }
             </span>
           </a>
@@ -196,6 +233,10 @@ export class DashboardPage {
     if (answered === 0) return 'Empieza con diez preguntas';
     return `Ya llevas ${plural(answered, 'respuesta', 'respuestas')}`;
   });
+
+  protected initialTest(): void {
+    void this.study.start({ mode: 'INITIAL' });
+  }
 
   protected quickTest(): void {
     void this.study.start({ mode: 'RANDOM', questionCount: QUICK_TEST_QUESTIONS });

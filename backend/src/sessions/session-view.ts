@@ -69,6 +69,7 @@ export function toSessionView(
         statement: question.statement,
         options: question.options,
         selectedIndex: question.selectedIndex,
+        seenBefore: question.seenBefore,
         bookmarked:
           question.questionId !== null &&
           bookmarkedIds.has(question.questionId),

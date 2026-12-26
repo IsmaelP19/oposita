@@ -1,10 +1,12 @@
 import { existsSync } from 'node:fs';
+import { MAX_LEVEL } from '../progress/progress.js';
 
 export interface Env {
   port: number;
   databaseUrl: string;
   sessionTtlDays: number;
   allowRegistration: boolean;
+  /** Reviews passed on their day that consolidate a question. */
   consolidationStreak: number;
   timeZone: string;
   /** Null turns the generator routes off. */
@@ -44,7 +46,7 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): Env {
     databaseUrl: source.DATABASE_URL,
     sessionTtlDays: integer('SESSION_TTL_DAYS', 30, 365),
     allowRegistration: source.ALLOW_REGISTRATION === 'true',
-    consolidationStreak: integer('CONSOLIDATION_STREAK', 3, 20),
+    consolidationStreak: integer('CONSOLIDATION_STREAK', 3, MAX_LEVEL),
     timeZone,
     generatorToken,
   };

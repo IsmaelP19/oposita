@@ -1,3 +1,4 @@
+import { addDays } from '../common/calendar.js';
 import {
   applyAnswer,
   EMPTY_PROGRESS,
@@ -5,51 +6,104 @@ import {
   type QuestionProgress,
 } from './progress.js';
 
-function play(...outcomes: AnswerOutcome[]): QuestionProgress {
-  return outcomes.reduce(
-    (progress, outcome) => applyAnswer(progress, outcome, 3),
+const START = new Date('2027-01-01');
+const day = (number: number) => addDays(START, number);
+
+/** Answers given as [day, outcome]. */
+function play(...answers: [number, AnswerOutcome][]): QuestionProgress {
+  return answers.reduce(
+    (progress, [number, outcome]) =>
+      applyAnswer(progress, outcome, day(number), 3),
     EMPTY_PROGRESS,
   );
 }
 
 describe('applyAnswer', () => {
-  it('classifies the first answer', () => {
-    expect(play('correct').status).toBe('CORRECT');
-    expect(play('wrong').status).toBe('FAILED');
+  it('brings a question back after 1, 3, 7, 16 and 35 days', () => {
+    let progress = EMPTY_PROGRESS;
+    let today = START;
+    const waits: number[] = [];
+    for (let review = 0; review < 7; review++) {
+      progress = applyAnswer(progress, 'correct', today, 3);
+      waits.push((progress.dueOn!.getTime() - today.getTime()) / 86_400_000);
+      today = progress.dueOn!;
+    }
+    expect(waits).toEqual([1, 3, 7, 16, 35, 35, 35]);
   });
 
-  it('keeps a failed question in review until the streak is reached', () => {
-    expect(play('wrong', 'correct').status).toBe('FAILED');
-    expect(play('wrong', 'correct', 'correct').status).toBe('FAILED');
-    expect(play('wrong', 'correct', 'correct', 'correct').status).toBe(
+  it('counts an early right answer without raising the level', () => {
+    const afternoon = play([0, 'correct'], [0, 'correct'], [0, 'correct']);
+    expect(afternoon).toEqual({
+      ...EMPTY_PROGRESS,
+      status: 'CORRECT',
+      correctCount: 3,
+      level: 1,
+      dueOn: day(1),
+    });
+  });
+
+  it('never consolidates before the fourth day, however often it is answered', () => {
+    const outcomes: AnswerOutcome[] = ['correct', 'wrong', 'blank'];
+    // Every sequence of two answers a day during the first four days.
+    let reached = new Map([[JSON.stringify(EMPTY_PROGRESS), EMPTY_PROGRESS]]);
+    for (let number = 0; number < 4; number++) {
+      for (let turn = 0; turn < 2; turn++) {
+        const next = new Map(reached);
+        for (const progress of reached.values()) {
+          for (const outcome of outcomes) {
+            const result = applyAnswer(progress, outcome, day(number), 3);
+            next.set(JSON.stringify(result), result);
+          }
+        }
+        reached = next;
+      }
+    }
+    const statuses = [...reached.values()].map(({ status }) => status);
+    expect(statuses).not.toContain('CONSOLIDATED');
+    expect(play([0, 'correct'], [1, 'correct'], [4, 'correct']).status).toBe(
       'CONSOLIDATED',
     );
   });
 
-  it('restarts the streak after a mistake', () => {
-    const progress = play('wrong', 'correct', 'correct', 'wrong', 'correct');
-    expect(progress).toEqual({
+  it('keeps a failed question among the mistakes until it is consolidated', () => {
+    expect(play([0, 'wrong'])).toMatchObject({
       status: 'FAILED',
-      correctCount: 3,
-      wrongCount: 2,
-      blankCount: 0,
-      correctStreak: 1,
+      level: 0,
+      dueOn: day(0),
     });
-  });
-
-  it('sends a consolidated question back to review when failed', () => {
-    expect(play('correct', 'correct', 'correct').status).toBe('CONSOLIDATED');
-    expect(play('correct', 'correct', 'correct', 'wrong').status).toBe(
-      'FAILED',
+    const twice = play([0, 'wrong'], [0, 'correct'], [1, 'correct']);
+    expect(twice).toMatchObject({ status: 'FAILED', level: 2, dueOn: day(4) });
+    expect(applyAnswer(twice, 'correct', day(4), 3).status).toBe(
+      'CONSOLIDATED',
     );
   });
 
-  it('counts blanks without changing status or streak', () => {
-    expect(play('blank')).toMatchObject({ status: 'NEW', blankCount: 1 });
-    expect(play('wrong', 'correct', 'blank')).toMatchObject({
+  it('starts again after a mistake, even when consolidated or early', () => {
+    const consolidated = play([0, 'correct'], [1, 'correct'], [4, 'correct']);
+    expect(applyAnswer(consolidated, 'wrong', day(5), 3)).toMatchObject({
       status: 'FAILED',
-      correctStreak: 1,
+      level: 0,
+      dueOn: day(5),
+    });
+  });
+
+  it('reviews a blank the next day, from the beginning', () => {
+    expect(play([0, 'blank'])).toMatchObject({
+      status: 'NEW',
       blankCount: 1,
+      level: 0,
+      dueOn: day(1),
+    });
+    const consolidated = play([0, 'correct'], [1, 'correct'], [4, 'correct']);
+    expect(applyAnswer(consolidated, 'blank', day(5), 3)).toMatchObject({
+      status: 'CORRECT',
+      level: 0,
+      dueOn: day(6),
+    });
+    // It does not delay a review that was already due.
+    expect(play([0, 'wrong'], [2, 'blank'])).toMatchObject({
+      status: 'FAILED',
+      dueOn: day(0),
     });
   });
 });

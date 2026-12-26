@@ -12,6 +12,7 @@ const MODE_ICONS: Record<SessionMode, IconName> = {
   REVIEW: 'review',
   BOOKMARKS: 'bookmark',
   CASE: 'sheet',
+  INITIAL: 'stats',
 };
 
 @Component({

@@ -1,6 +1,7 @@
 /** Shapes returned by the API. Keep in step with the backend views. */
 
-export type SessionMode = 'TOPICS' | 'RANDOM' | 'EXAM' | 'REVIEW' | 'BOOKMARKS' | 'CASE';
+export type SessionMode =
+  'TOPICS' | 'RANDOM' | 'EXAM' | 'REVIEW' | 'BOOKMARKS' | 'CASE' | 'INITIAL';
 export type SessionStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
 export type QuestionType = 'THEORETICAL' | 'PRACTICAL';
 export type Difficulty = 'EASY' | 'MEDIUM' | 'HARD';
@@ -98,6 +99,9 @@ export interface SessionSummary {
 export interface Dashboard {
   opposition: { id: string; name: string; organization: string; year: number };
   totals: ProgressTotals;
+  /** Questions whose review is for today or earlier. */
+  dueCount: number;
+  initialTestDone: boolean;
   exams: { count: number; averageScore: number | null };
   topics: TopicProgress[];
   recentSessions: SessionSummary[];
@@ -110,10 +114,19 @@ export interface DailyResult {
   wrong: number;
 }
 
+/** Result of the latest answers in a topic below the target. */
+export interface WeakTopic {
+  topicId: string;
+  correct: number;
+  total: number;
+  /** Too few answers to be sure. */
+  isProvisional: boolean;
+}
+
 export interface Statistics {
   totals: ProgressTotals & { blankAnswers: number };
   topics: TopicProgress[];
-  weakTopicIds: string[];
+  weakTopics: WeakTopic[];
   daily: DailyResult[];
   exams: (SessionSummary & { passScore?: number })[];
 }
@@ -142,6 +155,8 @@ export interface SessionQuestion {
   statement: string;
   options: string[];
   selectedIndex: number | null;
+  /** The user already knew the question when the test started. */
+  seenBefore: boolean;
   bookmarked: boolean;
   correction: Correction | null;
 }
@@ -179,7 +194,7 @@ export interface Page<T> {
   pageSize: number;
 }
 
-export type MyQuestionsFilter = 'FAILED' | 'CONSOLIDATED' | 'BOOKMARKED';
+export type MyQuestionsFilter = 'DUE' | 'FAILED' | 'CONSOLIDATED' | 'BOOKMARKED';
 
 export interface MyQuestion {
   id: string;
@@ -190,7 +205,10 @@ export interface MyQuestion {
   correctCount: number;
   wrongCount: number;
   blankCount: number;
-  correctStreak: number;
+  /** Reviews passed on their day since the last mistake. */
+  level: number;
+  /** Calendar day of the next review, as YYYY-MM-DD. */
+  dueOn: string | null;
   lastAnsweredAt: string | null;
   bookmarked: boolean;
 }

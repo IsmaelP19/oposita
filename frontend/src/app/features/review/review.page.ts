@@ -20,7 +20,8 @@ const TEST_SIZE = 20;
     <div class="page">
       <h1 class="page-title">Repaso</h1>
       <p class="mt-1.5 text-muted">
-        Una pregunta fallada se consolida cuando la aciertas {{ streak() }} veces seguidas.
+        Cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas, empieza de
+        nuevo.
       </p>
 
       @if (!auth.oppositionId()) {
@@ -42,7 +43,7 @@ const TEST_SIZE = 20;
 
         @if (questions.hasValue()) {
           @let page = questions.value();
-          @if (page.total > 0 && filter() !== 'CONSOLIDATED') {
+          @if (page.total > 0 && (filter() === 'DUE' || filter() === 'BOOKMARKED')) {
             <button
               type="button"
               class="btn btn-primary mt-4 w-full"
@@ -54,6 +55,11 @@ const TEST_SIZE = 20;
           }
           @if (page.total === 0) {
             @switch (filter()) {
+              @case ('DUE') {
+                <app-empty icon="check" title="Hoy no te toca repasar nada">
+                  Las preguntas que respondas volverán a salir aquí cuando llegue su día.
+                </app-empty>
+              }
               @case ('FAILED') {
                 <app-empty icon="check" title="No tienes errores pendientes">
                   Las preguntas que falles en cualquier test aparecerán aquí.
@@ -61,7 +67,7 @@ const TEST_SIZE = 20;
               }
               @case ('CONSOLIDATED') {
                 <app-empty icon="review" title="Aún no has consolidado ninguna pregunta">
-                  Acierta una pregunta {{ streak() }} veces seguidas para consolidarla.
+                  Acierta una pregunta en {{ streak() }} repasos seguidos, cada uno en su día.
                 </app-empty>
               }
               @default {
@@ -87,11 +93,11 @@ const TEST_SIZE = 20;
                     }
                     @if (question.status === 'FAILED') {
                       <span class="tag tag-brand">
-                        Racha {{ question.correctStreak }}/{{ streak() }}
+                        Repaso {{ question.level }}/{{ streak() }}
                       </span>
                     }
-                    @if (question.lastAnsweredAt; as date) {
-                      <span class="tag">{{ date | date: 'd MMM' }}</span>
+                    @if (question.dueOn && filter() !== 'DUE') {
+                      <span class="tag">Vuelve el {{ question.dueOn | date: 'd MMM' }}</span>
                     }
                   </p>
                 </div>
@@ -127,11 +133,12 @@ export class ReviewPage {
   protected readonly study = inject(StudyService);
 
   protected readonly tabs: { filter: MyQuestionsFilter; label: string }[] = [
+    { filter: 'DUE', label: 'Hoy' },
     { filter: 'FAILED', label: 'Errores' },
     { filter: 'BOOKMARKED', label: 'Favoritas' },
     { filter: 'CONSOLIDATED', label: 'Consolidadas' },
   ];
-  protected readonly filter = signal<MyQuestionsFilter>('FAILED');
+  protected readonly filter = signal<MyQuestionsFilter>('DUE');
   protected readonly pageNumber = signal(1);
 
   private readonly studyData = httpResource<Study>(() => {
@@ -157,7 +164,9 @@ export class ReviewPage {
 
   protected startLabel(total: number): string {
     const size = Math.min(total, TEST_SIZE);
-    return `Hacer un test con ${plural(size, 'pregunta', 'preguntas')}`;
+    const questions = plural(size, 'pregunta', 'preguntas');
+    if (this.filter() !== 'DUE') return `Hacer un test con ${questions}`;
+    return total > size ? `Repasar ${size} de ${total} preguntas` : `Repasar ${questions}`;
   }
 
   protected hits(question: MyQuestion): string {

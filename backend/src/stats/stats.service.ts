@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
 import { AppError } from '../common/app-error.js';
+import { calendarDay } from '../common/calendar.js';
 import { pageArgs } from '../common/pagination.js';
 import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -9,7 +10,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { toSessionSummary } from '../sessions/session-view.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { QuestionFilter, type ListMyQuestionsQuery } from './stats.dto.js';
-import { findWeakTopics } from './weak-topics.js';
+import {
+  findWeakTopics,
+  RECENT_ANSWERS,
+  type RecentResult,
+} from './weak-topics.js';
 
 const RECENT_SESSIONS = 5;
 const TREND_DAYS = 60;
@@ -126,28 +131,40 @@ export class StatsService {
     );
     await this.sessions.finishExpired(user.id);
     const mine = { userId: user.id, oppositionId };
-    const [topics, exams, recent, inProgress] = await Promise.all([
-      this.topicProgress(user.id, oppositionId),
-      this.prisma.testSession.aggregate({
-        where: { ...mine, mode: 'EXAM', status: 'COMPLETED' },
-        _avg: { score: true },
-        _count: true,
-      }),
-      this.prisma.testSession.findMany({
-        where: { ...mine, status: 'COMPLETED' },
-        orderBy: { finishedAt: 'desc' },
-        take: RECENT_SESSIONS,
-      }),
-      this.prisma.testSession.findFirst({
-        where: { ...mine, status: 'IN_PROGRESS' },
-        orderBy: { startedAt: 'desc' },
-        include: {
-          _count: {
-            select: { questions: { where: { selectedIndex: { not: null } } } },
+    const [topics, dueCount, initialTests, exams, recent, inProgress] =
+      await Promise.all([
+        this.topicProgress(user.id, oppositionId),
+        this.prisma.userQuestionProgress.count({
+          where: {
+            ...this.due(user.id),
+            question: { oppositionId, isActive: true },
           },
-        },
-      }),
-    ]);
+        }),
+        this.prisma.testSession.count({
+          where: { ...mine, mode: 'INITIAL', status: 'COMPLETED' },
+        }),
+        this.prisma.testSession.aggregate({
+          where: { ...mine, mode: 'EXAM', status: 'COMPLETED' },
+          _avg: { score: true },
+          _count: true,
+        }),
+        this.prisma.testSession.findMany({
+          where: { ...mine, status: 'COMPLETED' },
+          orderBy: { finishedAt: 'desc' },
+          take: RECENT_SESSIONS,
+        }),
+        this.prisma.testSession.findFirst({
+          where: { ...mine, status: 'IN_PROGRESS' },
+          orderBy: { startedAt: 'desc' },
+          include: {
+            _count: {
+              select: {
+                questions: { where: { selectedIndex: { not: null } } },
+              },
+            },
+          },
+        }),
+      ]);
     return {
       opposition: {
         id: opposition.id,
@@ -156,6 +173,8 @@ export class StatsService {
         year: opposition.year,
       },
       totals: this.totals(topics),
+      dueCount,
+      initialTestDone: initialTests > 0,
       exams: {
         count: exams._count,
         averageScore: exams._avg.score?.toDecimalPlaces(2).toNumber() ?? null,
@@ -177,8 +196,9 @@ export class StatsService {
       oppositionId,
       status: 'COMPLETED',
     } as const;
-    const [topics, daily, blanks, exams] = await Promise.all([
+    const [topics, recent, daily, blanks, exams] = await Promise.all([
       this.topicProgress(user.id, oppositionId),
+      this.recentResults(user.id, oppositionId),
       this.dailyResults(user.id, oppositionId),
       this.prisma.testSession.aggregate({
         where: { ...completed, mode: 'EXAM' },
@@ -196,7 +216,7 @@ export class StatsService {
         blankAnswers: blanks._sum.blankCount ?? 0,
       },
       topics,
-      weakTopicIds: findWeakTopics(topics).map((topic) => topic.id),
+      weakTopics: findWeakTopics(recent),
       daily,
       exams: exams.reverse().map((exam) => ({
         ...toSessionSummary(exam),
@@ -211,14 +231,17 @@ export class StatsService {
     query: ListMyQuestionsQuery,
   ) {
     await this.oppositions.findAccessible(user, oppositionId);
-    const mine = { some: { userId: user.id } };
     const where: Prisma.QuestionWhereInput = {
       oppositionId,
       isActive: true,
-      ...(query.filter === QuestionFilter.BOOKMARKED
-        ? { bookmarks: mine }
-        : { progress: { some: { userId: user.id, status: query.filter } } }),
     };
+    if (query.filter === QuestionFilter.BOOKMARKED) {
+      where.bookmarks = { some: { userId: user.id } };
+    } else if (query.filter === QuestionFilter.DUE) {
+      where.progress = { some: this.due(user.id) };
+    } else {
+      where.progress = { some: { userId: user.id, status: query.filter } };
+    }
     const [questions, total] = await this.prisma.$transaction([
       this.prisma.question.findMany({
         where,
@@ -244,7 +267,9 @@ export class StatsService {
         correctCount: progress?.correctCount ?? 0,
         wrongCount: progress?.wrongCount ?? 0,
         blankCount: progress?.blankCount ?? 0,
-        correctStreak: progress?.correctStreak ?? 0,
+        level: progress?.level ?? 0,
+        /** Calendar day, as YYYY-MM-DD. */
+        dueOn: progress?.dueOn?.toISOString().slice(0, 10) ?? null,
         lastAnsweredAt: progress?.lastAnsweredAt ?? null,
         bookmarked: question.bookmarks.length > 0,
       })),
@@ -275,6 +300,12 @@ export class StatsService {
       create: key,
       update: {},
     });
+  }
+
+  /** Progress whose review is for today or earlier. */
+  private due(userId: string) {
+    const today = calendarDay(new Date(), this.env.timeZone);
+    return { userId, dueOn: { lte: today } };
   }
 
   private totals(topics: readonly TopicProgress[]) {
@@ -332,6 +363,30 @@ export class StatsService {
       LEFT JOIN answers ON answers."topicId" = t.id
       WHERE t."oppositionId" = ${oppositionId}::uuid
       ORDER BY t.number`;
+  }
+
+  private recentResults(
+    userId: string,
+    oppositionId: string,
+  ): Promise<RecentResult[]> {
+    return this.prisma.$queryRaw<RecentResult[]>`
+      SELECT "topicId",
+             count(*) FILTER (WHERE "isCorrect")::int AS correct,
+             count(*)::int AS total
+      FROM (
+        SELECT sq."topicId", sq."isCorrect",
+               row_number() OVER (
+                 PARTITION BY sq."topicId" ORDER BY sq."answeredAt" DESC, sq.id DESC
+               ) AS recency
+        FROM "TestSessionQuestion" sq
+        JOIN "TestSession" s ON s.id = sq."sessionId"
+        WHERE s."userId" = ${userId}::uuid
+          AND s."oppositionId" = ${oppositionId}::uuid
+          AND sq."topicId" IS NOT NULL
+          AND sq."isCorrect" IS NOT NULL
+      ) answers
+      WHERE recency <= ${RECENT_ANSWERS}
+      GROUP BY "topicId"`;
   }
 
   private caseProgress(

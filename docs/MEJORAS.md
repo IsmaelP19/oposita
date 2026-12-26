@@ -1,7 +1,7 @@
 # Plan de mejoras
 
-Escrito el 26 de diciembre de 2026. **Estado: fases 0 y 1 hechas; siguiente, la 2.** Recoge todas las mejoras del análisis de ese día, en el
-orden en que conviene hacerlas.
+Escrito el 26 de diciembre de 2026. **Estado: fases 0, 1 y 2 hechas; siguiente, la 3.** Recoge todas las mejoras del
+análisis de ese día, en el orden en que conviene hacerlas.
 
 Objetivo: primero, la bolsa de Técnico Informático de Mairena del Alcor (38 temas). Después, plazas fijas en
 ayuntamientos cercanos.

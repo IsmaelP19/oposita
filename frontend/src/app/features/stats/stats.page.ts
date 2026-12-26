@@ -12,6 +12,7 @@ import type {
   TopicProgress,
 } from '../../core/models';
 import { BankProgress } from '../../shared/bank-progress';
+import { Icon } from '../../shared/icon';
 import { NoOpposition } from '../../shared/no-opposition';
 import { Pager } from '../../shared/pager';
 import { SessionList } from '../../shared/session-list';
@@ -24,6 +25,7 @@ import { type ChartPoint, LineChart } from './line-chart';
     BankProgress,
     DecimalPipe,
     Empty,
+    Icon,
     LineChart,
     LoadError,
     Loading,
@@ -114,17 +116,20 @@ import { type ChartPoint, LineChart } from './line-chart';
           <h2 id="weak-title" class="text-xl">Temas que necesitan más estudio</h2>
           @if (weakTopics().length > 0) {
             <ul class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              @for (topic of weakTopics(); track topic.id) {
+              @for (weak of weakTopics(); track weak.topic.id) {
                 <li>
                   <a
                     routerLink="/practicar"
-                    [queryParams]="{ tema: topic.id }"
+                    [queryParams]="{ tema: weak.topic.id }"
                     class="card flex h-full items-center gap-3 !py-3 transition-colors hover:bg-raised"
                   >
-                    <span class="min-w-0 flex-1 font-medium">
-                      {{ topic.number }}. {{ topic.title }}
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-medium">
+                        {{ weak.topic.number }}. {{ weak.topic.title }}
+                      </span>
+                      <span class="block text-sm text-muted">{{ weak.detail }}</span>
                     </span>
-                    <span class="tag tag-bad tabular">{{ topicAccuracy(topic) }} %</span>
+                    <span class="tag tag-bad tabular">{{ weak.accuracy }} %</span>
                   </a>
                 </li>
               }
@@ -133,10 +138,34 @@ import { type ChartPoint, LineChart } from './line-chart';
             <p class="mt-1.5 text-muted">
               {{
                 accuracy() === null
-                  ? 'Aparecerán aquí cuando tengas al menos cinco respuestas en un tema.'
-                  : 'Ningún tema con cinco respuestas o más baja del 70 % de aciertos.'
+                  ? 'Aparecerán aquí cuando tengas al menos tres respuestas en un tema.'
+                  : 'Ningún tema con tres respuestas o más baja del 70 % de aciertos.'
               }}
             </p>
+          }
+          @if (untouchedTopics().length > 0) {
+            <details class="group mt-3">
+              <summary class="flex min-h-11 list-none items-center gap-2 font-medium">
+                <app-icon
+                  name="next"
+                  class="text-muted transition-transform group-open:rotate-90"
+                />
+                {{ untouchedLabel() }}
+              </summary>
+              <ul class="grid grid-cols-1 gap-x-8 pl-7 sm:grid-cols-2">
+                @for (topic of untouchedTopics(); track topic.id) {
+                  <li>
+                    <a
+                      routerLink="/practicar"
+                      [queryParams]="{ tema: topic.id }"
+                      class="flex min-h-11 items-center text-sm hover:underline"
+                    >
+                      {{ topic.number }}. {{ topic.title }}
+                    </a>
+                  </li>
+                }
+              </ul>
+            </details>
           }
         </section>
 
@@ -181,6 +210,7 @@ import { type ChartPoint, LineChart } from './line-chart';
               <option value="CASE">Supuestos prácticos</option>
               <option value="EXAM">Simulacros</option>
               <option value="REVIEW">Repasos</option>
+              <option value="INITIAL">Prueba inicial</option>
               <option value="BOOKMARKS">Favoritas</option>
             </select>
           </div>
@@ -237,8 +267,28 @@ export class StatsPage {
   });
   protected readonly weakTopics = computed(() => {
     const topics = new Map(this.data()?.topics.map((topic) => [topic.id, topic]));
-    return (this.data()?.weakTopicIds ?? []).flatMap((id) => topics.get(id) ?? []);
+    return (this.data()?.weakTopics ?? []).flatMap(({ topicId, correct, total, isProvisional }) => {
+      const topic = topics.get(topicId);
+      if (!topic) return [];
+      const answers = `${correct} de las últimas ${total} respuestas`;
+      return {
+        topic,
+        accuracy: percent(correct, total),
+        detail: isProvisional ? `${answers}. Provisional` : answers,
+      };
+    });
   });
+  /** Nothing is known about these, which is not the same as doing well. */
+  protected readonly untouchedTopics = computed(() =>
+    (this.data()?.topics ?? []).filter((topic) => this.topicAccuracy(topic) === null),
+  );
+  protected readonly untouchedLabel = computed(() =>
+    plural(
+      this.untouchedTopics().length,
+      'tema sin ninguna respuesta',
+      'temas sin ninguna respuesta',
+    ),
+  );
   protected readonly daily = computed<ChartPoint[]>(() =>
     (this.data()?.daily ?? []).map(({ day, correct, wrong }) => {
       const value = percent(correct, correct + wrong) ?? 0;

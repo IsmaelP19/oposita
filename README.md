@@ -1,10 +1,11 @@
 # Oposita
 
 Web app (PWA) to prepare multiple-choice exams for Spanish public-service positions. It works like a driving-school
-test app: practise by topic, take random tests, sit full mock exams, review your mistakes and see where you are weak.
+test app: practise by topic, take random tests, sit full mock exams, review each question when it is due
+and see where you are weak.
 
 The first opposition included is **Técnico Informático, Ayuntamiento de Mairena del Alcor (2026)**: its 38 official
-topics, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third) and 50 **sample
+topics, its exam format (40 theoretical + 10 practical questions, a wrong answer subtracts a third) and 85 **sample
 questions**, enough to try every feature. You can create more oppositions from the app.
 
 The interface is in Spanish. Code and technical documentation are in English.
@@ -68,7 +69,7 @@ cd frontend && npm ci && npm start
 
 | Command | Where | What it covers |
 | --- | --- | --- |
-| `npm test` | `backend` | Scoring, shuffling, progress, import validation, weak topics. No database needed |
+| `npm test` | `backend` | Scoring, shuffling, choice of questions, spaced review, import validation, weak topics. No database needed |
 | `npm run test:e2e` | `backend` | The whole API against PostgreSQL. Needs `docker compose up -d db` |
 | `npm run lint`, `npm run typecheck` | `backend` | Static checks |
 | `npm test` | `frontend` | Client logic |

@@ -5,6 +5,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { RegisterDto } from '../auth/auth.dto.js';
 import { AuthService } from '../auth/auth.service.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { ImportService } from '../import/import.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -20,6 +21,30 @@ async function readJson<T>(name: string): Promise<T> {
  * is left as it is, so running this on every deployment never undoes changes
  * made in the administration area.
  */
+/** Format of the test in the official rules. */
+const EXAM = {
+  maxScore: 10,
+  passScore: 5,
+  penaltyNumerator: 1,
+  penaltyDenominator: 3,
+  sections: {
+    create: [
+      {
+        position: 0,
+        name: 'Parte teórica',
+        questionType: 'THEORETICAL',
+        questionCount: 40,
+      },
+      {
+        position: 1,
+        name: 'Parte práctica',
+        questionType: 'PRACTICAL',
+        questionCount: 10,
+      },
+    ],
+  },
+} satisfies Omit<Prisma.ExamConfigurationCreateWithoutOppositionInput, 'name'>;
+
 @Injectable()
 export class SeedService {
   private readonly logger = new Logger(SeedService.name);
@@ -55,32 +80,15 @@ export class SeedService {
         optionsPerQuestion: 3,
         topics: { create: topics },
         examConfigurations: {
-          create: {
-            name: 'Simulacro oficial',
-            isDefault: true,
+          create: [
             // The rules leave the duration to the examining board.
-            durationMinutes: null,
-            maxScore: 10,
-            passScore: 5,
-            penaltyNumerator: 1,
-            penaltyDenominator: 3,
-            sections: {
-              create: [
-                {
-                  position: 0,
-                  name: 'Parte teórica',
-                  questionType: 'THEORETICAL',
-                  questionCount: 40,
-                },
-                {
-                  position: 1,
-                  name: 'Parte práctica',
-                  questionType: 'PRACTICAL',
-                  questionCount: 10,
-                },
-              ],
+            { ...EXAM, name: 'Simulacro oficial', isDefault: true },
+            {
+              ...EXAM,
+              name: 'Con tiempo orientativo',
+              durationMinutes: 60,
             },
-          },
+          ],
         },
       },
     });

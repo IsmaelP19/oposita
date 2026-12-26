@@ -1,12 +1,21 @@
+import { addDays } from '../common/calendar.js';
+
 export type AnswerOutcome = 'correct' | 'wrong' | 'blank';
 export type ProgressStatus = 'NEW' | 'CORRECT' | 'FAILED' | 'CONSOLIDATED';
+
+/** Days until the next review after reaching each level, from level 1 on. */
+export const REVIEW_INTERVALS = [1, 3, 7, 16, 35] as const;
+export const MAX_LEVEL = REVIEW_INTERVALS.length;
 
 export interface QuestionProgress {
   status: ProgressStatus;
   correctCount: number;
   wrongCount: number;
   blankCount: number;
-  correctStreak: number;
+  /** Reviews passed on their day since the last mistake. */
+  level: number;
+  /** Calendar day of the next review. Null when never answered. */
+  dueOn: Date | null;
 }
 
 export const EMPTY_PROGRESS: QuestionProgress = {
@@ -14,38 +23,59 @@ export const EMPTY_PROGRESS: QuestionProgress = {
   correctCount: 0,
   wrongCount: 0,
   blankCount: 0,
-  correctStreak: 0,
+  level: 0,
+  dueOn: null,
 };
 
 /**
- * NEW -> CORRECT or FAILED on the first answer. A failed question stays FAILED,
- * and so in the review pool, until it is answered right `consolidationStreak`
- * times in a row. Any mistake sends it back to FAILED. Blanks are only counted.
+ * Spaced repetition. A right answer on or after `dueOn` raises the level and
+ * moves the next review further away. An early one is only counted, so that a
+ * question cannot be consolidated in one afternoon. A mistake starts again
+ * today, and a blank, tomorrow.
+ *
+ * A failed question stays FAILED until it reaches `consolidationLevel`.
  */
 export function applyAnswer(
   previous: QuestionProgress,
   outcome: AnswerOutcome,
-  consolidationStreak: number,
+  today: Date,
+  consolidationLevel: number,
 ): QuestionProgress {
   if (outcome === 'blank') {
-    return { ...previous, blankCount: previous.blankCount + 1 };
+    const tomorrow = addDays(today, 1);
+    return {
+      ...previous,
+      status: previous.status === 'CONSOLIDATED' ? 'CORRECT' : previous.status,
+      blankCount: previous.blankCount + 1,
+      level: 0,
+      dueOn:
+        previous.dueOn && previous.dueOn < tomorrow ? previous.dueOn : tomorrow,
+    };
   }
   if (outcome === 'wrong') {
     return {
       ...previous,
       status: 'FAILED',
       wrongCount: previous.wrongCount + 1,
-      correctStreak: 0,
+      level: 0,
+      dueOn: today,
     };
   }
-  const correctStreak = previous.correctStreak + 1;
+
+  const correctCount = previous.correctCount + 1;
+  const isEarly =
+    previous.level > 0 && previous.dueOn !== null && previous.dueOn > today;
+  if (isEarly) return { ...previous, correctCount };
+
+  const level = Math.min(previous.level + 1, MAX_LEVEL);
   let status: ProgressStatus = 'CORRECT';
-  if (correctStreak >= consolidationStreak) status = 'CONSOLIDATED';
+  if (level >= consolidationLevel) status = 'CONSOLIDATED';
   else if (previous.status === 'FAILED') status = 'FAILED';
   return {
     ...previous,
     status,
-    correctCount: previous.correctCount + 1,
-    correctStreak,
+    correctCount,
+    level,
+    dueOn: addDays(today, REVIEW_INTERVALS[level - 1]),
   };
 }

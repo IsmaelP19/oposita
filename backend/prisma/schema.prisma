@@ -31,6 +31,7 @@ enum SessionMode {
   REVIEW
   BOOKMARKS
   CASE
+  INITIAL
 }
 
 enum SessionStatus {
@@ -305,6 +306,8 @@ model TestSessionQuestion {
   source            String?
   reference         String?
   isGenerated       Boolean      @default(false)
+  /// The user had already answered it, or seen its solution, before this session.
+  seenBefore        Boolean      @default(false)
   /// Option texts in the order shown.
   options           String[]
   correctIndex      Int
@@ -328,8 +331,10 @@ model UserQuestionProgress {
   correctCount   Int            @default(0)
   wrongCount     Int            @default(0)
   blankCount     Int            @default(0)
-  /// Consecutive right answers since the last mistake.
-  correctStreak  Int            @default(0)
+  /// Reviews passed on their day since the last mistake.
+  level          Int            @default(0)
+  /// Calendar day of the next review.
+  dueOn          DateTime?      @db.Date
   lastAnsweredAt DateTime?      @db.Timestamptz(3)
   updatedAt      DateTime       @updatedAt @db.Timestamptz(3)
 

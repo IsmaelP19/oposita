@@ -103,6 +103,25 @@ const RING_LENGTH = 2 * Math.PI * 52;
           </ul>
         }
 
+        @if (familiarity(); as result) {
+          <section class="card mt-3 !py-3" aria-labelledby="new-title">
+            <h2 id="new-title" class="sr-only">Preguntas nuevas y repetidas</h2>
+            <dl class="grid grid-cols-2 gap-3">
+              <div>
+                <dt class="font-semibold">Nuevas para ti</dt>
+                <dd class="tabular text-sm text-muted">{{ result.fresh }}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold">Ya vistas</dt>
+                <dd class="tabular text-sm text-muted">{{ result.seen }}</dd>
+              </div>
+            </dl>
+            <p class="mt-2 text-sm text-muted">
+              Fíjate en las nuevas: son las que más se parecen a lo que te pasará en el examen.
+            </p>
+          </section>
+        }
+
         <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           @if (test.wrongCount > 0) {
             <button
@@ -182,7 +201,8 @@ const RING_LENGTH = 2 * Math.PI * 52;
                   </span>
                   <span class="min-w-0 flex-1">
                     <span class="block text-sm text-muted">
-                      {{ question.position + 1 }} · Tema {{ question.topicNumber }}
+                      {{ question.position + 1 }} · Tema {{ question.topicNumber }}.
+                      {{ question.topicTitle }}
                     </span>
                     <span class="block font-medium break-words group-open:whitespace-pre-line">
                       {{ question.statement }}
@@ -291,6 +311,18 @@ export class ResultPage {
         correct: questions.filter((q) => q.correction?.isCorrect).length,
       };
     });
+  });
+  /** Right answers in an exam, split by whether the question was already known. */
+  protected readonly familiarity = computed(() => {
+    const session = this.session();
+    if (session?.mode !== 'EXAM' || session.status !== 'COMPLETED') return null;
+    const describe = (seenBefore: boolean) => {
+      const questions = session.questions.filter((q) => q.seenBefore === seenBefore);
+      if (questions.length === 0) return 'Ninguna';
+      const correct = questions.filter((q) => q.correction?.isCorrect).length;
+      return `${correct} de ${questions.length} correctas (${percent(correct, questions.length)} %)`;
+    };
+    return { fresh: describe(false), seen: describe(true) };
   });
   protected readonly filters = computed(() => {
     const questions = this.session()?.questions ?? [];

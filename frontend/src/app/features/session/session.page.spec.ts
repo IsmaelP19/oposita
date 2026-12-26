@@ -1,0 +1,230 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import type { Correction, Session, SessionQuestion } from '../../core/models';
+import { SessionPage } from './session.page';
+
+const URL = '/api/sessions/s1';
+
+function question(position: number): SessionQuestion {
+  return {
+    id: `q${position}`,
+    questionId: `bank-${position}`,
+    position,
+    sectionPosition: 0,
+    topicNumber: 8,
+    topicTitle: 'Redes TCP/IP',
+    type: 'THEORETICAL',
+    difficulty: 'EASY',
+    statement: `Enunciado ${position + 1}`,
+    options: ['Uno', 'Dos', 'Tres'],
+    selectedIndex: null,
+    seenBefore: false,
+    bookmarked: false,
+    correction: null,
+  };
+}
+
+function session(mode: 'RANDOM' | 'EXAM'): Session {
+  const isExam = mode === 'EXAM';
+  return {
+    id: 's1',
+    mode,
+    status: 'IN_PROGRESS',
+    title: 'Prueba',
+    totalQuestions: 2,
+    correctCount: 0,
+    wrongCount: 0,
+    blankCount: 0,
+    score: null,
+    maxScore: isExam ? 10 : null,
+    passed: null,
+    startedAt: new Date().toISOString(),
+    deadlineAt: null,
+    finishedAt: null,
+    oppositionId: 'o1',
+    immediateFeedback: !isExam,
+    rules: isExam
+      ? {
+          maxScore: 10,
+          passScore: 5,
+          penaltyNumerator: 1,
+          penaltyDenominator: 3,
+          durationMinutes: null,
+          sections: [{ name: 'Parte teórica', questionCount: 2 }],
+        }
+      : null,
+    serverTime: new Date().toISOString(),
+    questions: [question(0), question(1)],
+  };
+}
+
+const correction = (isCorrect: boolean): Correction => ({
+  isCorrect,
+  correctIndex: 0,
+  explanation: 'Porque sí',
+  source: 'RFC 791',
+  reference: null,
+  isGenerated: false,
+});
+
+describe('SessionPage', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<SessionPage>;
+  let navigate: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    // jsdom does not implement modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function (value?: string) {
+      if (value !== undefined) this.returnValue = value;
+      this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
+    };
+    window.scrollTo = () => undefined;
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+  });
+
+  afterEach(() => http.verify());
+
+  const settle = async () => {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  };
+  const page = () => fixture.nativeElement as HTMLElement;
+  const buttons = (scope: ParentNode = page()) => [...scope.querySelectorAll('button')];
+  const button = (name: string, scope?: ParentNode) => {
+    const found = buttons(scope).find(
+      (item) => item.textContent?.trim() === name || item.getAttribute('aria-label') === name,
+    );
+    if (!found) throw new Error(`No button "${name}"`);
+    return found;
+  };
+  const click = async (name: string, scope?: ParentNode) => {
+    button(name, scope).click();
+    await settle();
+  };
+  const press = async (key: string) => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+    await settle();
+  };
+  const dialog = (heading: string) =>
+    [...page().querySelectorAll('dialog')].find((item) =>
+      item.querySelector('h2')?.textContent?.includes(heading),
+    )!;
+  const answerRequest = (id: string) => http.expectOne(`${URL}/questions/${id}/answer`);
+
+  async function open(mode: 'RANDOM' | 'EXAM'): Promise<void> {
+    fixture = TestBed.createComponent(SessionPage);
+    fixture.componentRef.setInput('id', 's1');
+    fixture.detectChanges();
+    http.expectOne(URL).flush(session(mode));
+    await settle();
+  }
+
+  it('corrects a practice answer and then lets the user move on', async () => {
+    await open('RANDOM');
+    expect(button('Siguiente').disabled).toBe(true);
+
+    await press('2');
+    const request = answerRequest('q0');
+    expect(request.request.body).toEqual({ selectedIndex: 1 });
+    request.flush({ selectedIndex: 1, correction: correction(false) });
+    await settle();
+    expect(page().textContent).toContain('Incorrecta');
+    expect(page().textContent).toContain('RFC 791');
+
+    // A corrected question takes no more answers.
+    await press('1');
+    http.expectNone(`${URL}/questions/q0/answer`);
+
+    await click('Siguiente');
+    expect(page().querySelector('main h2')?.textContent).toContain('Enunciado 2');
+  });
+
+  it('keeps the question open when the correction does not arrive', async () => {
+    await open('RANDOM');
+    await press('1');
+    answerRequest('q0').error(new ProgressEvent('error'));
+    await settle();
+    expect(button('Siguiente').disabled).toBe(true);
+
+    await press('1');
+    answerRequest('q0').flush({ selectedIndex: 0, correction: correction(true) });
+    await settle();
+    expect(page().textContent).toContain('Correcta');
+  });
+
+  it('lets an exam answer be changed and left blank, without correcting it', async () => {
+    await open('EXAM');
+    await press('1');
+    answerRequest('q0').flush({ selectedIndex: 0, correction: null });
+    await settle();
+    expect(page().textContent).not.toContain('Correcta');
+
+    await click('Dejar en blanco');
+    const cleared = answerRequest('q0');
+    expect(cleared.request.body).toEqual({ selectedIndex: null });
+    cleared.flush({ selectedIndex: null, correction: null });
+    await settle();
+    expect(dialog('Hoja de respuestas').textContent).toContain('0 respondidas, 2 en blanco');
+  });
+
+  it('asks before submitting an exam with blanks', async () => {
+    await open('EXAM');
+    await click('Siguiente');
+    await click('Entregar', page().querySelector('footer')!);
+    const confirm = dialog('¿Entregar el examen?');
+    expect(confirm.textContent).toContain('2 preguntas');
+
+    await click('Seguir revisando', confirm);
+    http.expectNone(`${URL}/finish`);
+
+    await click('Entregar', page().querySelector('footer')!);
+    await click('Entregar', confirm);
+    http.expectOne(`${URL}/finish`).flush({});
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/test', 's1', 'resultado'], { replaceUrl: true });
+  });
+
+  it('keeps exam answers while offline and does not submit without them', async () => {
+    await open('EXAM');
+    await press('3');
+    answerRequest('q0').error(new ProgressEvent('error'));
+    await settle();
+    expect(page().textContent).toContain('Hay respuestas sin guardar');
+
+    await click('Siguiente');
+    await click('Entregar', page().querySelector('footer')!);
+    await click('Entregar', dialog('¿Entregar el examen?'));
+    answerRequest('q0').error(new ProgressEvent('error'));
+    await settle();
+    http.expectNone(`${URL}/finish`);
+
+    window.dispatchEvent(new Event('online'));
+    await settle();
+    const retry = answerRequest('q0');
+    expect(retry.request.body).toEqual({ selectedIndex: 2 });
+    retry.flush({ selectedIndex: 2, correction: null });
+    await settle();
+    expect(page().textContent).not.toContain('Hay respuestas sin guardar');
+  });
+
+  it('abandons only after confirming', async () => {
+    await open('RANDOM');
+    await click('Salir del test');
+    await click('Abandonar el test', dialog('¿Salir del test?'));
+    http.expectNone(`${URL}/abandon`);
+    await click('Abandonar', dialog('¿Abandonar el test?'));
+    http.expectOne(`${URL}/abandon`).flush(null);
+    await settle();
+    expect(navigate).toHaveBeenCalledWith(['/']);
+  });
+});

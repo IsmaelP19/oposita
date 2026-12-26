@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { calendarDay } from '../common/calendar.js';
 import { ENV, type Env } from '../config/env.js';
 import type { Transaction } from '../prisma/prisma.service.js';
 import { applyAnswer, EMPTY_PROGRESS, type AnswerOutcome } from './progress.js';
@@ -22,12 +23,14 @@ export class ProgressService {
     });
     const current = new Map(rows.map((row) => [row.questionId, row]));
     const now = new Date();
+    const today = calendarDay(now, this.env.timeZone);
     for (const { questionId, outcome } of known) {
       const row = current.get(questionId);
-      const { status, correctCount, wrongCount, blankCount, correctStreak } =
+      const { status, correctCount, wrongCount, blankCount, level, dueOn } =
         applyAnswer(
           row ?? EMPTY_PROGRESS,
           outcome,
+          today,
           this.env.consolidationStreak,
         );
       const data = {
@@ -35,7 +38,8 @@ export class ProgressService {
         correctCount,
         wrongCount,
         blankCount,
-        correctStreak,
+        level,
+        dueOn,
         ...(outcome === 'blank' ? {} : { lastAnsweredAt: now }),
       };
       await tx.userQuestionProgress.upsert({

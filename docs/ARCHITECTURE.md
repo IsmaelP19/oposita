@@ -42,8 +42,8 @@ erDiagram
 
 ## A test, from start to end
 
-1. **Create.** `question-picker.ts` draws the questions. A practical case (`CASE`) is the exception: it brings every
-   active question with that `caseName`, ordered by `casePosition`. The session copies statement, options in the order shown,
+1. **Create.** `question-picker.ts` chooses the questions, as described in [Choice of questions](#choice-of-questions).
+   The session copies statement, options in the order shown,
    answer key, explanation and topic. An exam also copies its rules. Later edits to the bank or to the exam cannot
    change this session.
 2. **Shuffle.** Options are shuffled together with the mark of which one is right, and the index is stored after the
@@ -56,6 +56,23 @@ erDiagram
    network.
 
 Answers and submissions of one user run one at a time, through a PostgreSQL advisory lock.
+
+### Choice of questions
+
+| Mode | Questions |
+| --- | --- |
+| `TOPICS`, `RANDOM`, `BOOKMARKS` | At random among the ones that match |
+| `CASE` | Every active question with that `caseName`, ordered by `casePosition` |
+| `REVIEW` | The ones due today or earlier: lowest level first, then the most overdue |
+| `INITIAL` | One per topic, in syllabus order |
+| `EXAM`, theory | Shared among all the topics: one from each, then a second round, and so on |
+| `EXAM`, practice | One or two blocks of consecutive questions, each from a different case |
+
+`INITIAL` and `EXAM` take questions never seen before the rest, and then the ones seen longest ago (`draw.ts`, pure
+functions). A question counts as seen once its solution could be read: it was answered, or its session was completed.
+`seenBefore` keeps that fact in each session, so the result of an exam can separate new questions from known ones.
+
+This is a way to train, not a forecast: a real exam may leave topics out.
 
 ### Exam mark
 
@@ -73,11 +90,23 @@ Example with the Mairena rules: 30 right, 9 wrong and 11 blank give (30 − 3) /
 | Status | When |
 | --- | --- |
 | New | Never answered. Leaving it blank does not count as answering |
-| Correct | Every answer so far was right, but the streak is still short |
-| Failed | It was failed and has not yet been answered right `CONSOLIDATION_STREAK` times in a row |
-| Consolidated | It reached that streak |
+| Correct | Never failed, but its level is still below `CONSOLIDATION_STREAK` |
+| Failed | It was failed and has not reached that level since |
+| Consolidated | It reached that level |
 
-A new mistake sends any question back to *Failed* and resets the streak.
+`progress.ts` spaces the reviews. Each question has a level and the day of its next review (`dueOn`, a calendar day in
+`APP_TIME_ZONE`):
+
+- A right answer on that day or later raises the level. The next review is 1, 3, 7, 16 and then 35 days away.
+- An early right answer counts in the statistics and changes nothing else. With the default of 3, consolidating takes
+  at least 4 days.
+- A mistake sends the question back to level 0 and *Failed*, due the same day.
+- A blank in an exam sends it back to level 0, due the next day.
+
+### Weak topics
+
+`weak-topics.ts` looks at the last 10 answers of each topic. Below 70 % the topic is weak. It needs 3 answers, and with
+fewer than 5 it is marked as provisional. Topics without answers are listed apart.
 
 ## Import
 

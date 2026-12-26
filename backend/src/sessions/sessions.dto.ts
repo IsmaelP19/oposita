@@ -20,9 +20,14 @@ import { TEXT_LIMITS } from '../import/import-validation.js';
 
 export const MAX_PRACTICE_QUESTIONS = 200;
 
-/** Exams and practical cases always have a fixed set of questions. */
+/** The other modes always have a fixed set of questions. */
+const MODES_WITH_FIXED_LENGTH: readonly SessionMode[] = [
+  SessionMode.EXAM,
+  SessionMode.CASE,
+  SessionMode.INITIAL,
+];
 const hasChosenLength = (dto: CreateSessionDto) =>
-  dto.mode !== SessionMode.EXAM && dto.mode !== SessionMode.CASE;
+  !MODES_WITH_FIXED_LENGTH.includes(dto.mode);
 
 export class CreateSessionDto {
   @IsUUID()

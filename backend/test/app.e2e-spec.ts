@@ -4,12 +4,14 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
 import { AuthService } from '../src/auth/auth.service.js';
+import { addDays, calendarDay } from '../src/common/calendar.js';
 import { ImportService } from '../src/import/import.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { SeedService } from '../src/seed/seed.service.js';
 import type { SessionView } from '../src/sessions/session-view.js';
 
 const PASSWORD = 'integration-test-password';
+const ADMIN = { email: 'admin@test.local' };
 
 let app: NestExpressApplication;
 let prisma: PrismaService;
@@ -157,6 +159,10 @@ describe('seed', () => {
       penaltyNumerator: 1,
       penaltyDenominator: 3,
       sections: [{ questionCount: 40 }, { questionCount: 10 }],
+    });
+    expect(body.exams[1]).toMatchObject({
+      isDefault: false,
+      durationMinutes: 60,
     });
   });
 });
@@ -345,6 +351,12 @@ describe('mock exam', () => {
       session.questions.slice(40).every((q) => q.type === 'PRACTICAL'),
     ).toBe(true);
     expect(new Set(session.questions.map((q) => q.questionId)).size).toBe(50);
+    const topicsWithTheory = await prisma.topic.count({
+      where: { questions: { some: { type: 'THEORETICAL', isActive: true } } },
+    });
+    expect(
+      new Set(session.questions.slice(0, 40).map((q) => q.topicNumber)).size,
+    ).toBe(Math.min(40, topicsWithTheory));
 
     // 30 right, 9 wrong, 11 blank: (30 - 3) / 50 * 10 = 5.4
     for (const [index, question] of session.questions.entries()) {
@@ -452,41 +464,95 @@ describe('mock exam', () => {
   });
 });
 
-describe('review of mistakes', () => {
-  it('collects failed questions and releases them after three right answers', async () => {
-    const agent = admin; // No history yet.
-    await agent
+describe('spaced review', () => {
+  const agent = () => admin; // No history yet.
+  const today = () => calendarDay(new Date(), 'Europe/Madrid');
+  const review = () =>
+    agent()
       .post('/api/sessions')
-      .send({ oppositionId, mode: 'REVIEW', questionCount: 10 })
-      .expect(409);
+      .send({ oppositionId, mode: 'REVIEW', questionCount: 10 });
+  const mine = async (filter: string) =>
+    (
+      await agent()
+        .get(`/api/oppositions/${oppositionId}/my-questions?filter=${filter}`)
+        .expect(200)
+    ).body.items;
 
-    const practice = await start({ mode: 'RANDOM', questionCount: 1 }, agent);
+  it('brings a question back on its day and not before', async () => {
+    await review().expect(409);
+
+    const practice = await start({ mode: 'RANDOM', questionCount: 1 }, admin);
     const [failed] = practice.questions;
     const correct = await correctIndexOf(failed.id);
-    await answer(practice, failed.id, (correct + 1) % 3, agent).expect(200);
+    await answer(practice, failed.id, (correct + 1) % 3, admin).expect(200);
 
-    for (let round = 0; round < 3; round++) {
-      const review = await start({ mode: 'REVIEW', questionCount: 10 }, agent);
-      expect(review.questions.map((q) => q.questionId)).toEqual([
+    // Days until the next review after each right answer.
+    for (const wait of [1, 3, 7]) {
+      const { body } = await review().expect(201);
+      const session = body as SessionView;
+      expect(session.questions.map((q) => q.questionId)).toEqual([
         failed.questionId,
       ]);
-      const [question] = review.questions;
-      await answer(
-        review,
-        question.id,
-        await correctIndexOf(question.id),
-        agent,
-      ).expect(200);
+      expect(session.questions[0].seenBefore).toBe(true);
+      const [question] = session.questions;
+      const index = await correctIndexOf(question.id);
+      await answer(session, question.id, index, admin).expect(200);
+
+      const where = { questionId: failed.questionId!, user: ADMIN };
+      const { dueOn } = await prisma.userQuestionProgress.findFirstOrThrow({
+        where,
+      });
+      expect(dueOn).toEqual(addDays(today(), wait));
+      await review().expect(409);
+      // The days go by.
+      if (wait < 7) {
+        await prisma.userQuestionProgress.updateMany({
+          where,
+          data: { dueOn: today() },
+        });
+      }
     }
-    await agent
-      .post('/api/sessions')
-      .send({ oppositionId, mode: 'REVIEW', questionCount: 10 })
-      .expect(409);
-    const { body } = await agent
-      .get(`/api/oppositions/${oppositionId}/my-questions?filter=CONSOLIDATED`)
-      .expect(200);
-    expect(body.items).toHaveLength(1);
-    expect(body.items[0]).toMatchObject({ correctCount: 3, wrongCount: 1 });
+    expect(await mine('DUE')).toEqual([]);
+    const consolidated = await mine('CONSOLIDATED');
+    expect(consolidated).toHaveLength(1);
+    expect(consolidated[0]).toMatchObject({
+      correctCount: 3,
+      wrongCount: 1,
+      level: 3,
+      dueOn: addDays(today(), 7).toISOString().slice(0, 10),
+    });
+  });
+
+  it('brings the blanks of an exam back the next day', async () => {
+    const exam = await start({ mode: 'EXAM' }, admin);
+    await admin.post(`/api/sessions/${exam.id}/finish`).expect(200);
+    const tomorrow = await prisma.userQuestionProgress.count({
+      where: { user: ADMIN, level: 0, dueOn: addDays(today(), 1) },
+    });
+    expect(tomorrow).toBe(50);
+    await review().expect(409);
+  });
+});
+
+describe('initial test', () => {
+  it('asks one question per topic and is offered until it is done', async () => {
+    const dashboard = async () =>
+      (
+        await student
+          .get(`/api/oppositions/${oppositionId}/dashboard`)
+          .expect(200)
+      ).body;
+    expect((await dashboard()).initialTestDone).toBe(false);
+    const session = await start({ mode: 'INITIAL' });
+    const topics = await prisma.topic.findMany({
+      where: { questions: { some: { isActive: true } } },
+      orderBy: { number: 'asc' },
+    });
+    expect(session.questions.map((q) => q.topicNumber)).toEqual(
+      topics.map((topic) => topic.number),
+    );
+    await student.post(`/api/sessions/${session.id}/finish`).expect(200);
+    expect((await dashboard()).initialTestDone).toBe(true);
   });
 });
 
