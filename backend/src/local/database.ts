@@ -200,6 +200,9 @@ const MIGRATIONS: string[][] = [
   ],
 ];
 
+/** Grows with each kind of data that is added. */
+export const DATA_VERSION = MIGRATIONS.length;
+
 /** Creates the tables, or brings those of an older version up to date. */
 export async function migrate(db: LocalDatabase): Promise<void> {
   // Off by default in SQLite, and it belongs to the connection.

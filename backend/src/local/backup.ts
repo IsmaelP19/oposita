@@ -1,6 +1,7 @@
 import { AppError } from '../common/app-error.js';
 import type { Copy } from '../copy/copy-format.js';
 import { readCopy } from '../copy/read-copy.js';
+import { DATA_VERSION } from './database.js';
 import type { LocalEngine } from './engine.js';
 
 /** Those that study with the app. The Mac is apart: only there is the bank edited. */
@@ -40,6 +41,12 @@ export interface FoundCopy {
 const COPIED = 'copiedAt';
 /** The copy of each one that was merged last. */
 const MERGED = { mac: 'mergedCopy', sibling: 'mergedSiblingCopy' } as const;
+
+/**
+ * Has the version of the data because an older app ignores what it does not
+ * know. After updating it, the same copy has to be read again.
+ */
+const markOf = (copy: Copy) => `${DATA_VERSION} ${copy.exportedAt}`;
 
 export interface Merged {
   changed: boolean;
@@ -156,11 +163,11 @@ export class Backup {
           const copy = await this.read(origin);
           if (!copy) continue;
           const mark = MERGED[origin];
-          if (onlyNew && (await this.engine.recall(mark)) === copy.exportedAt) {
+          if (onlyNew && (await this.engine.recall(mark)) === markOf(copy)) {
             continue;
           }
           const result = await this.join(copy, origin, before, total.changed);
-          await this.engine.remember(mark, copy.exportedAt);
+          await this.engine.remember(mark, markOf(copy));
           used++;
           total.changed ||= result.changed;
           total.tests += result.tests;

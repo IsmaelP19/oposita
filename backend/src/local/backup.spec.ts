@@ -267,6 +267,29 @@ describe('Backup', () => {
     expect(await backup.merge(true)).toBeNull();
   });
 
+  it('reads again a copy that an older version merged without its cards', async () => {
+    files.set(COPY_FILES.mac, JSON.stringify(bank(['A'])));
+    await start();
+    const mac = bank(['A']);
+    mac.exportedAt = '2026-12-27T11:00:00.000Z';
+    mac.bank[0].cards = [
+      {
+        id: id(50),
+        topicId: id(2),
+        externalId: 'C',
+        front: '¿?',
+        back: '!',
+        source: null,
+      },
+    ];
+    files.set(COPY_FILES.mac, JSON.stringify(mac));
+    await engine.remember('mergedCopy', mac.exportedAt);
+    expect(await backup.merge(true)).toMatchObject({ changed: true });
+    const { body } = await engine.handle('GET', '/api/copy');
+    expect((body as Copy).bank[0].cards).toHaveLength(1);
+    expect(await backup.merge(true)).toBeNull();
+  });
+
   it('explains which files cannot be used', async () => {
     files.set(COPY_FILES.mac, JSON.stringify(bank(['A', 'B'])));
     files.set(COPY_FILES.own, '{"format":"oposita-copia","ver');

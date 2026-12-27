@@ -135,7 +135,8 @@ flowchart LR
   Each device writes only its own files. Every write of the engine also notes `changedAt`, in the same transaction, so
   what is not copied yet is known even after iOS closes the app. Before a restore, what there was goes to
   `oposita-iphone-anterior.json`; if that fails, nothing is restored.
-- The app merges the copies of the other devices when it opens, once per copy. The bank comes only from the Mac. What there was goes to
+- The app merges the copies of the other devices when it opens, once per copy and version of the local
+  database: an older app ignores the data it does not know. The bank comes only from the Mac. What there was goes to
   `oposita-iphone-antes-de-combinar.json`; if that fails, nothing changes. The open page is loaded again, except a test.
 - **Publishing.** `mobile/publish.mjs` builds the app on the Mac, compares it with the bank of `oposita-mac.json`, and
   publishes the file as a release, and the icon and `source.json` in the `gh-pages` branch. The repository must be
