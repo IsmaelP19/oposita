@@ -39,6 +39,11 @@ export const adminRoutes: Routes = [
         loadComponent: () => import('./import.page').then((m) => m.ImportPage),
       },
       {
+        path: 'tarjetas',
+        title: 'Tarjetas',
+        loadComponent: () => import('./cards.page').then((m) => m.AdminCardsPage),
+      },
+      {
         path: 'temas',
         title: 'Temas',
         loadComponent: () => import('./topics.page').then((m) => m.TopicsPage),

@@ -54,6 +54,16 @@ function valid(): Copy {
             version: 1,
           },
         ],
+        cards: [
+          {
+            id: id(4),
+            topicId: id(2),
+            externalId: 'C-1',
+            front: '¿Puerto de SSH?',
+            back: '22',
+            source: null,
+          },
+        ],
       },
     ],
     progress: [
@@ -67,6 +77,8 @@ function valid(): Copy {
         reset: null,
         removedBookmarks: [],
         reports: [],
+        cardAnswers: [],
+        cardReports: [],
       },
     ],
   };
@@ -101,6 +113,33 @@ describe('parseCopy', () => {
       'INVALID',
       'version',
     ]);
+  });
+
+  it('reads the copies from before the cards, and checks these', () => {
+    const old = valid() as { bank: object[]; progress: object[] };
+    const { cards: _, ...bank } = valid().bank[0];
+    const {
+      cardAnswers: _a,
+      cardReports: _r,
+      ...progress
+    } = valid().progress[0];
+    old.bank = [bank];
+    old.progress = [progress];
+    expect(parseCopy(old)).toMatchObject({
+      bank: [{ cards: [] }],
+      progress: [{ cardAnswers: [], cardReports: [] }],
+    });
+    expect(
+      rejection((copy) => (copy.bank[0].cards[0].topicId = id(9))),
+    ).toEqual(['INVALID', 'bank[0].cards[0]']);
+    const answer = {
+      cardId: id(4),
+      answeredAt: '2026-12-27T10:00:00.000Z',
+      known: true,
+    };
+    expect(
+      rejection((copy) => copy.progress[0].cardAnswers.push(answer, answer)),
+    ).toEqual(['INVALID', 'progress[0].cardAnswers']);
   });
 
   it('says where the file is wrong', () => {

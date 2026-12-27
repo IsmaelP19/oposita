@@ -18,7 +18,7 @@ Use Node 24.15 or later. The database comes from `docker compose up -d db`.
 | `backend` | `npm run test:browser`, with `frontend` built: the app in Chrome |
 | `backend` | `npm run db:generate` after changing the schema or on a fresh clone |
 | `frontend` | `npm start`, `npm test`, `npm run build` |
-| `frontend` | `npm run build -- --configuration mobile`, the pages of the iPhone app with its engine |
+| `frontend` | `npm run build -- --configuration mobile`, the pages of the iPhone and iPad app with its engine |
 | `generator` | `npm start`, `npm test`. No dependencies |
 
 GitHub runs the same checks on every push to `main` (`.github/workflows/checks.yml`).
@@ -33,18 +33,20 @@ if you touched the API.
   routes expose answers to administrators only.
 - **Sessions are self-contained.** Read past results from `TestSessionQuestion`, never from `Question`.
 - **Correct on the server.** Exam marks come from `scoreExam` in `backend/src/exams/scoring.ts` and nowhere else.
-- **Two engines, one behaviour.** The iPhone app studies with `backend/src/local`, which imports nothing from Nest, Prisma
+- **Two engines, one behaviour.** The iPhone and iPad app studies with `backend/src/local`, which imports nothing from Nest, Prisma
   or Node. If you change a study query, a validation or a response, change both and run `test:e2e`. Its migrations are not
   edited once they are published either.
-- **Removing is also a change.** What the user removes from their progress has to be noted, or it comes back when the Mac
-  and the iPhone are merged. A new field of the progress goes in `copy-format.ts`, both engines and `copy/merge.ts`.
-- **The bank only changes on the Mac.** The iPhone reads it (`frontend/src/mobile/bank.page.ts`) and sends reports of
-  wrong questions with the progress. Saving, retiring or dismissing the question resolves its reports; they are kept as
-  resolved, so that the iPhone does not send them again.
+- **Removing is also a change.** What the user removes from their progress has to be noted, or it comes back when the
+  devices are merged. A new field of the progress goes in `copy-format.ts`, both engines and `copy/merge.ts`.
+- **The bank only changes on the Mac.** The iPhone and the iPad read it (`frontend/src/mobile/bank.page.ts`) and send
+  reports of wrong questions and cards with the progress. Saving, retiring or dismissing resolves the reports; they are kept
+  as resolved, so that the devices do not send them again.
 - **Do not trust the model.** Generated questions enter the bank only through `reviewQuestions` in
   `backend/src/generation/review.ts`. No API keys: the generator uses the subscription of the computer.
 - **An explanation covers every option:** why the right one is right and, under «Por qué no las otras:», one line for each
   wrong one. It names them by their text, never by letter or position, because the options are shuffled.
+- **Cards keep every answer, not a state.** `backend/src/cards/cards.ts` replays them to know when each card is due, so
+  merging is a union. They never count for marks, weak topics or the progress of the questions.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.
 - **No opposition in the code.** Numbers such as 40, 10, 3 or 1/3 are data. Mairena appears only in `seed` and
   `seed-data`.
@@ -86,6 +88,7 @@ if you touched the API.
 | Size of an import | `MAX_FILE_BYTES` (`import.page.ts`), JSON limit (`app.setup.ts`), `client_max_body_size` (`site.inc`) |
 | Size of study material | `MAX_FILE_BYTES` (`material.page.ts`), `MAX_UPLOAD_BYTES` (`read-body.ts`), nested `client_max_body_size` (`site.inc`) |
 | Generated questions | Schemas in `generator/prompts.mjs`, `generation.dto.ts` |
+| Import of cards | `CARD_LIMITS` (`card-import.ts`), the form and the example in `admin/cards.page.ts`, `README.md` |
 | Import format | `import-validation.ts`, the example in `import.page.ts`, `README.md` |
 
 ## Out of scope for now

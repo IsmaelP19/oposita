@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { plural } from '../../core/labels';
+import { cardPlanLabel, plural } from '../../core/labels';
 import type { DailyPlan, PlannedTopic, TopicProgress } from '../../core/models';
 import { REVIEW_TEST_SIZE, StudyService } from '../../core/study.service';
 import { Icon } from '../../shared/icon';
@@ -38,6 +38,19 @@ import { Icon } from '../../shared/icon';
             </p>
           }
         </li>
+        @if (cardsLeft() > 0) {
+          <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center">
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold">Tarjetas</p>
+              <p class="text-sm text-muted">{{ cardsLabel() }}</p>
+            </div>
+            <a class="btn btn-secondary" routerLink="/tarjetas/estudiar">Ver tarjetas</a>
+          </li>
+        } @else if (today.cards.doneToday > 0) {
+          <li class="flex items-center gap-2 py-4 text-muted">
+            <app-icon name="check" class="text-good-ink" /> Tarjetas de hoy, hechas
+          </li>
+        }
         @for (topic of studied(); track topic.id) {
           <li class="flex items-center gap-2 py-4 text-muted">
             <app-icon name="check" class="text-good-ink" />
@@ -108,10 +121,16 @@ export class Today {
     const questions = plural(due, 'pregunta', 'preguntas');
     return due > REVIEW_TEST_SIZE ? `${questions}, en tandas de ${REVIEW_TEST_SIZE}` : questions;
   });
+  protected readonly cardsLeft = computed(() => this.plan().cards.due + this.plan().cards.fresh);
+  protected readonly cardsLabel = computed(() => cardPlanLabel(this.plan().cards));
   protected readonly finished = computed(() => {
     const { reviews, topics, mockExam } = this.plan();
     return (
-      reviews.due === 0 && topics.pending.length === 0 && topics.studied.length > 0 && !mockExam.due
+      reviews.due === 0 &&
+      this.cardsLeft() === 0 &&
+      topics.pending.length === 0 &&
+      topics.studied.length > 0 &&
+      !mockExam.due
     );
   });
 

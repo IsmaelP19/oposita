@@ -160,6 +160,22 @@ beforeAll(async () => {
     .post('/api/auth/login')
     .send({ email: 'study@test.local', password: PASSWORD })
     .expect(200);
+  const [{ id, slug }] = await server.ok('GET', '/api/oppositions');
+  await server.ok('POST', '/api/admin/cards/import', {
+    oppositionId: id,
+    preview: false,
+    file: {
+      schemaVersion: 1,
+      oppositionSlug: slug,
+      cards: Array.from({ length: 24 }, (_, index) => ({
+        externalId: `CARD-${index}`,
+        topicNumber: 1 + (index % 3),
+        front: `Dato ${index}`,
+        back: `Respuesta ${index}`,
+        ...(index % 2 && { source: 'Fuente' }),
+      })),
+    },
+  });
   bank = await server.ok('GET', '/api/copy');
 });
 
@@ -572,6 +588,81 @@ describe.each([
     });
   });
 
+  it('brings each card back on its day, apart from the questions', async () => {
+    const summary = () => study.opposition('cards');
+    const cards = (query = '') => study.opposition(`cards/study${query}`);
+    const answer = (id: string, known: boolean) =>
+      study.ok('POST', `/api/cards/${id}/answers`, { known });
+    expect(await summary()).toMatchObject({
+      total: 24,
+      due: 0,
+      fresh: 10,
+      doneToday: 0,
+      topics: [
+        { number: 1, total: 8, newCount: 8, due: 0, consolidatedCount: 0 },
+        { number: 2 },
+        { number: 3 },
+      ],
+    });
+    const first = await cards();
+    expect(first).toHaveLength(10);
+    const [known, missed] = first;
+    expect(known).toMatchObject({ isNew: true, reported: false });
+    await answer(known.id, true);
+    await answer(missed.id, false);
+    expect(await summary()).toMatchObject({ due: 1, fresh: 8, doneToday: 2 });
+    const { plan, totals } = await study.opposition('dashboard');
+    expect(plan.cards).toEqual({ total: 24, due: 1, fresh: 8, doneToday: 2 });
+    expect(totals.newCount).toBe(totals.questionCount);
+    expect(
+      (await cards()).filter(({ isNew }: { isNew: boolean }) => !isNew),
+    ).toMatchObject([{ id: missed.id }]);
+    await answer(missed.id, true);
+    expect(await summary()).toMatchObject({ due: 0, fresh: 8, doneToday: 2 });
+
+    // Yesterday: both have to come back today.
+    await study.edit(({ cardAnswers }) => {
+      for (const item of cardAnswers) {
+        item.answeredAt = addDays(new Date(item.answeredAt), -1).toISOString();
+      }
+    });
+    expect(await summary()).toMatchObject({ due: 2, fresh: 10, doneToday: 0 });
+    const topic = first[0].topicNumber;
+    const { id: topicId } = (await study.opposition('study')).topics.find(
+      ({ number }: { number: number }) => number === topic,
+    );
+    const ofTopic = await cards(`?topicId=${topicId}&limit=20`);
+    expect(ofTopic).toHaveLength(8);
+    expect(await cards('?limit=20')).toHaveLength(20);
+
+    await study.ok('DELETE', `/api/oppositions/${study.oppositionId}/progress`);
+    expect(await summary()).toMatchObject({ due: 0, fresh: 10 });
+  });
+
+  it('notes which cards are wrong, and rejects what is not valid', async () => {
+    const [{ id }] = await study.opposition('cards/study?limit=1');
+    const report = `/api/cards/${id}/report`;
+    const reported = async () =>
+      (await study.opposition('cards/study?limit=50')).filter(
+        (card: { reported: boolean }) => card.reported,
+      );
+    await study.ok('PUT', report, { note: ' Ha cambiado ' });
+    expect(await reported()).toMatchObject([{ id }]);
+    expect((await study.progress()).cardReports).toMatchObject([
+      { cardId: id, note: 'Ha cambiado', resolvedAt: null },
+    ]);
+    await study.ok('DELETE', report);
+    expect(await reported()).toEqual([]);
+
+    const missing = `/api/cards/${randomUUID()}`;
+    await study.fails('POST', `${missing}/answers`, 404, { known: true });
+    await study.fails('PUT', `${missing}/report`, 404, {});
+    await study.fails('POST', `/api/cards/${id}/answers`, 400, {});
+    const path = `/api/oppositions/${study.oppositionId}/cards/study`;
+    await study.fails('GET', `${path}?limit=0`, 400);
+    await study.fails('GET', `/api/oppositions/${randomUUID()}/cards`, 404);
+  });
+
   it('rejects what is not valid and what does not exist', async () => {
     const create = (status: number, body: object) =>
       study.fails('POST', '/api/sessions', status, {
@@ -655,6 +746,7 @@ describe('server and iPhone with the same copy', () => {
     await same('GET', `${at}/study`);
     await same('GET', `${at}/dashboard`);
     await same('GET', `${at}/statistics`);
+    await same('GET', `${at}/cards`);
     for (const filter of ['DUE', 'FAILED', 'CONSOLIDATED', 'BOOKMARKED']) {
       for (const page of [1, 2]) {
         await same('GET', `${at}/my-questions?filter=${filter}&page=${page}`);
@@ -675,6 +767,7 @@ describe('server and iPhone with the same copy', () => {
     // Things already there would keep their own identifiers.
     const prisma = app.get(PrismaService);
     await prisma.question.deleteMany();
+    await prisma.card.deleteMany();
     await prisma.opposition.deleteMany();
     // Nor may what was deleted before be remembered.
     await phone.ok('POST', '/api/copy', { ...copy, bank: [], progress: [] });
@@ -727,6 +820,7 @@ describe('merging the server and the iPhone', () => {
 
   async function startEqual(copy: Copy) {
     await app.get(PrismaService).question.deleteMany();
+    await app.get(PrismaService).card.deleteMany();
     await app.get(PrismaService).opposition.deleteMany();
     await phone.ok('POST', '/api/copy', { ...copy, bank: [], progress: [] });
     await server.load(copy);
@@ -844,6 +938,41 @@ describe('merging the server and the iPhone', () => {
     );
   });
 
+  it('reviews on the server the cards reported on the iPhone', async () => {
+    await startEqual(bank);
+    const [fixed, fine] = bank.bank[0].cards;
+    for (const { id } of [fixed, fine]) {
+      await phone.ok('PUT', `/api/cards/${id}/report`, { note: 'Mal' });
+      await phone.ok('POST', `/api/cards/${id}/answers`, { known: true });
+    }
+    await server.ok('POST', `/api/cards/${fixed.id}/answers`, { known: false });
+    await merge(server, phone);
+    const path = '/api/admin/cards';
+    const reported = async () =>
+      (
+        await server.ok(
+          'GET',
+          `${path}?oppositionId=${server.oppositionId}&reported=true`,
+        )
+      ).items;
+    expect(await reported()).toMatchObject([
+      { reports: [{ note: 'Mal' }] },
+      { reports: [{ note: 'Mal' }] },
+    ]);
+    await server.ok('PUT', `${path}/${fixed.id}`, {
+      topicId: fixed.topicId,
+      front: fixed.front,
+      back: 'Corregida',
+    });
+    await server.ok('POST', `${path}/${fine.id}/resolve-reports`);
+    expect(await reported()).toEqual([]);
+    await merge(phone, server);
+    await agree();
+    expect((await phone.progress()).cardAnswers).toHaveLength(3);
+    const [{ cards }] = (await copyOf(phone)).bank;
+    expect(cards[0]).toMatchObject({ back: 'Corregida', source: null });
+  });
+
   it('merges a bank whose questions have other identifiers', async () => {
     await startEqual(bank);
     const other = structuredClone(bank);
@@ -855,11 +984,17 @@ describe('merging the server and the iPhone', () => {
       for (const question of opposition.questions) {
         if (question.topicId === topic.id) question.topicId = id;
       }
+      for (const card of opposition.cards) {
+        if (card.topicId === topic.id) card.topicId = id;
+      }
       topic.id = id;
     }
     for (const question of opposition.questions) question.id = randomUUID();
     for (const exam of opposition.exams) exam.id = randomUUID();
+    for (const card of opposition.cards) card.id = randomUUID();
     await phone.load(other);
+    const [card] = opposition.cards;
+    await phone.ok('POST', `/api/cards/${card.id}/answers`, { known: true });
     await practise(phone, 2);
     await practise(server, 2);
     await merge(server, phone);
@@ -867,6 +1002,7 @@ describe('merging the server and the iPhone', () => {
     expect((await copyOf(phone)).bank).toEqual((await copyOf(server)).bank);
     await agree();
     expect((await server.progress()).sessions).toHaveLength(2);
+    expect((await server.progress()).cardAnswers).toHaveLength(1);
   });
 
   it('leaves the open test and what the copy does not have alone', async () => {

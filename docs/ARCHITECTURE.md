@@ -37,6 +37,11 @@ erDiagram
   User ||--o{ ExamDate : "prepares for"
   Opposition ||--o{ ExamDate : "is examined on"
   Question ||--o{ Bookmark : about
+  Topic ||--o{ Card : groups
+  Card ||--o{ CardAnswer : about
+  User ||--o{ CardAnswer : gives
+  User ||--o{ CardReport : sends
+  Card ||--o{ CardReport : about
 ```
 
 [schema.prisma](../backend/prisma/schema.prisma) documents each field. Compared with the initial brief it adds
@@ -61,8 +66,8 @@ erDiagram
   *Oposita copias*. A macOS task tries every 15 minutes, but there is one copy a day: what is done after it waits until the next
   day. The copies are not encrypted by Oposita.
 - The same task writes `oposita-mac.json` to *Oposita iPhone* in iCloud Drive, if that folder exists, whenever the content
-  changes. It runs `dist/copy/main.js` in the API container, always for `ADMIN_EMAIL`. Before that, if
-  `oposita-iphone.json` changed, `main.js merge` joins it. What there was goes to `backups/merges/`, 14 at most.
+  changes. It runs `dist/copy/main.js` in the API container, always for `ADMIN_EMAIL`. Before that,
+  `main.js merge` joins `oposita-iphone.json` and `oposita-ipad.json`, each one only if it changed. What there was goes to `backups/merges/`, 14 at most.
 - launchd starts the task through a small app, `scripts/backup-helper`, installed in `~/Library/Application Support/Oposita`.
   macOS does not let a script started by launchd read files that another device left in iCloud Drive, and an app can have
   its own permission. Building it again loses the permission, so it is only built if it changed. To test the task, start
@@ -71,7 +76,7 @@ erDiagram
 ## Copy as JSON
 
 `copy-format.ts` defines the file and checks it whole before anything is written. It has no dependencies, because the
-iPhone uses the same source. A change that an older version could not read needs a new `COPY_VERSION`.
+iPhone and the iPad use the same source. A change that an older version could not read needs a new `COPY_VERSION`.
 
 - `GET /api/copy` and `POST /api/copy` are for administrators: the file has the answer key.
 - Things keep their ids. A new installation gives other ids to the same bank, so restoring also matches oppositions by
@@ -79,35 +84,37 @@ iPhone uses the same source. A change that an older version could not read needs
 - The progress of the user is replaced, in one transaction with the user lock. The bank is only added to or updated.
 - Study material is not included, so restored questions lose the link to the document but keep its page and source.
 
-## Merging the Mac and the iPhone
+## Merging the devices
 
-`copy/merge.ts` joins two progresses. Both devices run it with the file of the other, so the result cannot depend on who
+`copy/merge.ts` joins two progresses. The Mac, the iPhone and the iPad run it with the files of the others, so the result cannot depend on who
 does it, in which order or how many times. `merge.spec.ts` checks it with random days of study on two engines.
 
 - **Tests** are the same if they started at the same instant with the same mode: ids may change when a copy is restored.
   One in progress is not taken, but its answers count for the reviews.
 - **Reviews.** Each answer of the tests is an event. If one side knows all the events of a question, its review is taken.
   If not, `recordAnswer` is run again with all of them in order.
+- **Cards.** Every answer is kept (`CardAnswer`) and joining them is a union, so there is no state to reconcile.
 - **What was removed is written down**, or it would come back: `ProgressState` has the last reset and when the exam date
   was removed, and `RemovedBookmark` the bookmarks. The last change wins. A reset discards what finished before it.
-- **Reports** of wrong questions (`QuestionReport`) also take the last change. Correcting, retiring or dismissing the
-  question on the Mac marks them as resolved instead of deleting them, so the iPhone does not bring them back.
+- **Reports** of wrong questions and cards (`QuestionReport`, `CardReport`) also take the last change. Correcting, retiring or dismissing the
+  question on the Mac marks them as resolved instead of deleting them, so the other devices do not bring them back.
 - Restoring a copy from before a reset undoes it: it writes a later reset with the previous limit, which the other
   device obeys.
 - `POST /api/copy/merge` does it on the server, which writes only the differences and never touches the bank, and in the
   engine, which also takes the bank of the Mac. There, `?preview=true` says what would change without writing.
 - If nothing changes, nothing is written. So the two files stop changing once both have the same.
-- `reset`, `examDateRemovedAt`, `removedBookmarks` and `reports` are optional when reading, for the copies made before they existed.
+- `reset`, `examDateRemovedAt`, `removedBookmarks`, `reports`, `cards`, `cardAnswers` and `cardReports` are optional when
+  reading, for the copies made before they existed. An older version ignores the ones it does not know.
 
-## Study engine of the iPhone
+## Study engine of the iPhone and the iPad
 
-The iPhone app shows the same pages without a server. `frontend/src/mobile/local-api.ts` intercepts their requests to
+The app for the iPhone and the iPad shows the same pages without a server. `frontend/src/mobile/local-api.ts` intercepts their requests to
 `/api/` and `backend/src/local/engine.ts` answers them from a SQLite database inside the app.
 
 ```mermaid
 flowchart LR
   Pages["Angular pages"] -->|"Mac"| API["NestJS API"] --> PG[("PostgreSQL")]
-  Pages -->|"iPhone"| Engine["LocalEngine"] --> Lite[("SQLite")]
+  Pages -->|"iPhone, iPad"| Engine["LocalEngine"] --> Lite[("SQLite")]
   API --> Rules["Shared rules"]
   Engine --> Rules
 ```
@@ -123,11 +130,12 @@ flowchart LR
 - The answer key is inside the app, which has a single user. The responses still hide it until it is due.
 - `platform.ts` holds what differs from the web: `src/mobile/platform.ts` takes its place in the `mobile` build, and
   `src/mobile/copy-section.ts` that of the copies in the settings. Without questions, `signedIn` leads to `/empezar`.
-- **Copies.** `local/backup.ts` writes `oposita-iphone.json` in the folder chosen by the user, and reads `oposita-mac.json`.
+- **Copies.** `local/backup.ts` writes `oposita-iphone.json` or `oposita-ipad.json` in the folder chosen by the user, and
+  reads those of the other devices. The names below are the ones of the iPhone.
   Each device writes only its own files. Every write of the engine also notes `changedAt`, in the same transaction, so
   what is not copied yet is known even after iOS closes the app. Before a restore, what there was goes to
   `oposita-iphone-anterior.json`; if that fails, nothing is restored.
-- The app merges `oposita-mac.json` when it opens, once per copy. What there was goes to
+- The app merges the copies of the other devices when it opens, once per copy. The bank comes only from the Mac. What there was goes to
   `oposita-iphone-antes-de-combinar.json`; if that fails, nothing changes. The open page is loaded again, except a test.
 - **Publishing.** `mobile/publish.mjs` builds the app on the Mac, compares it with the bank of `oposita-mac.json`, and
   publishes the file as a release, and the icon and `source.json` in the `gh-pages` branch. The repository must be
@@ -210,9 +218,21 @@ question. `idealDueOn` keeps the day it would have without an exam, so moving or
 `plan.ts` works out *Hoy* on every visit from the results, so nothing is stored that could go out of date:
 
 - Reviews due today.
+- Cards due today, and up to 10 new ones.
 - One to three topics, enough to go through the ones not mastered before the final week. The least known go first, and a
   topic rests three days. A topic is done when a `TOPICS` test with answers in it is finished that day.
 - A mock exam when seven days have gone by since the last one, or since the first test.
+
+### Cards
+
+A card (`Card`) is one fact: front, back and source. Whoever studies says whether they knew it. `cards/cards.ts` has the
+rules, shared by both engines:
+
+- When a card is due comes from replaying its answers with the intervals of the questions. Nothing else is stored.
+- They count for nothing else: not for marks, weak topics or the progress of the questions.
+- `CardAnswer` has no session. Each answer is saved at once, so a deck can be left at any point.
+- Importing is all or nothing (`card-import.ts`), and updates by `externalId`. A topic with cards cannot be deleted.
+- `mobile/publish.mjs` checks that no card of the bank is inside the published app.
 
 ### Reading
 

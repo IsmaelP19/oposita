@@ -5,6 +5,7 @@ import {
   type ProgressStatus,
   type QuestionType,
 } from '../common/domain.js';
+import type { CardPlan } from '../cards/cards.js';
 import { isExamDue, planTopics } from '../plan/plan.js';
 import { outlinePoints } from '../questions/outline.js';
 import {
@@ -137,6 +138,7 @@ interface PlanData {
   activity: Activity;
   examDate: { examOn: Date; isEstimated: boolean } | null;
   dueCount: number;
+  cards: CardPlan;
 }
 
 export function toDashboardView(
@@ -257,7 +259,7 @@ export function toMyQuestionView(
 }
 
 function plan(
-  { topics, results, activity, examDate, dueCount }: PlanData,
+  { topics, results, activity, examDate, dueCount, cards }: PlanData,
   today: Date,
 ) {
   const daysLeft = examDate && daysBetween(today, examDate.examOn);
@@ -287,6 +289,7 @@ function plan(
       daysLeft,
     },
     reviews: { due: dueCount, doneToday: activity.reviewedToday },
+    cards,
     topics: { studied, pending },
     mockExam: {
       due: isExamDue(

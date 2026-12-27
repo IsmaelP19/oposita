@@ -112,12 +112,13 @@ const beginning = (text) =>
  */
 export function countLeaks(files, copy) {
   const texts = new Set(
-    copy.bank.flatMap(({ topics, questions }) => [
+    copy.bank.flatMap(({ topics, questions, cards = [] }) => [
       ...topics.flatMap(({ summary }) => beginning(summary)),
       ...questions.flatMap(({ statement, explanation }) => [
         ...beginning(statement),
         ...beginning(explanation),
       ]),
+      ...cards.flatMap(({ front, back }) => [...beginning(front), ...beginning(back)]),
     ]),
   );
   if (texts.size === 0) throw new Error('La copia no tiene preguntas con las que comparar.');

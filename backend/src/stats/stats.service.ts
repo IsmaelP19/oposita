@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
+import { CardsService } from '../cards/cards.service.js';
 import { AppError } from '../common/app-error.js';
 import { calendarDay } from '../common/calendar.js';
 import { pageArgs } from '../common/pagination.js';
@@ -34,6 +35,7 @@ export class StatsService {
     private readonly oppositions: OppositionsService,
     private readonly sessions: SessionsService,
     private readonly progress: ProgressService,
+    private readonly cards: CardsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -92,6 +94,7 @@ export class StatsService {
       exams,
       recent,
       inProgress,
+      cards,
     ] = await Promise.all([
       this.topicProgress(user.id, oppositionId),
       this.recentResults(user.id, oppositionId),
@@ -129,6 +132,7 @@ export class StatsService {
           },
         },
       }),
+      this.cards.plan(user.id, oppositionId),
     ]);
     return toDashboardView(
       {
@@ -138,6 +142,7 @@ export class StatsService {
         activity,
         examDate,
         dueCount,
+        cards,
         initialTests,
         exams: {
           count: exams._count,
@@ -206,6 +211,9 @@ export class StatsService {
       });
       await tx.userQuestionProgress.deleteMany({
         where: { userId: user.id, question: { oppositionId } },
+      });
+      await tx.cardAnswer.deleteMany({
+        where: { userId: user.id, card: { oppositionId } },
       });
       const now = new Date();
       const reset = { resetBefore: now, resetChangedAt: now };

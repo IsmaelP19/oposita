@@ -1,3 +1,4 @@
+import { MAX_CARDS_AT_ONCE } from '../cards/cards.js';
 import { AppError } from '../common/app-error.js';
 import { formatDay } from '../common/calendar.js';
 import type {
@@ -19,6 +20,7 @@ import {
   type LocalDatabase,
   type Write,
 } from './database.js';
+import { LocalCards } from './local-cards.js';
 import { LocalCopy } from './local-copy.js';
 import { LocalProgress, type LocalSettings } from './local-progress.js';
 import { LocalQuestions } from './local-questions.js';
@@ -76,6 +78,7 @@ export class LocalEngine {
   private readonly progress: LocalProgress;
   private readonly copies: LocalCopy;
   private readonly questions: LocalQuestions;
+  private readonly cards: LocalCards;
   private readonly routes: Route[];
   /** The last request, whatever its result. */
   private last: Promise<unknown>;
@@ -97,7 +100,14 @@ export class LocalEngine {
     this.db = db;
     this.progress = new LocalProgress(db, settings);
     this.sessions = new LocalSessions(db, this.progress);
-    this.stats = new LocalStats(db, this.sessions, this.progress, settings);
+    this.cards = new LocalCards(db, this.progress, settings);
+    this.stats = new LocalStats(
+      db,
+      this.sessions,
+      this.progress,
+      this.cards,
+      settings,
+    );
     this.copies = new LocalCopy(db);
     this.questions = new LocalQuestions(db);
     this.routes = this.buildRoutes();
@@ -192,7 +202,7 @@ export class LocalEngine {
   }
 
   private buildRoutes(): Route[] {
-    const { stats, sessions, progress, copies, questions } = this;
+    const { stats, sessions, progress, copies, questions, cards } = this;
     const route = (
       method: string,
       path: string,
@@ -271,6 +281,32 @@ export class LocalEngine {
       route('DELETE', 'questions/:id/report', ({ ids: [id] }) =>
         questions.withdrawReport(id),
       ),
+      route('GET', 'oppositions/:id/cards', async ({ ids: [id] }) => {
+        await stats.opposition(id);
+        return cards.summary(id);
+      }),
+      route(
+        'GET',
+        'oppositions/:id/cards/study',
+        async ({ ids: [id], query }) => {
+          await stats.opposition(id);
+          return cards.choose(id, {
+            topicId: query.get('topicId'),
+            limit: optional(query.get('limit'), (value) =>
+              integer(Number(value), 1, MAX_CARDS_AT_ONCE, 'limit'),
+            ),
+          });
+        },
+      ),
+      route('POST', 'cards/:id/answers', ({ ids: [id], body: { known } }) =>
+        cards.answer(id, typeof known === 'boolean' ? known : invalid('known')),
+      ),
+      route('PUT', 'cards/:id/report', ({ ids: [id], body }) =>
+        cards.report(id, readNote(body['note'])),
+      ),
+      route('DELETE', 'cards/:id/report', ({ ids: [id] }) =>
+        cards.withdrawReport(id),
+      ),
       route('POST', 'sessions', async ({ body }) => {
         const request = readSessionRequest(body);
         await stats.opposition(request.oppositionId);
@@ -309,9 +345,12 @@ export class LocalEngine {
       ),
       route('GET', 'copy', () => copies.export()),
       route('POST', 'copy', ({ body }) => copies.restore(body)),
-      // The bank comes too: here it is not edited.
+      // The bank comes too, unless the file is not of the Mac.
       route('POST', 'copy/merge', ({ body, query }) =>
-        copies.merge(body, this.settings, query.get('preview') === 'true'),
+        copies.merge(body, this.settings, {
+          preview: query.get('preview') === 'true',
+          keepBank: query.get('keepBank') === 'true',
+        }),
       ),
     ];
   }

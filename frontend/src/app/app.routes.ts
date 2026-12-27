@@ -20,6 +20,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/session/session.page').then((m) => m.SessionPage),
   },
   {
+    path: 'tarjetas/estudiar',
+    title: 'Tarjetas',
+    canActivate: [signedIn],
+    loadComponent: () => import('./features/cards/deck.page').then((m) => m.DeckPage),
+  },
+  {
     path: '',
     canActivate: [signedIn],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
@@ -46,6 +52,11 @@ export const routes: Routes = [
         path: 'repaso',
         title: 'Repaso',
         loadComponent: () => import('./features/review/review.page').then((m) => m.ReviewPage),
+      },
+      {
+        path: 'tarjetas',
+        title: 'Tarjetas',
+        loadComponent: () => import('./features/cards/cards.page').then((m) => m.CardsPage),
       },
       {
         path: 'progreso',

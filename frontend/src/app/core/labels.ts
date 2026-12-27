@@ -1,4 +1,4 @@
-import type { Difficulty, QuestionType } from './models';
+import type { CardPlan, Difficulty, QuestionType } from './models';
 
 export const TYPE_LABELS: Record<QuestionType, string> = {
   THEORETICAL: 'Teórica',
@@ -18,6 +18,14 @@ export function optionLetter(index: number): string {
 
 export function plural(count: number, one: string, many: string): string {
   return `${count.toLocaleString('es-ES')} ${count === 1 ? one : many}`;
+}
+
+/** "8 por repasar y 10 nuevas". Empty when there is nothing left. */
+export function cardPlanLabel({ due, fresh }: Pick<CardPlan, 'due' | 'fresh'>): string {
+  return [
+    ...(due > 0 ? [`${due} por repasar`] : []),
+    ...(fresh > 0 ? [plural(fresh, 'nueva', 'nuevas')] : []),
+  ].join(' y ');
 }
 
 /** Whole percentage, or null when there is nothing to divide by. */

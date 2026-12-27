@@ -2,11 +2,12 @@
 
 # Oposita
 
-Aplicación para preparar los exámenes tipo test de las oposiciones, en el ordenador y en el iPhone. Al abrirla te dice qué estudiar hoy: las
-preguntas que toca repasar, un tema para leer y practicar, y un simulacro cada semana.
+Aplicación para preparar los exámenes tipo test de las oposiciones, en el ordenador, el iPhone y el iPad. Al abrirla te dice qué
+estudiar hoy: las preguntas y las tarjetas que toca repasar, un tema para leer y practicar, y un simulacro cada semana.
 
 Funciona en tu propio ordenador con Docker, sin cuentas ni claves API. Tus respuestas se quedan en él; la copia diaria en
-iCloud Drive es opcional. La [aplicación para iPhone](#en-el-iphone) funciona sin conexión y suma sus avances a los del Mac.
+iCloud Drive es opcional. La [aplicación para iPhone y iPad](#en-el-iphone-y-el-ipad) funciona sin conexión y suma sus avances a los
+del Mac.
 
 | Hoy | Pregunta | Tema | Progreso |
 | --- | --- | --- | --- |
@@ -22,7 +23,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 
 ### Estudiar
 
-- **Plan de hoy.** Los repasos que tocan, de uno a tres temas según lo bien que los lleves y los días que queden, y un
+- **Plan de hoy.** Los repasos y las tarjetas que tocan, de uno a tres temas según lo bien que los lleves y los días que queden, y un
   simulacro a la semana. Se calcula cada vez que abres la aplicación.
 - **Fecha de examen**, oficial o estimada. Ningún repaso queda para después.
 - **Temas para leer:** epígrafes, resumen con enlaces a sus fuentes, tu propio material y tu progreso.
@@ -42,36 +43,40 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 ### Recordar
 
 - **Repaso espaciado:** cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas, empieza de nuevo.
+- **Tarjetas:** un dato en cada una, como un puerto, un plazo o un artículo. Piensas la respuesta, le das la vuelta y dices
+  si la sabías. Vuelven con los mismos plazos que las preguntas, hasta 10 nuevas al día, y no cambian tus aciertos. También
+  puedes ver 10 o 20 de un tema cuando quieras.
 - **Errores, favoritas y consolidadas**, cada grupo en su lista.
 - **Progreso:** resultados por día y por tema, notas de los simulacros, temas flojos e historial de tests.
 
 ### Banco de preguntas
 
-- **Oposiciones, temas, preguntas y formatos de examen**, que se editan desde la aplicación.
+- **Oposiciones, temas, preguntas, tarjetas y formatos de examen**, que se editan desde la aplicación.
 - **Importación desde JSON**, con una vista previa de lo nuevo, lo cambiado, lo repetido y lo que no es válido.
 - **Preguntas a partir de tus temas:** subes un PDF, Word, Markdown o texto, y Codex las escribe con tu suscripción de
   ChatGPT. Cada una conserva la cita literal y la página de la que sale.
 - **Cobertura:** qué puntos del temario aún no tienen preguntas.
 - **Retirar una pregunta mala** desde su explicación, o **eliminar varias** a la vez, sin perder los resultados anteriores.
-- **Avisos de preguntas que están mal:** los envías desde el iPhone y aquí los revisas, para corregir la pregunta, quitarla
-  o descartar el aviso.
+- **Avisos de preguntas y tarjetas que están mal:** los envías mientras estudias y aquí los revisas, para corregirlas,
+  quitarlas o descartar el aviso.
 
-### En el iPhone
+### En el iPhone y el iPad
 
 | Banco de preguntas | Aviso de una pregunta |
 | --- | --- |
 | <img src="docs/images/iphone-bank.png" alt="Banco de preguntas en el iPhone, con buscador y filtros" width="260"> | <img src="docs/images/iphone-report.png" alt="Respuesta de una pregunta y formulario para avisar de que está mal" width="260"> |
 
-- **Todo el estudio, sin conexión y sin el Mac:** plan de hoy, temas, tests, simulacros, repasos y progreso.
+- **Todo el estudio, sin conexión y sin el Mac:** plan de hoy, temas, tests, simulacros, repasos, tarjetas y progreso.
 - **Consultar el banco:** busca por texto y filtra por tema, tipo, dificultad o avisos. La respuesta, su explicación y su
   fuente se quedan ocultas hasta que las pides.
 - **«Está mal»:** marca una pregunta desde el banco o desde un test y, si quieres, escribe qué falla. El aviso pasa al Mac.
-- **Avances en común:** al abrirla se suman los tests hechos en el Mac, y el Mac suma los del iPhone.
-- **Copia automática** en iCloud Drive al terminar cada test y al salir.
+- **Avances en común:** al abrirla se suman los tests y las tarjetas de los otros dispositivos, y el Mac suma los suyos.
+- **Pantallas adaptadas al iPad**, en vertical y en horizontal.
+- **Copia automática** en iCloud Drive al terminar cada test o serie de tarjetas y al salir. Cada dispositivo tiene la suya.
 - **Actualizaciones desde SideStore.** La descarga no lleva preguntas: las recibe de tu Mac por iCloud Drive.
 
-Solo en el Mac: añadir, importar, generar, corregir y eliminar preguntas, y leer el material que subes a los temas.
-[Cómo instalarla](#aplicación-para-iphone).
+Solo en el Mac: añadir, importar, generar, corregir y eliminar preguntas y tarjetas, y leer el material que subes a los temas.
+[Cómo instalarla](#aplicación-para-iphone-y-ipad).
 
 ### La aplicación
 
@@ -93,7 +98,7 @@ flowchart LR
   Generator --> Codex["Codex"]
   DB -->|"copia diaria"| Backups["backups/ e iCloud Drive"]
   DB <-->|"preguntas, avances y avisos"| Cloud["Oposita iPhone, en iCloud Drive"]
-  Cloud <--> Phone["Aplicación para iPhone, con SQLite"]
+  Cloud <--> Phone["Aplicación para iPhone y iPad, con SQLite"]
 ```
 
 | Parte | Tecnología |
@@ -101,17 +106,18 @@ flowchart LR
 | `frontend/` | Angular 22, TypeScript, Tailwind CSS 4, service worker |
 | `backend/` | NestJS 12, Prisma 7, PostgreSQL 18 |
 | `generator/` | Programa de Node que escribe preguntas con Codex, fuera de Docker |
-| `mobile/` | Capacitor 9 y SQLite: la aplicación para iPhone, con las mismas pantallas y reglas |
+| `mobile/` | Capacitor 9 y SQLite: la aplicación para iPhone y iPad, con las mismas pantallas y reglas |
 | `scripts/` | Copias de seguridad y combinación de avances |
 | Despliegue | Docker Compose, y Nginx en producción |
 
-Lo que haces en el ordenador se guarda en PostgreSQL, en un volumen de Docker; lo del iPhone, dentro de su aplicación. Los detalles están en
+Lo que haces en el ordenador se guarda en PostgreSQL, en un volumen de Docker; lo del iPhone y el iPad, dentro de su aplicación. Los detalles están en
 [Where the data lives](docs/ARCHITECTURE.md#where-the-data-lives).
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): cómo funciona y por qué (en inglés)
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): diseño para publicarla en internet, aparcado porque se usa en local (en inglés)
 - [docs/GENERATION.md](docs/GENERATION.md): preguntas generadas a partir de tus temas: cómo funciona, límites y qué falta (en inglés)
 - [docs/MEJORAS.md](docs/MEJORAS.md): plan de mejoras, con lo hecho y lo aplazado
+- [docs/PLAN-ESTUDIO.md](docs/PLAN-ESTUDIO.md): plan del iPad, las tarjetas y lo que viene después
 - [docs/PLAN-IOS.md](docs/PLAN-IOS.md): cómo se llevó al iPhone, con sus decisiones y riesgos
 - [docs/PLAN.md](docs/PLAN.md): fases, decisiones y puntos contrastados con las bases oficiales (en inglés)
 - [docs/EXAMENES.md](docs/EXAMENES.md): exámenes oficiales anteriores para practicar, por tema
@@ -235,10 +241,10 @@ comando.
 - **Android** (Chrome): menú, *Instalar aplicación*.
 - **iPhone** (Safari): botón de compartir, *Añadir a pantalla de inicio*.
 
-Se abre sin conexión, pero para responder preguntas hace falta. Para estudiar sin conexión en un iPhone, usa la
-aplicación de abajo.
+Se abre sin conexión, pero para responder preguntas hace falta. Para estudiar sin conexión en un iPhone o un
+iPad, usa la aplicación de abajo.
 
-### Aplicación para iPhone
+### Aplicación para iPhone y iPad
 
 Funciona sin conexión y sin el Mac, con las preguntas y el progreso que cargues desde la carpeta *Oposita iPhone* de
 iCloud Drive.
@@ -247,6 +253,8 @@ iCloud Drive.
    [copias de seguridad](#copias-de-seguridad).
 2. En SideStore, abre *Sources*, añade `https://ismaelp19.github.io/oposita/source.json` e instala Oposita.
 3. Al abrirla por primera vez, elige esa carpeta y la copia con la que empiezas.
+
+En el iPad se instala igual, con la misma carpeta.
 
 Las versiones nuevas aparecen en SideStore. No borres la aplicación para actualizarla: se perdería lo que aún no esté en
 la copia de iCloud.
@@ -266,19 +274,19 @@ npm run publish --prefix mobile
 
 El número de versión sube solo. Para cambiar el primero o el segundo, edita `version` en `mobile/package.json`.
 
-#### Combinar el Mac y el iPhone
+#### Combinar los dispositivos
 
-El iPhone suma lo del Mac al abrirse. El Mac suma lo del iPhone con la tarea de las
+El iPhone y el iPad suman al abrirse lo del Mac y lo del otro. El Mac suma lo de los dos con la tarea de las
 [copias de seguridad](#copias-de-seguridad), si está encendido con Oposita abierto, o a mano en *Ajustes → Combinar con el
-iPhone*.
+iPhone y el iPad*.
 
-- Pasan los tests cerrados, los repasos, las favoritas y la fecha de examen. Un test a medias sigue donde lo empezaste.
-- Las preguntas van siempre del Mac al iPhone, donde se consultan en *Ajustes → Banco de preguntas*.
-- Al pulsar «Está mal» en el iPhone, el aviso pasa al Mac: *Banco de preguntas → oposición → Preguntas → Revisar*. Al
-  corregir, retirar o eliminar la pregunta, o quitar el aviso, se cierra en los dos.
-- **Borrar tu progreso en uno lo borra también en el otro.**
-- Restaurar una copia no quita lo que tenga el otro dispositivo: volverá al combinar.
-- Antes de cambiar nada se guarda lo que había: en el Mac, en `backups/merges/`; en el iPhone, en la carpeta de iCloud.
+- Pasan los tests cerrados, los repasos, las respuestas de las tarjetas, las favoritas y la fecha de examen. Un test a medias sigue donde lo empezaste.
+- Las preguntas y las tarjetas van siempre del Mac al iPhone y al iPad. Las preguntas se consultan allí en *Ajustes → Banco de preguntas*.
+- Al pulsar «Está mal», el aviso pasa al Mac: *Banco de preguntas → oposición → Preguntas* o *Tarjetas → Revisar*. Al
+  corregirla, quitarla o descartar el aviso, se cierra en todos.
+- **Borrar tu progreso en uno lo borra también en los demás.**
+- Restaurar una copia no quita lo que tengan los otros dispositivos: volverá al combinar.
+- Antes de cambiar nada se guarda lo que había: en el Mac, en `backups/merges/`; en los demás, en la carpeta de iCloud.
 
 ### Copias de seguridad
 
@@ -290,7 +298,7 @@ scripts/install-daily-backup.sh
 
 Necesita Xcode o sus herramientas (`xcode-select --install`), porque crea una aplicación pequeña, *Oposita copias*, que
 ejecuta la tarea. La primera vez, macOS pide permiso para que acceda a iCloud Drive: acéptalo, o el Mac no podrá sumar lo
-que estudies en el iPhone. Si mueves el proyecto de carpeta, vuelve a ejecutarlo.
+que estudies en el iPhone y el iPad. Si mueves el proyecto de carpeta, vuelve a ejecutarlo.
 
 Para usar un disco externo en lugar de iCloud, pásale otra carpeta como argumento. Cada copia contiene la base de datos y
 `private/`, pero no `.env`. Se conservan las últimas 14 diarias y 8 semanales. Si Docker está apagado, lo intenta de nuevo
@@ -399,6 +407,29 @@ Antes de guardar nada ves una vista previa con las preguntas nuevas, actualizada
 Las 201 preguntas de muestra llevan la etiqueta `muestra` e identificadores que empiezan por `SAMPLE-`. Las escribió y
 contrastó una IA con las fuentes de [docs/FUENTES.md](docs/FUENTES.md); ningún especialista las ha revisado. Sustitúyelas
 por tu propio banco: con `SEED_SAMPLE_QUESTIONS=false` no se cargan al crear la oposición.
+
+### Tarjetas
+
+*Banco de preguntas → oposición → Tarjetas → Importar*. Si hay algún error, no se guarda ninguna:
+
+```json
+{
+  "schemaVersion": 1,
+  "oppositionSlug": "mairena-informatica-2026",
+  "cards": [
+    {
+      "externalId": "DATO-REDES-001",
+      "topicNumber": 8,
+      "front": "¿Qué puerto usa HTTPS?",
+      "back": "443/TCP",
+      "source": "IANA, registro de puertos"
+    }
+  ]
+}
+```
+
+`source` es opcional. `externalId` funciona como en las preguntas: al importar el mismo, la tarjeta se actualiza y conserva
+tus respuestas. La aplicación se publica sin ninguna.
 
 Guarda los exámenes importados en `private/`, que Git ignora: son para estudio personal, no para redistribuirlos. Una base
 de datos nueva no los incluye, así que tendrás que volver a importarlos desde ahí.

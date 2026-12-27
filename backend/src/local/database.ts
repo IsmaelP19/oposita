@@ -173,6 +173,31 @@ const MIGRATIONS: string[][] = [
       resolvedAt TEXT
     ) STRICT`,
   ],
+  [
+    `CREATE TABLE card (
+      id TEXT PRIMARY KEY,
+      oppositionId TEXT NOT NULL REFERENCES opposition (id) ON DELETE CASCADE,
+      topicId TEXT NOT NULL REFERENCES topic (id) ON DELETE CASCADE,
+      externalId TEXT NOT NULL,
+      front TEXT NOT NULL,
+      back TEXT NOT NULL,
+      source TEXT,
+      UNIQUE (oppositionId, externalId)
+    ) STRICT`,
+    'CREATE INDEX card_topic ON card (topicId)',
+    `CREATE TABLE cardAnswer (
+      cardId TEXT NOT NULL REFERENCES card (id) ON DELETE CASCADE,
+      answeredAt TEXT NOT NULL,
+      known INTEGER NOT NULL,
+      PRIMARY KEY (cardId, answeredAt)
+    ) STRICT`,
+    `CREATE TABLE cardReport (
+      cardId TEXT PRIMARY KEY REFERENCES card (id) ON DELETE CASCADE,
+      note TEXT,
+      reportedAt TEXT NOT NULL,
+      resolvedAt TEXT
+    ) STRICT`,
+  ],
 ];
 
 /** Creates the tables, or brings those of an older version up to date. */

@@ -118,6 +118,37 @@ export interface DailyPlan {
   /** `studied` has the topics whose test was finished today. */
   topics: { studied: string[]; pending: PlannedTopic[] };
   mockExam: { due: boolean; doneToday: boolean };
+  cards: CardPlan;
+}
+
+export interface CardPlan {
+  total: number;
+  /** To review today. */
+  due: number;
+  /** Never seen, of the few that start each day. */
+  fresh: number;
+  doneToday: number;
+}
+
+export interface CardSummary extends CardPlan {
+  topics: (TopicLink & {
+    total: number;
+    due: number;
+    newCount: number;
+    consolidatedCount: number;
+  })[];
+}
+
+/** A fact to remember. The one who studies says whether they knew it. */
+export interface StudyCard {
+  id: string;
+  topicNumber: number;
+  topicTitle: string;
+  front: string;
+  back: string;
+  source: string | null;
+  reported: boolean;
+  isNew: boolean;
 }
 
 type TopicLink = Pick<TopicProgress, 'id' | 'number' | 'title'>;
@@ -286,6 +317,8 @@ export interface AdminOpposition extends OppositionData {
   topicCount: number;
   questionCount: number;
   reportedCount: number;
+  /** The same, of cards. */
+  reportedCards: number;
 }
 
 export interface TopicData {
@@ -378,6 +411,8 @@ export interface AdminOppositionDetail extends OppositionData {
   id: string;
   /** Questions with a report to review. */
   reportedCount: number;
+  /** The same, of cards. */
+  reportedCards: number;
   topics: AdminTopic[];
   exams: (ExamData & { id: string })[];
 }
@@ -406,6 +441,30 @@ export interface AdminQuestion extends QuestionData {
   sourcePage: number | null;
   /** Those not reviewed yet. */
   reports: { note: string | null; reportedAt: string }[];
+}
+
+export interface CardData {
+  topicId: string;
+  externalId?: string | null;
+  front: string;
+  back: string;
+  source: string | null;
+}
+
+export interface AdminCard extends CardData {
+  id: string;
+  externalId: string;
+  topic: { id: string; number: number; title: string };
+  /** Those not reviewed yet. */
+  reports: { note: string | null; reportedAt: string }[];
+}
+
+/** What a file of cards does, or would do. */
+export interface CardImport {
+  errors: string[];
+  created: number;
+  updated: number;
+  unchanged: number;
 }
 
 export type ImportAction = 'CREATE' | 'UPDATE' | 'UNCHANGED' | 'DUPLICATE' | 'INVALID';

@@ -32,7 +32,7 @@ export function withHistory(copy: Copy, seed: number): Copy {
   const next = generator(seed);
   const pick = <T>(items: readonly T[]) => items[next(items.length)];
   const [opposition] = copy.bank;
-  const { questions, topics, exams } = opposition;
+  const { questions, topics, exams, cards } = opposition;
   const now = Date.now();
   const today = calendarDay(new Date(now), 'Europe/Madrid');
 
@@ -152,6 +152,17 @@ export function withHistory(copy: Copy, seed: number): Copy {
         updatedAt: new Date(now - next(10 ** 9)).toISOString(),
       };
     });
+  const cardAnswers = cards
+    .flatMap(({ id }) =>
+      Array.from({ length: next(6) }, () => ({
+        cardId: id,
+        answeredAt: new Date(now - next(40 * 24 * 60) * MINUTE).toISOString(),
+        known: next(4) > 0,
+      })),
+    )
+    .sort((a, b) =>
+      `${a.cardId} ${a.answeredAt}` < `${b.cardId} ${b.answeredAt}` ? -1 : 1,
+    );
   return {
     ...copy,
     progress: [
@@ -161,6 +172,8 @@ export function withHistory(copy: Copy, seed: number): Copy {
         reset: null,
         removedBookmarks: [],
         reports: [],
+        cardAnswers,
+        cardReports: [],
         examDate: {
           examOn: formatDay(addDays(today, 40)),
           isEstimated: true,

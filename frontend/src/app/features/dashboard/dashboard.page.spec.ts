@@ -1,3 +1,4 @@
+import { TestBed } from '@angular/core/testing';
 import type { DailyPlan, Dashboard } from '../../core/models';
 import { PageHarness, topic } from '../../testing/page-harness';
 import { DashboardPage } from './dashboard.page';
@@ -8,6 +9,7 @@ const PLAN: DailyPlan = {
   reviews: { due: 25, doneToday: 0 },
   topics: { studied: [], pending: [{ id: 't2', reason: 'WEAK', correct: 3, total: 10 }] },
   mockExam: { due: true, doneToday: false },
+  cards: { total: 0, due: 0, fresh: 0, doneToday: 0 },
 };
 
 function dashboard(plan: Partial<DailyPlan> = {}, data: Partial<Dashboard> = {}): Dashboard {
@@ -80,6 +82,24 @@ describe('DashboardPage', () => {
     );
     expect(text).toContain('Repaso de hoy, hecho');
     expect(text).toContain('Has terminado lo de hoy');
+  });
+
+  it('offers the cards of today, and is not finished without them', async () => {
+    const plan = {
+      reviews: { due: 0, doneToday: 8 },
+      topics: { studied: ['t2'], pending: [] },
+      mockExam: { due: false, doneToday: false },
+    };
+    const cards = { total: 40, due: 8, fresh: 1, doneToday: 0 };
+    const { text } = await open(dashboard({ ...plan, cards }));
+    expect(text).toContain('8 por repasar y 1 nueva');
+    expect(text).not.toContain('Has terminado lo de hoy');
+    TestBed.resetTestingModule();
+    const done = await open(
+      dashboard({ ...plan, cards: { total: 40, due: 0, fresh: 0, doneToday: 9 } }),
+    );
+    expect(done.text).toContain('Tarjetas de hoy, hechas');
+    expect(done.text).toContain('Has terminado lo de hoy');
   });
 
   it('offers the initial test until it is done', async () => {

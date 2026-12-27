@@ -3,17 +3,27 @@ import type { Copy } from '../copy/copy-format.js';
 import { readCopy } from '../copy/read-copy.js';
 import type { LocalEngine } from './engine.js';
 
-/** Each device writes only its own files, so that iCloud never has conflicts. */
-export const COPY_FILES = {
-  phone: 'oposita-iphone.json',
-  previous: 'oposita-iphone-anterior.json',
-  beforeMerge: 'oposita-iphone-antes-de-combinar.json',
-  mac: 'oposita-mac.json',
-} as const;
+/** Those that study with the app. The Mac is apart: only there is the bank edited. */
+export type Device = 'iphone' | 'ipad';
 
-export type CopyOrigin = keyof typeof COPY_FILES;
+/** `own` is of this device, and `sibling` of the other one with the app. */
+export type CopyOrigin = 'own' | 'mac' | 'sibling' | 'previous' | 'beforeMerge';
+
+const other = (device: Device): Device =>
+  device === 'iphone' ? 'ipad' : 'iphone';
+
+/** Each device writes only its own files, so that iCloud never has conflicts. */
+export const copyFiles = (device: Device): Record<CopyOrigin, string> => ({
+  own: `oposita-${device}.json`,
+  mac: 'oposita-mac.json',
+  sibling: `oposita-${other(device)}.json`,
+  previous: `oposita-${device}-anterior.json`,
+  beforeMerge: `oposita-${device}-antes-de-combinar.json`,
+});
 
 export interface CopyFolder {
+  /** The device the app runs on, which gives the files their names. */
+  device(): Promise<Device>;
   /** Null if there is no such file. */
   read(name: string): Promise<string | null>;
   write(name: string, text: string): Promise<void>;
@@ -28,16 +38,18 @@ export interface FoundCopy {
 }
 
 const COPIED = 'copiedAt';
-/** The copy of the Mac that was merged last. */
-const MERGED = 'mergedCopy';
+/** The copy of each one that was merged last. */
+const MERGED = { mac: 'mergedCopy', sibling: 'mergedSiblingCopy' } as const;
 
 export interface Merged {
   changed: boolean;
   tests: number;
   questions: number;
+  /** Why the copy of one of the devices could not be used, if so. */
+  problem: string | null;
 }
 
-/** The copies of the iPhone in the folder chosen by the user. */
+/** The copies of this device in the folder chosen by the user. */
 export class Backup {
   /** The last operation, whatever its result. */
   private last: Promise<unknown> = Promise.resolve();
@@ -46,6 +58,13 @@ export class Backup {
     private readonly engine: LocalEngine,
     private readonly folder: CopyFolder,
   ) {}
+
+  private files: Record<CopyOrigin, string> | null = null;
+
+  private async file(origin: CopyOrigin): Promise<string> {
+    this.files ??= copyFiles(await this.folder.device());
+    return this.files[origin];
+  }
 
   async state(): Promise<{ copiedAt: string | null; pending: boolean }> {
     const copiedAt = await this.engine.recall(COPIED);
@@ -61,7 +80,7 @@ export class Backup {
     return this.enqueue(async () => {
       const copy = await this.current();
       if (!copy) return;
-      await this.folder.write(COPY_FILES.phone, JSON.stringify(copy));
+      await this.folder.write(await this.file('own'), JSON.stringify(copy));
       await this.engine.remember(COPIED, copy.exportedAt);
     });
   }
@@ -70,7 +89,13 @@ export class Backup {
   async find(): Promise<{ copies: FoundCopy[]; problems: string[] }> {
     const copies: FoundCopy[] = [];
     const problems: string[] = [];
-    for (const origin of ['phone', 'mac', 'previous', 'beforeMerge'] as const) {
+    for (const origin of [
+      'own',
+      'mac',
+      'sibling',
+      'previous',
+      'beforeMerge',
+    ] as const) {
       try {
         const copy = await this.read(origin);
         if (!copy) continue;
@@ -84,7 +109,7 @@ export class Backup {
         });
       } catch (error) {
         const { message } = error as Error;
-        problems.push(`${COPY_FILES[origin]}: ${message}`);
+        problems.push(`${await this.file(origin)}: ${message}`);
       }
     }
     return { copies, problems };
@@ -104,53 +129,94 @@ export class Backup {
   }
 
   /**
-   * Joins the progress of the Mac with the one here, and takes its questions.
-   * With `onlyNew`, null if that copy was already merged or does not exist.
+   * Joins the progress of the other devices with the one here, and takes the
+   * questions of the Mac. With `onlyNew`, null if there is nothing that was not
+   * merged already.
    */
   merge(onlyNew: true): Promise<Merged | null>;
   merge(onlyNew?: false): Promise<Merged>;
   merge(onlyNew = false): Promise<Merged | null> {
     return this.enqueue(async () => {
-      const current = await this.current();
-      const mac = current && (await this.read('mac'));
-      if (!mac) {
+      const before = await this.current();
+      if (!before) {
         if (onlyNew) return null;
-        throw AppError.notFound(`El archivo ${COPY_FILES.mac}`);
+        throw AppError.notFound(`El archivo ${await this.file('mac')}`);
       }
-      if (onlyNew && (await this.engine.recall(MERGED)) === mac.exportedAt) {
-        return null;
+      const total: Merged = {
+        changed: false,
+        tests: 0,
+        questions: 0,
+        problem: null,
+      };
+      let used = 0;
+      let failure: unknown = null;
+      // The Mac first: the other one may have studied its new questions.
+      for (const origin of ['mac', 'sibling'] as const) {
+        try {
+          const copy = await this.read(origin);
+          if (!copy) continue;
+          const mark = MERGED[origin];
+          if (onlyNew && (await this.engine.recall(mark)) === copy.exportedAt) {
+            continue;
+          }
+          const result = await this.join(copy, origin, before, total.changed);
+          await this.engine.remember(mark, copy.exportedAt);
+          used++;
+          total.changed ||= result.changed;
+          total.tests += result.tests;
+          total.questions += result.questions;
+        } catch (error) {
+          // One that cannot be read does not stop the other.
+          failure ??= error;
+        }
       }
-      const path = '/api/copy/merge';
-      let result = await this.request<Merged>(
-        'POST',
-        `${path}?preview=true`,
-        mac,
-      );
-      if (result.changed) {
-        await this.folder.write(
-          COPY_FILES.beforeMerge,
-          JSON.stringify(current),
-        );
-        result = await this.request('POST', path, mac);
-      }
-      await this.engine.remember(MERGED, mac.exportedAt);
-      return result;
+      if (failure && used === 0) throw failure as Error;
+      if (failure) total.problem = (failure as Error).message;
+      if (used > 0) return total;
+      if (onlyNew) return null;
+      throw AppError.notFound(`El archivo ${await this.file('mac')}`);
     });
+  }
+
+  private async join(
+    copy: Copy,
+    origin: 'mac' | 'sibling',
+    before: Copy,
+    isKept: boolean,
+  ): Promise<Omit<Merged, 'problem'>> {
+    const path = '/api/copy/merge';
+    const keepBank = `keepBank=${origin === 'sibling'}`;
+    const result = await this.request<Omit<Merged, 'problem'>>(
+      'POST',
+      `${path}?preview=true&${keepBank}`,
+      copy,
+    );
+    if (!result.changed) return result;
+    if (!isKept) {
+      const file = await this.file('beforeMerge');
+      await this.folder.write(file, JSON.stringify(before));
+    }
+    return this.request('POST', `${path}?${keepBank}`, copy);
   }
 
   private async keep(restoring?: CopyOrigin): Promise<void> {
     const current = await this.current();
     if (current) {
-      await this.folder.write(COPY_FILES.previous, JSON.stringify(current));
-    } else if (restoring && restoring !== 'phone') {
+      await this.folder.write(
+        await this.file('previous'),
+        JSON.stringify(current),
+      );
+    } else if (restoring && restoring !== 'own') {
       // Just installed: the next copy would replace the progress of before.
-      const text = await this.folder.read(COPY_FILES.phone);
-      if (text !== null) await this.folder.write(COPY_FILES.previous, text);
+      const text = await this.folder.read(await this.file('own'));
+      if (text !== null) {
+        await this.folder.write(await this.file('previous'), text);
+      }
     }
   }
 
   private async read(origin: CopyOrigin): Promise<Copy | null> {
-    const text = await this.folder.read(COPY_FILES[origin]);
+    const text = await this.folder.read(await this.file(origin));
     if (text === null) return null;
     let file: unknown = null;
     try {

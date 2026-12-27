@@ -9,6 +9,7 @@ import type { ExamRules } from '../sessions/session-view.js';
 import {
   COPY_FORMAT,
   COPY_VERSION,
+  type CopiedCard,
   type CopiedOpposition,
   type CopiedProgress,
   type CopiedQuestion,
@@ -145,6 +146,7 @@ export class CopyService {
           orderBy: { externalId: 'asc' },
           include: { options: { orderBy: { position: 'asc' } } },
         },
+        cards: { orderBy: { externalId: 'asc' } },
       },
     });
     return oppositions.map((item) => ({
@@ -205,6 +207,16 @@ export class CopyService {
         sourcePage: question.sourcePage,
         version: question.version,
       })),
+      cards: item.cards.map(
+        ({ id, topicId, externalId, front, back, source }) => ({
+          id,
+          topicId,
+          externalId,
+          front,
+          back,
+          source,
+        }),
+      ),
     }));
   }
 
@@ -244,6 +256,15 @@ export class CopyService {
         where: { userId, oppositionId },
         orderBy: { startedAt: 'asc' },
         include: { questions: { orderBy: { position: 'asc' } } },
+      });
+      const ofCards = { userId, card: { oppositionId } };
+      const cardAnswers = await db.cardAnswer.findMany({
+        where: ofCards,
+        orderBy: [{ cardId: 'asc' }, { answeredAt: 'asc' }],
+      });
+      const cardReports = await db.cardReport.findMany({
+        where: ofCards,
+        orderBy: { cardId: 'asc' },
       });
       const [examDate] = examDates;
       const [state] = progressStates;
@@ -312,6 +333,17 @@ export class CopyService {
             }),
           ),
         })),
+        cardAnswers: cardAnswers.map(({ cardId, answeredAt, known }) => ({
+          cardId,
+          answeredAt: answeredAt.toISOString(),
+          known,
+        })),
+        cardReports: cardReports.map((report) => ({
+          cardId: report.cardId,
+          note: report.note,
+          reportedAt: report.reportedAt.toISOString(),
+          resolvedAt: report.resolvedAt?.toISOString() ?? null,
+        })),
       });
     }
     return progress;
@@ -328,7 +360,7 @@ export class CopyService {
     current: readonly CopiedOpposition[],
     ids: Ids,
   ): Promise<void> {
-    const { id, topics, exams, questions, ...data } = copied;
+    const { id, topics, exams, questions, cards, ...data } = copied;
     const here =
       current.find(({ slug }) => slug === data.slug) ??
       current.find((item) => item.id === id);
@@ -394,6 +426,44 @@ export class CopyService {
       })),
       here?.questions ?? [],
       ids,
+    );
+    await this.restoreCards(
+      tx,
+      oppositionId,
+      cards.map((card) => ({ ...card, topicId: ids.get(card.topicId)! })),
+      here?.cards ?? [],
+      ids,
+    );
+  }
+
+  private async restoreCards(
+    tx: Transaction,
+    oppositionId: string,
+    copied: readonly CopiedCard[],
+    current: readonly CopiedCard[],
+    ids: Ids,
+  ): Promise<void> {
+    const byExternalId = new Map(
+      current.map((card) => [card.externalId, card]),
+    );
+    const isTaken = await this.taken(
+      tx.card,
+      copied.map(({ id }) => id),
+    );
+    const created: CopiedCard[] = [];
+    for (const card of copied) {
+      const here = byExternalId.get(card.externalId);
+      const id = here?.id ?? (isTaken.has(card.id) ? randomUUID() : card.id);
+      ids.set(card.id, id);
+      const next = { ...card, id };
+      if (!here) created.push(next);
+      else if (JSON.stringify(next) !== JSON.stringify(here)) {
+        await tx.card.update({ where: { id }, data: next });
+      }
+    }
+    await insert(
+      created.map((card) => ({ ...card, oppositionId })),
+      (data) => tx.card.createMany({ data }),
     );
   }
 
@@ -469,6 +539,15 @@ export class CopyService {
     await tx.removedBookmark.deleteMany({ where });
     await tx.questionReport.deleteMany({ where });
 
+    const knownCards = <T extends { cardId: string }>(items: readonly T[]) =>
+      items.flatMap((item) => {
+        const cardId = ids.get(item.cardId);
+        return cardId ? [{ ...item, cardId }] : [];
+      });
+    await this.replaceCardProgress(tx, userId, oppositionId, {
+      cardAnswers: knownCards(copied.cardAnswers),
+      cardReports: knownCards(copied.cardReports),
+    });
     // A question that is not in the file cannot be reviewed.
     const known = <T extends { questionId: string }>(items: readonly T[]) =>
       items.flatMap((item) => {
@@ -536,7 +615,36 @@ export class CopyService {
       reports: reports.added,
       reviews: reviews.added,
     });
+    const cards = ({ cardAnswers, cardReports }: CopiedProgress) => ({
+      cardAnswers,
+      cardReports,
+    });
+    if (JSON.stringify(cards(before)) !== JSON.stringify(cards(after))) {
+      await this.replaceCardProgress(tx, userId, oppositionId, after);
+    }
     await this.saveChoices(tx, userId, after);
+  }
+
+  private async replaceCardProgress(
+    tx: Transaction,
+    userId: string,
+    oppositionId: string,
+    {
+      cardAnswers,
+      cardReports,
+    }: Pick<CopiedProgress, 'cardAnswers' | 'cardReports'>,
+  ): Promise<void> {
+    const where = { userId, card: { oppositionId } };
+    await tx.cardAnswer.deleteMany({ where });
+    await tx.cardReport.deleteMany({ where });
+    await insert(
+      cardAnswers.map((answer) => ({ ...answer, userId })),
+      (data) => tx.cardAnswer.createMany({ data }),
+    );
+    await insert(
+      cardReports.map((report) => ({ ...report, userId })),
+      (data) => tx.cardReport.createMany({ data }),
+    );
   }
 
   private async insertByQuestion(

@@ -8,9 +8,9 @@ import {
 } from '../progress/progress.js';
 import { hasImmediateFeedback, isSkipped } from '../sessions/session-view.js';
 import type {
+  CopiedCardAnswer,
   CopiedOpposition,
   CopiedProgress,
-  CopiedReport,
   CopiedSession,
   Copy,
 } from './copy-format.js';
@@ -63,7 +63,19 @@ export function mergeProgress(
     ...exam,
     reset,
     ...mergeBookmarks(mine, theirs),
-    reports: mergeReports(mine, theirs),
+    reports: mergeReports(
+      [...mine.reports, ...theirs.reports],
+      ({ questionId }) => questionId,
+    ),
+    cardAnswers: mergeCardAnswers(
+      [...mine.cardAnswers, ...theirs.cardAnswers].filter(({ answeredAt }) =>
+        counts(answeredAt),
+      ),
+    ),
+    cardReports: mergeReports(
+      [...mine.cardReports, ...theirs.cardReports],
+      ({ cardId }) => cardId,
+    ),
     reviews: mergeReviews(
       [mine, theirs],
       [...sessions.values()],
@@ -125,6 +137,12 @@ export function linkProgress(
   if (!to) return null;
   const questions = pair(from.questions, to.questions, (q) => q.externalId);
   const topics = pair(from.topics, to.topics, (topic) => topic.number);
+  const cards = pair(from.cards, to.cards, (card) => card.externalId);
+  const ofCards = <T extends { cardId: string }>(items: readonly T[]) =>
+    items.flatMap((item) => {
+      const cardId = cards.get(item.cardId);
+      return cardId ? [{ ...item, cardId }] : [];
+    });
   // Two old questions may have become the same one.
   const linked = <T extends { questionId: string }>(items: readonly T[]) => {
     const seen = new Set<string>();
@@ -142,6 +160,12 @@ export function linkProgress(
     bookmarks: linked(progress.bookmarks),
     removedBookmarks: linked(progress.removedBookmarks),
     reports: linked(progress.reports),
+    // Two old cards may have become the same one here too.
+    cardAnswers: mergeCardAnswers(ofCards(progress.cardAnswers)),
+    cardReports: mergeReports(
+      ofCards(progress.cardReports),
+      ({ cardId }) => cardId,
+    ),
     sessions: progress.sessions.map((session) => ({
       ...session,
       questions: session.questions.map((asked) => ({
@@ -415,18 +439,40 @@ function mergeBookmarks(
   };
 }
 
+/** Every answer once. Nobody answers a card twice in the same millisecond. */
+function mergeCardAnswers(
+  answers: readonly CopiedCardAnswer[],
+): CopiedCardAnswer[] {
+  const merged = new Map<string, CopiedCardAnswer>();
+  for (const answer of answers) {
+    const key = `${answer.cardId} ${answer.answeredAt}`;
+    // If they did, any fixed choice is good.
+    if (!merged.has(key) || !answer.known) merged.set(key, answer);
+  }
+  return [...merged.values()];
+}
+
+interface Report {
+  note: string | null;
+  reportedAt: string;
+  resolvedAt: string | null;
+}
+
 /** The last change of each one: reported, reported again or resolved. */
-function mergeReports(a: CopiedProgress, b: CopiedProgress): CopiedReport[] {
-  const order = ({ note, reportedAt, resolvedAt }: CopiedReport) => [
+function mergeReports<T extends Report>(
+  all: readonly T[],
+  key: (report: T) => string,
+): T[] {
+  const order = ({ note, reportedAt, resolvedAt }: Report) => [
     maximum([reportedAt, resolvedAt ?? '']),
     resolvedAt ?? '',
     note ?? '',
   ];
-  const reports = new Map<string, CopiedReport>();
-  for (const report of [...a.reports, ...b.reports]) {
-    const known = reports.get(report.questionId);
+  const reports = new Map<string, T>();
+  for (const report of all) {
+    const known = reports.get(key(report));
     if (!known || compare(order(report), order(known)) > 0) {
-      reports.set(report.questionId, report);
+      reports.set(key(report), report);
     }
   }
   return [...reports.values()];
@@ -447,6 +493,12 @@ function tidy(progress: CopiedProgress): CopiedProgress {
     reviews: sorted(progress.reviews),
     sessions: [...progress.sessions].sort((a, b) =>
       compare([sessionKey(a)], [sessionKey(b)]),
+    ),
+    cardAnswers: [...progress.cardAnswers].sort((a, b) =>
+      compare([a.cardId, a.answeredAt], [b.cardId, b.answeredAt]),
+    ),
+    cardReports: [...progress.cardReports].sort((a, b) =>
+      compare([a.cardId], [b.cardId]),
     ),
   };
 }

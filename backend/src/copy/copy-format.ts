@@ -75,6 +75,25 @@ export interface CopiedReport {
   resolvedAt: string | null;
 }
 
+export interface CopiedCard {
+  id: string;
+  topicId: string;
+  externalId: string;
+  front: string;
+  back: string;
+  source: string | null;
+}
+
+export interface CopiedCardAnswer {
+  cardId: string;
+  answeredAt: string;
+  known: boolean;
+}
+
+export type CopiedCardReport = Omit<CopiedReport, 'questionId'> & {
+  cardId: string;
+};
+
 /** For what older copies do not have. */
 const missing =
   <T>(fallback: T, inner: Check<T>): Check<T> =>
@@ -173,6 +192,19 @@ const opposition = object({
   topics: list(topic),
   exams: list(exam),
   questions: list(question),
+  cards: missing<CopiedCard[]>(
+    [],
+    list(
+      object({
+        id,
+        topicId: id,
+        externalId: text,
+        front: text,
+        back: text,
+        source: nullable(text),
+      }),
+    ),
+  ),
 });
 
 const sessionQuestion = object({
@@ -284,6 +316,22 @@ const progress = object({
     }),
   ),
   sessions: list(session),
+  /** All of them: the reviews of the cards are worked out from here. */
+  cardAnswers: missing<CopiedCardAnswer[]>(
+    [],
+    list(object({ cardId: id, answeredAt: instant, known: flag })),
+  ),
+  cardReports: missing<CopiedCardReport[]>(
+    [],
+    list(
+      object({
+        cardId: id,
+        note: nullable(text),
+        reportedAt: instant,
+        resolvedAt: nullable(instant),
+      }),
+    ),
+  ),
 });
 
 const copy = object({
@@ -316,7 +364,7 @@ export function parseCopy(file: unknown): Copy {
 function checkReferences({ bank, progress: progresses }: Copy): void {
   const oppositions = unique(bank, 'bank', (item) => item.id);
   unique(bank, 'bank', (item) => item.slug);
-  bank.forEach(({ topics, exams, questions }, index) => {
+  bank.forEach(({ topics, exams, questions, cards }, index) => {
     const path = `bank[${index}]`;
     const topicIds = unique(topics, `${path}.topics`, (item) => item.id);
     unique(topics, `${path}.topics`, (item) => String(item.number));
@@ -326,6 +374,13 @@ function checkReferences({ bank, progress: progresses }: Copy): void {
     questions.forEach(({ topicId, options, correctOptionIndex }, position) => {
       if (!topicIds.has(topicId) || correctOptionIndex >= options.length) {
         throw new CopyError(`${path}.questions[${position}]`);
+      }
+    });
+    unique(cards, `${path}.cards`, (item) => item.id);
+    unique(cards, `${path}.cards`, (item) => item.externalId);
+    cards.forEach(({ topicId }, position) => {
+      if (!topicIds.has(topicId)) {
+        throw new CopyError(`${path}.cards[${position}]`);
       }
     });
   });
@@ -346,6 +401,12 @@ function checkReferences({ bank, progress: progresses }: Copy): void {
       (mark) => mark.questionId,
     );
     unique(item.reports, `${path}.reports`, (report) => report.questionId);
+    unique(
+      item.cardAnswers,
+      `${path}.cardAnswers`,
+      ({ cardId, answeredAt }) => `${cardId} ${answeredAt}`,
+    );
+    unique(item.cardReports, `${path}.cardReports`, (report) => report.cardId);
     item.sessions.forEach(({ questions }, position) => {
       const at = `${path}.sessions[${position}].questions`;
       unique(questions, at, (asked) => asked.id);

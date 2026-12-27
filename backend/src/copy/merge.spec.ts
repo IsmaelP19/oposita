@@ -66,6 +66,14 @@ const BANK: Copy['bank'] = [
       sourcePage: null,
       version: 1,
     })),
+    cards: [200, 201].map((n) => ({
+      id: uuid(n),
+      topicId: uuid(2),
+      externalId: `C${n}`,
+      front: `¿${n}?`,
+      back: String(n),
+      source: null,
+    })),
   },
 ];
 
@@ -349,6 +357,41 @@ describe('merging the Mac and the iPhone', () => {
     await settle();
     expect((await mac.progress()).reports).toMatchObject([
       { note: null, resolvedAt: null },
+    ]);
+  });
+
+  it('joins the answers to the cards, and forgets them on a reset', async () => {
+    const answer = (device: Device, card: number, known: boolean) =>
+      device.send('POST', `cards/${uuid(card)}/answers`, { known });
+    const due = async (device: Device) =>
+      (
+        await device.send<{ due: number; fresh: number; doneToday: number }>(
+          'GET',
+          `oppositions/${OPPOSITION}/cards`,
+        )
+      ).due;
+    await answer(mac, 200, true);
+    await answer(phone, 200, false);
+    await answer(phone, 201, true);
+    await settle();
+    expect((await mac.progress()).cardAnswers).toHaveLength(3);
+    expect([await due(mac), await due(phone)]).toEqual([1, 1]);
+
+    // An app from before the cards loses nothing of the others.
+    const old = await phone.copy();
+    delete (old.bank[0] as Partial<Copy['bank'][number]>).cards;
+    delete (old.progress[0] as Partial<CopiedProgress>).cardAnswers;
+    delete (old.progress[0] as Partial<CopiedProgress>).cardReports;
+    await mac.send('POST', 'copy/merge?keepBank=true', old);
+    expect((await mac.progress()).cardAnswers).toHaveLength(3);
+
+    wait(1);
+    await phone.reset();
+    wait(1);
+    await answer(phone, 201, true);
+    await settle();
+    expect((await mac.progress()).cardAnswers).toMatchObject([
+      { cardId: uuid(201), known: true },
     ]);
   });
 

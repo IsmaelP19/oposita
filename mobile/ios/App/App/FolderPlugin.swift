@@ -9,6 +9,7 @@ class FolderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
     let identifier = "FolderPlugin"
     let jsName = "Folder"
     let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "device", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "read", returnType: CAPPluginReturnPromise),
@@ -27,6 +28,13 @@ class FolderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
             case .noAccess: "No se puede acceder a la carpeta. Elígela otra vez."
             case .invalidName: "El nombre del archivo no es válido."
             }
+        }
+    }
+
+    /// Names the files, so that an iPhone and an iPad do not write the same ones.
+    @objc func device(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["name": UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"])
         }
     }
 

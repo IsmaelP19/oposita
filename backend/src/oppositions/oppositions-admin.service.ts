@@ -55,12 +55,18 @@ export class OppositionsAdminService {
       where: REPORTED,
       _count: true,
     });
-    const reports = new Map(
-      reported.map((item) => [item.oppositionId, item._count]),
+    const reportedCards = await this.prisma.card.groupBy({
+      by: ['oppositionId'],
+      where: REPORTED,
+      _count: true,
+    });
+    const [reports, cardReports] = [reported, reportedCards].map(
+      (list) => new Map(list.map((item) => [item.oppositionId, item._count])),
     );
     return oppositions.map(({ _count, ...opposition }) => ({
       ...opposition,
       reportedCount: reports.get(opposition.id) ?? 0,
+      reportedCards: cardReports.get(opposition.id) ?? 0,
       topicCount: _count.topics,
       questionCount: _count.questions,
     }));
@@ -80,7 +86,12 @@ export class OppositionsAdminService {
           orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
           include: WITH_SECTIONS,
         },
-        _count: { select: { questions: { where: REPORTED } } },
+        _count: {
+          select: {
+            questions: { where: REPORTED },
+            cards: { where: REPORTED },
+          },
+        },
       },
     });
     if (!opposition) throw AppError.notFound('La oposición');
@@ -88,6 +99,7 @@ export class OppositionsAdminService {
     return {
       ...data,
       reportedCount: _count.questions,
+      reportedCards: _count.cards,
       topics: topics.map((topic) => ({
         id: topic.id,
         number: topic.number,
@@ -175,13 +187,21 @@ export class OppositionsAdminService {
   async deleteTopic(id: string): Promise<void> {
     const topic = await this.prisma.topic.findUnique({
       where: { id },
-      select: { _count: { select: { questions: true, documents: true } } },
+      select: {
+        _count: { select: { questions: true, cards: true, documents: true } },
+      },
     });
     if (!topic) throw AppError.notFound('El tema');
     if (topic._count.questions > 0) {
       throw AppError.conflict(
         'TOPIC_HAS_QUESTIONS',
         `El tema tiene ${topic._count.questions} preguntas. Muévelas o elimínalas antes de borrarlo.`,
+      );
+    }
+    if (topic._count.cards > 0) {
+      throw AppError.conflict(
+        'TOPIC_HAS_CARDS',
+        `El tema tiene ${topic._count.cards} tarjetas. Muévelas o elimínalas antes de borrarlo.`,
       );
     }
     if (topic._count.documents > 0) {

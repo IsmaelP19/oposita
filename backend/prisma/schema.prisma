@@ -66,6 +66,8 @@ model User {
   progressStates     ProgressState[]
   removedBookmarks   RemovedBookmark[]
   questionReports    QuestionReport[]
+  cardAnswers        CardAnswer[]
+  cardReports        CardReport[]
 }
 
 /// Login session. Only the SHA-256 of the cookie token is stored.
@@ -99,6 +101,7 @@ model Opposition {
   questions          Question[]
   examConfigurations ExamConfiguration[]
   testSessions       TestSession[]
+  cards              Card[]
   activeForUsers     User[]
   examDates          ExamDate[]
   progressStates     ProgressState[]
@@ -156,6 +159,7 @@ model Topic {
   questions        Question[]
   documents        TopicDocument[]
   sessionQuestions TestSessionQuestion[]
+  cards            Card[]
 
   @@unique([oppositionId, number])
 }
@@ -430,4 +434,53 @@ model QuestionReport {
 
   @@id([userId, questionId])
   @@index([questionId])
+}
+
+/// A fact to remember: a short question and its answer. Not part of the tests.
+model Card {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  oppositionId String       @db.Uuid
+  opposition   Opposition   @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
+  topicId      String       @db.Uuid
+  topic        Topic        @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  /// Stable identifier used by incremental imports.
+  externalId   String
+  front        String
+  back         String
+  source       String?
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+  answers      CardAnswer[]
+  reports      CardReport[]
+
+  @@unique([oppositionId, externalId])
+  @@index([topicId])
+}
+
+/// Every time that a user said whether they knew a card. Its reviews are worked
+/// out from here, so that merging two devices is only joining their answers.
+model CardAnswer {
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId     String   @db.Uuid
+  card       Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  answeredAt DateTime @db.Timestamptz(3)
+  known      Boolean
+
+  @@id([userId, cardId, answeredAt])
+  @@index([cardId])
+}
+
+/// A card that the user found wrong. Like QuestionReport.
+model CardReport {
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardId     String    @db.Uuid
+  card       Card      @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  note       String?
+  reportedAt DateTime  @db.Timestamptz(3)
+  resolvedAt DateTime? @db.Timestamptz(3)
+
+  @@id([userId, cardId])
+  @@index([cardId])
 }

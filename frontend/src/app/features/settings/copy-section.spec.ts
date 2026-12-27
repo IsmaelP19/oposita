@@ -67,7 +67,7 @@ describe('CopySection', () => {
 
   it('saves what there is before merging, without asking', async () => {
     const page = new PageHarness(CopySection);
-    await choose(page, JSON.stringify(COPY), 'Archivo del iPhone');
+    await choose(page, JSON.stringify(COPY), 'Archivo del iPhone o del iPad');
     expect(page.element.querySelector('dialog[open]')).toBeNull();
     page.http.expectNone({ method: 'POST', url: '/api/copy/merge' });
     page.http.expectOne({ method: 'GET', url: '/api/copy' }).flush('{}');

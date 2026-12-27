@@ -52,6 +52,7 @@ export class OppositionLayout {
   protected readonly tabs = [
     { path: 'preguntas', label: 'Preguntas' },
     { path: 'importar', label: 'Importar' },
+    { path: 'tarjetas', label: 'Tarjetas' },
     { path: 'temas', label: 'Temas' },
     { path: 'cobertura', label: 'Cobertura' },
     { path: 'simulacros', label: 'Simulacros' },

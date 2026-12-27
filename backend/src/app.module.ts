@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module.js';
+import { CardsModule } from './cards/cards.module.js';
 import { CopyModule } from './copy/copy.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { HealthController } from './health.controller.js';
@@ -17,6 +18,7 @@ import { StatsModule } from './stats/stats.module.js';
     AuthModule,
     OppositionsModule,
     QuestionsModule,
+    CardsModule,
     ImportModule,
     DocumentsModule,
     GenerationModule,

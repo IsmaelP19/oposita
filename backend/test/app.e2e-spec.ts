@@ -947,6 +947,75 @@ describe('question bank', () => {
   });
 });
 
+describe('cards of the bank', () => {
+  const card = { externalId: 'CARD-1', topicNumber: 17, front: 'F', back: 'B' };
+  const send = (cards: unknown[], preview: boolean) =>
+    admin.post('/api/admin/cards/import').send({
+      oppositionId,
+      preview,
+      file: {
+        schemaVersion: 1,
+        oppositionSlug: 'mairena-informatica-2026',
+        cards,
+      },
+    });
+
+  it('previews without writing, then imports whole or not at all', async () => {
+    await student.get('/api/admin/cards').expect(403);
+    const preview = await send([card], true).expect(200);
+    expect(preview.body).toEqual({
+      errors: [],
+      created: 1,
+      updated: 0,
+      unchanged: 0,
+    });
+    expect(await prisma.card.count()).toBe(0);
+    const wrong = { ...card, externalId: 'CARD-2', topicNumber: 99, other: 1 };
+    const errors = (await send([card, wrong], true).expect(200)).body.errors;
+    expect(errors).toHaveLength(2);
+    await send([card, wrong], false).expect(400);
+    await send([card, card], false).expect(400);
+    expect(await prisma.card.count()).toBe(0);
+    await send([card], false).expect(200);
+    const again = await send([{ ...card, back: 'C', source: 'S' }], false);
+    expect(again.body).toMatchObject({ created: 0, updated: 1 });
+    expect(await prisma.card.findFirst()).toMatchObject({ back: 'C' });
+  });
+
+  it('creates, edits and deletes, and protects their topic', async () => {
+    const topic = await prisma.topic.create({
+      data: { oppositionId, number: 99, title: 'De paso' },
+    });
+    const data = { topicId: topic.id, front: ' ¿Puerto? ', back: '22' };
+    const { body } = await admin
+      .post('/api/admin/cards')
+      .send(data)
+      .expect(201);
+    expect(body).toMatchObject({ front: '¿Puerto?', source: null });
+    await admin.delete(`/api/admin/topics/${topic.id}`).expect(409);
+    const path = `/api/admin/cards/${body.id}`;
+    await admin
+      .put(path)
+      .send({ ...data, back: '443' })
+      .expect(200);
+    await admin
+      .put(path)
+      .send({ ...data, externalId: 'CARD-1' })
+      .expect(409);
+    await admin
+      .put(path)
+      .send({ ...data, front: ' ' })
+      .expect(400);
+    const list = await admin.get(
+      `/api/admin/cards?oppositionId=${oppositionId}&search=443`,
+    );
+    expect(list.body).toMatchObject({ total: 1, items: [{ id: body.id }] });
+    await admin.delete(path).expect(204);
+    await admin.delete(path).expect(404);
+    await admin.delete(`/api/admin/topics/${topic.id}`).expect(204);
+  });
+});
+
 describe('statistics', () => {
   it('matches the answers given', async () => {
     const answered = await prisma.testSessionQuestion.groupBy({
@@ -1306,6 +1375,7 @@ describe('copy of the data', () => {
 
   async function wipe() {
     await prisma.question.deleteMany();
+    await prisma.card.deleteMany();
     await prisma.opposition.deleteMany();
   }
 

@@ -1,10 +1,10 @@
 #!/bin/sh
 # One copy a day of the database and of private/, here and in a second folder. The task installed by
 # install-daily-backup.sh runs it several times an hour: it does not repeat today's copy, and tries again
-# later if Docker is off. The JSON copies are separate: each time, what was studied on the iPhone is merged
-# if its copy changed, and the copy for the iPhone is updated if something is different.
+# later if Docker is off. The JSON copies are separate: each time, what was studied on the iPhone and on the
+# iPad is merged if their copies changed, and the copy for them is updated if something is different.
 #   BACKUP_COPY_DIR   second folder, outside this disk or synchronised. Empty: no second copy.
-#   BACKUP_JSON_DIR   folder with the copies of the Mac and of the iPhone. By default, "Oposita iPhone" in
+#   BACKUP_JSON_DIR   folder with the copies of all the devices. By default, "Oposita iPhone" in
 #                     iCloud Drive. Nothing is read or written if it does not exist.
 #   BACKUP_COMPOSE    Compose file. By default, the development one.
 set -eu
@@ -80,20 +80,22 @@ undated() { sed 's/"exportedAt":"[^"]*"//' "$1"; }
 copy_tool() { in_api exec -T api node --no-deprecation dist/copy/main.js "$@"; }
 
 # Keeps what there was first. The mark avoids merging the same file again.
-merge_phone() {
-  cp "$phone" "$work/phone.json" || return 1
-  sum="$(cksum < "$work/phone.json")"
+# $1: its name in the files. $2: its name for the user.
+merge_device() {
+  merged="backups/merged-$1"
+  cp "$json_dir/oposita-$1.json" "$work/device.json" || return 1
+  sum="$(cksum < "$work/device.json")"
   [ "$sum" != "$(cat "$merged" 2>/dev/null)" ] || return 0
   # An API of before would take the file and do nothing with it.
   in_api exec -T api test -f dist/copy/merge.js || return 0
   copy_tool > "$work/before.json" < /dev/null || return 1
   mkdir -p backups/merges || return 1
-  before="backups/merges/oposita-$(date +%Y-%m-%d-%H%M%S).json"
+  before="backups/merges/oposita-$(date +%Y-%m-%d-%H%M%S)-$1.json"
   put "$work/before.json" "$before" || return 1
   status=0
-  copy_tool merge < "$work/phone.json" > /dev/null 2> "$work/merge.log" || status=1
+  copy_tool merge < "$work/device.json" > /dev/null 2> "$work/merge.log" || status=1
   if grep -q '^Merged' "$work/merge.log"; then
-    log "Avances del iPhone combinados. Lo de antes: $before"
+    log "Avances del $2 combinados. Lo de antes: $before"
   else
     rm -f "$before"
   fi
@@ -105,19 +107,19 @@ merge_phone() {
   echo "$sum" > "$merged"
 }
 
-phone="$json_dir/oposita-iphone.json"
-merged=backups/merged-iphone
 if [ -d "$json_dir" ] && [ -n "$(in_api ps -q --status running api 2>/dev/null)" ]; then
-  if [ -f "$phone" ] && ! merge_phone; then
-    log "No se han podido combinar los avances del iPhone."
-  fi
+  for device in iphone:iPhone ipad:iPad; do
+    [ -f "$json_dir/oposita-${device%:*}.json" ] || continue
+    merge_device "${device%:*}" "${device#*:}" ||
+      log "No se han podido combinar los avances del ${device#*:}."
+  done
   if copy_tool > "$work/oposita-mac.json" < /dev/null; then
     undated "$work/oposita-mac.json" > "$work/new"
     if [ ! -f "$json" ] || ! undated "$json" | cmp -s - "$work/new"; then
       put "$work/oposita-mac.json" "$json"
-      log "Copia para el iPhone guardada: $json"
+      log "Copia para tus dispositivos guardada: $json"
     fi
   else
-    log "No se ha podido guardar la copia para el iPhone."
+    log "No se ha podido guardar la copia para tus dispositivos."
   fi
 fi

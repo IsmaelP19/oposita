@@ -17,7 +17,7 @@ import type { ProgressTotals } from '../core/models';
         }
       }
     </div>
-    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-4">
+    <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:flex sm:flex-wrap sm:gap-x-6">
       @for (part of parts(); track part.label) {
         <li class="flex items-center gap-2">
           <span class="size-2.5 shrink-0 rounded-sm {{ part.color }}" aria-hidden="true"></span>

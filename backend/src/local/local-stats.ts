@@ -24,6 +24,7 @@ import {
   type Row,
   type Value,
 } from './database.js';
+import type { LocalCards } from './local-cards.js';
 import type { LocalProgress, LocalSettings } from './local-progress.js';
 import { toSession, type LocalSessions } from './local-sessions.js';
 
@@ -38,6 +39,7 @@ export class LocalStats {
     private readonly db: LocalDatabase,
     private readonly sessions: LocalSessions,
     private readonly progress: LocalProgress,
+    private readonly cards: LocalCards,
     private readonly settings: LocalSettings,
   ) {}
 
@@ -126,6 +128,7 @@ export class LocalStats {
           id,
           formatDay(today),
         ),
+        cards: await this.cards.plan(id),
         initialTests: await this.count(
           `FROM session
            WHERE oppositionId = ? AND mode = 'INITIAL' AND status = 'COMPLETED'`,
@@ -278,6 +281,11 @@ export class LocalStats {
       statement(
         `DELETE FROM review WHERE questionId IN
            (SELECT id FROM question WHERE oppositionId = ?)`,
+        id,
+      ),
+      statement(
+        `DELETE FROM cardAnswer WHERE cardId IN
+           (SELECT id FROM card WHERE oppositionId = ?)`,
         id,
       ),
     ]);

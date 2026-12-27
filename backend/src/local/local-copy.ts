@@ -57,16 +57,26 @@ export class LocalCopy {
   }
 
   /**
-   * Takes the bank of the Mac, and joins its progress with the one here. With
-   * `preview`, only says what it would do.
+   * Joins the progress of another device with the one here, and takes its bank
+   * unless `keepBank`: only the one of the Mac is edited. With `preview`, only
+   * says what it would do.
    */
   async merge(
     file: unknown,
     settings: MergeSettings,
-    preview = false,
+    { preview = false, keepBank = false } = {},
   ): Promise<{ changed: boolean; tests: number; questions: number }> {
-    const mac = readCopy(file);
+    const other = readCopy(file);
     const here = readCopy(await this.export());
+    const mac: Copy = keepBank
+      ? {
+          ...here,
+          // An opposition that is not here has nowhere to go.
+          progress: other.progress.flatMap(
+            (progress) => linkProgress(progress, other, here.bank) ?? [],
+          ),
+        }
+      : other;
     const linked = here.progress.flatMap((progress) => {
       const found = linkProgress(progress, here, mac.bank);
       if (found) return [found];
@@ -121,6 +131,10 @@ export class LocalCopy {
     const topics = bank.flatMap((item) =>
       item.topics.map((topic) => ({ oppositionId: item.id, ...topic })),
     );
+    const cards = bank.flatMap((item) =>
+      item.cards.map((card) => ({ oppositionId: item.id, ...card })),
+    );
+    const cardIds = new Set(cards.map(({ id }) => id));
     const sessions = progress.flatMap(({ oppositionId, sessions: list }) =>
       list.map((session) => ({ oppositionId, ...session })),
     );
@@ -138,10 +152,10 @@ export class LocalCopy {
       insert(
         'opposition',
         bank.map(
-          ({ topics: _t, exams: _e, questions: _q, ...item }, position) => ({
-            ...item,
+          (
+            { topics: _t, exams: _e, questions: _q, cards: _c, ...item },
             position,
-          }),
+          ) => ({ ...item, position }),
         ),
       ),
       insert('topic', topics),
@@ -152,6 +166,7 @@ export class LocalCopy {
         ),
       ),
       insert('question', questions),
+      insert('card', cards),
       insert(
         'session',
         sessions.map(({ questions: _q, ...session }) => session),
@@ -184,6 +199,18 @@ export class LocalCopy {
       insert(
         'questionReport',
         progress.flatMap(({ reports }) => reports.filter(inBank)),
+      ),
+      insert(
+        'cardAnswer',
+        progress.flatMap(({ cardAnswers }) =>
+          cardAnswers.filter(({ cardId }) => cardIds.has(cardId)),
+        ),
+      ),
+      insert(
+        'cardReport',
+        progress.flatMap(({ cardReports }) =>
+          cardReports.filter(({ cardId }) => cardIds.has(cardId)),
+        ),
       ),
       insert(
         'progressState',
@@ -239,10 +266,14 @@ export class LocalCopy {
     const questions = await rows(
       'SELECT * FROM question WHERE oppositionId = ? ORDER BY externalId',
     );
+    const cards = await rows(
+      `SELECT id, topicId, externalId, front, back, source
+       FROM card WHERE oppositionId = ? ORDER BY externalId`,
+    );
     return {
-      ...decode<Omit<CopiedOpposition, 'topics' | 'exams' | 'questions'>>(row, {
-        isPublished: 'boolean',
-      }),
+      ...decode<
+        Omit<CopiedOpposition, 'topics' | 'exams' | 'questions' | 'cards'>
+      >(row, { isPublished: 'boolean' }),
       topics: topics as unknown as CopiedOpposition['topics'],
       exams: exams.map(({ oppositionId: _o, position: _p, ...exam }) =>
         decode<CopiedOpposition['exams'][number]>(exam, {
@@ -259,6 +290,7 @@ export class LocalCopy {
           isGenerated: 'boolean',
         }),
       ),
+      cards: cards as unknown as CopiedOpposition['cards'],
     };
   }
 
@@ -292,6 +324,14 @@ export class LocalCopy {
     const asked = await rows(
       `SELECT sq.* FROM sessionQuestion sq JOIN session s ON s.id = sq.sessionId
        WHERE s.oppositionId = ? ORDER BY sq.sessionId, sq.position`,
+    );
+    const cardAnswers = await rows(
+      `SELECT a.* FROM cardAnswer a JOIN card c ON c.id = a.cardId
+       WHERE c.oppositionId = ? ORDER BY a.cardId, a.answeredAt`,
+    );
+    const cardReports = await rows(
+      `SELECT r.* FROM cardReport r JOIN card c ON c.id = r.cardId
+       WHERE c.oppositionId = ? ORDER BY r.cardId`,
     );
     const bySession = new Map<string, CopiedSession['questions']>();
     for (const { sessionId, ...row } of asked) {
@@ -329,6 +369,8 @@ export class LocalCopy {
         }),
         questions: bySession.get(String(session['id'])) ?? [],
       })),
+      cardAnswers: cardAnswers.map((row) => decode(row, { known: 'boolean' })),
+      cardReports: cardReports as unknown as CopiedProgress['cardReports'],
     };
   }
 }
@@ -344,16 +386,20 @@ function emptyProgress(oppositionId: string): CopiedProgress {
     reports: [],
     reviews: [],
     sessions: [],
+    cardAnswers: [],
+    cardReports: [],
   };
 }
 
 function isEmpty(progress: CopiedProgress): boolean {
-  const { sessions, reviews, bookmarks, reports, examDate } = progress;
+  const { examDate, ...lists } = progress;
   return (
-    !sessions.length &&
-    !reviews.length &&
-    !bookmarks.length &&
-    !reports.length &&
-    !examDate
+    !examDate &&
+    !lists.sessions.length &&
+    !lists.reviews.length &&
+    !lists.bookmarks.length &&
+    !lists.reports.length &&
+    !lists.cardAnswers.length &&
+    !lists.cardReports.length
   );
 }

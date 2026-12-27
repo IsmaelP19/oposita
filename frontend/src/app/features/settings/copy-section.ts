@@ -12,7 +12,6 @@ import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/errors';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
-import { Icon } from '../../shared/icon';
 
 /** What is shown of a file before restoring it. The API checks the rest. */
 interface CopySummary {
@@ -34,7 +33,7 @@ function summarize(file: unknown): CopySummary | null {
 /** Saves the bank and the progress in a file, and brings them back. */
 @Component({
   selector: 'app-copy-section',
-  imports: [ConfirmDialog, DatePipe, Icon],
+  imports: [ConfirmDialog, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="copy-title">
@@ -60,11 +59,11 @@ function summarize(file: unknown): CopySummary | null {
         />
       </div>
 
-      <h2 class="mt-8 text-xl">Combinar con el iPhone</h2>
+      <h2 class="mt-8 text-xl">Combinar con el iPhone y el iPad</h2>
       <p class="mt-1.5 text-muted">
-        Suma los tests que hayas terminado en el iPhone a los de aquí, sin sustituir nada. Se hace
-        solo si tienes instalada la tarea de las copias diarias. Para hacerlo ahora, elige
-        «oposita-iphone.json» en la carpeta «Oposita iPhone» de iCloud Drive.
+        Suma los tests y las tarjetas que hayas hecho en ellos a los de aquí, sin sustituir nada. Se
+        hace solo si tienes instalada la tarea de las copias diarias. Para hacerlo ahora, elige
+        «oposita-iphone.json» o «oposita-ipad.json» en la carpeta «Oposita iPhone» de iCloud Drive.
       </p>
       <button
         type="button"
@@ -79,7 +78,7 @@ function summarize(file: unknown): CopySummary | null {
         type="file"
         class="hidden"
         accept=".json,application/json"
-        aria-label="Archivo del iPhone"
+        aria-label="Archivo del iPhone o del iPad"
         (change)="merge(other)"
       />
     </section>

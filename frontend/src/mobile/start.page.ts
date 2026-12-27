@@ -47,7 +47,8 @@ import { CopyList } from './copy-list';
             <h2 class="mt-7 text-xl">Elige con qué copia empiezas</h2>
             @if (copies().length > 1) {
               <p class="mt-1 text-muted">
-                Se usará su progreso. Si ya estudiabas en este iPhone, elige la suya.
+                Se usará su progreso. Si ya estudiabas en este {{ backup.deviceName() }}, elige la
+                suya.
               </p>
             }
           } @else {

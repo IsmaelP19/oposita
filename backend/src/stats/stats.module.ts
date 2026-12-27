@@ -11,6 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { CurrentUser, type CurrentUserData } from '../auth/auth.decorators.js';
+import { CardsModule } from '../cards/cards.module.js';
 import { OppositionsModule } from '../oppositions/oppositions.module.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { ListMyQuestionsQuery, SaveExamDateDto } from './stats.dto.js';
@@ -112,7 +113,7 @@ export class StatsController {
 }
 
 @Module({
-  imports: [OppositionsModule, SessionsModule],
+  imports: [CardsModule, OppositionsModule, SessionsModule],
   controllers: [StatsController],
   providers: [StatsService],
 })

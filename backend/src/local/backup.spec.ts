@@ -1,7 +1,9 @@
 import { NodeDatabase } from '../../test/node-database.js';
 import type { Copy } from '../copy/copy-format.js';
-import { Backup, COPY_FILES } from './backup.js';
+import { Backup, copyFiles, type CopyOrigin, type Device } from './backup.js';
 import { LocalEngine } from './engine.js';
+
+const COPY_FILES = copyFiles('iphone');
 
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -56,6 +58,7 @@ function bank(externalIds: string[], base = 0): Copy {
           sourcePage: null,
           version: 1,
         })),
+        cards: [],
       },
     ],
     progress: [],
@@ -73,6 +76,7 @@ describe('Backup', () => {
     database = new NodeDatabase();
     engine = new LocalEngine(database);
     backup = new Backup(engine, {
+      device: () => Promise.resolve('iphone'),
       read: (name) => Promise.resolve(files.get(name) ?? null),
       write: (name, text) => {
         if (isFolderBroken) return Promise.reject(new Error('Sin acceso'));
@@ -89,12 +93,12 @@ describe('Backup', () => {
   });
   afterEach(() => database.close());
 
-  const saved = (file: keyof typeof COPY_FILES) =>
+  const saved = (file: CopyOrigin) =>
     JSON.parse(files.get(COPY_FILES[file])!) as Copy;
   const now = async () =>
     (await engine.handle('GET', '/api/copy')).body as Copy;
 
-  async function start(origin: 'mac' | 'phone' | 'previous' = 'mac') {
+  async function start(origin: CopyOrigin = 'mac') {
     const { copies } = await backup.find();
     await backup.restore(copies.find((copy) => copy.origin === origin)!);
   }
@@ -128,7 +132,7 @@ describe('Backup', () => {
     expect((await backup.state()).pending).toBe(true);
     await backup.copy();
     expect(await backup.state()).toEqual({
-      copiedAt: saved('phone').exportedAt,
+      copiedAt: saved('own').exportedAt,
       pending: false,
     });
     await new Promise((resolve) => setTimeout(resolve, 5));
@@ -144,7 +148,7 @@ describe('Backup', () => {
     const { bank: questions, progress } = await now();
     database.close();
     open();
-    await start('phone');
+    await start('own');
     expect(await now()).toMatchObject({ bank: questions, progress });
   });
 
@@ -153,13 +157,13 @@ describe('Backup', () => {
     await start();
     await study();
     await backup.copy();
-    const phone = files.get(COPY_FILES.phone);
+    const phone = files.get(COPY_FILES.own);
     database.close();
     open();
     await start('mac');
     await backup.copy();
     expect(files.get(COPY_FILES.previous)).toBe(phone);
-    expect(saved('phone').progress[0].sessions).toEqual([]);
+    expect(saved('own').progress[0].sessions).toEqual([]);
 
     // And it can be undone.
     await start('previous');
@@ -178,7 +182,7 @@ describe('Backup', () => {
     // The next one works.
     isFolderBroken = false;
     await backup.copy();
-    expect(saved('phone').progress[0].sessions).toHaveLength(1);
+    expect(saved('own').progress[0].sessions).toHaveLength(1);
   });
 
   it.each([
@@ -198,6 +202,7 @@ describe('Backup', () => {
       changed: true,
       questions: 1,
       tests: 0,
+      problem: null,
     });
 
     const after = await now();
@@ -264,9 +269,85 @@ describe('Backup', () => {
 
   it('explains which files cannot be used', async () => {
     files.set(COPY_FILES.mac, JSON.stringify(bank(['A', 'B'])));
-    files.set(COPY_FILES.phone, '{"format":"oposita-copia","ver');
+    files.set(COPY_FILES.own, '{"format":"oposita-copia","ver');
     const { copies, problems } = await backup.find();
     expect(copies).toMatchObject([{ origin: 'mac', questions: 2, tests: 0 }]);
-    expect(problems).toEqual([expect.stringContaining(COPY_FILES.phone)]);
+    expect(problems).toEqual([expect.stringContaining(COPY_FILES.own)]);
+  });
+
+  /** Another one with the app, on the same folder. */
+  function device(name: Device) {
+    const store = new NodeDatabase();
+    const other = new LocalEngine(store);
+    return {
+      store,
+      engine: other,
+      backup: new Backup(other, {
+        device: () => Promise.resolve(name),
+        read: (file) => Promise.resolve(files.get(file) ?? null),
+        write: (file, text) => {
+          files.set(file, text);
+          return Promise.resolve();
+        },
+      }),
+    };
+  }
+
+  it('joins the iPhone and the iPad without the Mac', async () => {
+    files.set(COPY_FILES.mac, JSON.stringify(bank(['A', 'B', 'C'])));
+    const ipad = device('ipad');
+    try {
+      await start();
+      const { copies } = await ipad.backup.find();
+      await ipad.backup.restore(copies[0]);
+      await study();
+      await backup.copy();
+      // The one of the Mac was never merged, and it brings nothing.
+      expect(await ipad.backup.merge(true)).toMatchObject({
+        changed: true,
+        tests: 1,
+        problem: null,
+      });
+      await ipad.backup.copy();
+      expect(await backup.merge(true)).toMatchObject({ changed: false });
+      expect(await backup.merge(true)).toBeNull();
+      expect(await ipad.backup.merge(true)).toBeNull();
+      expect((await now()).progress).toEqual(
+        ((await ipad.engine.handle('GET', '/api/copy')).body as Copy).progress,
+      );
+      // Each one has its own files.
+      expect([...files.keys()].sort()).toEqual([
+        'oposita-ipad-antes-de-combinar.json',
+        'oposita-ipad.json',
+        'oposita-iphone.json',
+        'oposita-mac.json',
+      ]);
+    } finally {
+      ipad.store.close();
+    }
+  });
+
+  it('takes the questions only from the Mac', async () => {
+    files.set(COPY_FILES.mac, JSON.stringify(bank(['A'])));
+    await start();
+    const old = bank(['A', 'OLD'], 500);
+    old.bank[0].questions[0].statement = 'De antes';
+    files.set(COPY_FILES.sibling, JSON.stringify(old));
+    expect(await backup.merge()).toMatchObject({ changed: false });
+    expect((await now()).bank).toEqual(bank(['A']).bank);
+  });
+
+  it('merges with one device even if the other copy is broken', async () => {
+    files.set(COPY_FILES.mac, JSON.stringify(bank(['A'])));
+    await start();
+    files.set(COPY_FILES.mac, JSON.stringify(bank(['A', 'B'])));
+    files.set(COPY_FILES.sibling, '{"format":"oposita-copia","ver');
+    expect(await backup.merge()).toMatchObject({
+      changed: true,
+      questions: 1,
+      problem: expect.any(String) as string,
+    });
+    files.delete(COPY_FILES.mac);
+    await expect(backup.merge()).rejects.toMatchObject({ code: 'NOT_A_COPY' });
   });
 });

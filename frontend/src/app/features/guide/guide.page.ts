@@ -32,8 +32,8 @@ interface Place {
             días que quedan.
           </li>
           <li>
-            <strong>Sigue el plan de «Hoy».</strong> Primero los repasos, después un tema y, una vez
-            a la semana, un simulacro.
+            <strong>Sigue el plan de «Hoy».</strong> Primero los repasos y las tarjetas, después un
+            tema y, una vez a la semana, un simulacro.
           </li>
         </ol>
         <a routerLink="/" class="btn btn-primary mt-5 w-full sm:w-auto">Ir a Inicio</a>
@@ -93,6 +93,22 @@ interface Place {
         </ul>
       </section>
 
+      <section class="mt-8" aria-labelledby="cards-title">
+        <h2 id="cards-title" class="text-xl">Cómo funcionan las tarjetas</h2>
+        <ul class="mt-3 list-disc space-y-2 pl-5 marker:text-muted">
+          <li>
+            Cada una pregunta un dato: un puerto, un plazo, un artículo… Di la respuesta para ti y
+            dale la vuelta.
+          </li>
+          <li>
+            Si no la sabías, vuelve a salir al final. Si la sabías, vuelve los mismos días que las
+            preguntas.
+          </li>
+          <li>Cada día empiezan hasta 10 nuevas. Puedes ver más cuando quieras.</li>
+          <li>Van aparte: no cambian tus aciertos ni tus temas flojos.</li>
+        </ul>
+      </section>
+
       <section class="mt-8" aria-labelledby="mark-title">
         <h2 id="mark-title" class="text-xl">Cómo se calcula la nota</h2>
         <p class="mt-3">
@@ -126,8 +142,12 @@ interface Place {
               quitar del banco». Deja de salir, pero se puede recuperar.
             </li>
             <li>
-              <strong>Revisar los avisos del iPhone:</strong> en «Preguntas», pulsa «Revisar».
-              Corrige la pregunta, elimínala o quita el aviso si está bien.
+              <strong>Revisar los avisos del iPhone y del iPad:</strong> en «Preguntas», pulsa
+              «Revisar». Corrige la pregunta, elimínala o quita el aviso si está bien.
+            </li>
+            <li>
+              <strong>Tarjetas:</strong> tienen su propia pestaña, donde también se revisan sus
+              avisos.
             </li>
           </ul>
         </section>
@@ -135,15 +155,20 @@ interface Place {
 
       @if (!platform.web) {
         <section class="mt-8" aria-labelledby="copies-title">
-          <h2 id="copies-title" class="text-xl">El Mac y el iPhone</h2>
+          <h2 id="copies-title" class="text-xl">El Mac, el iPhone y el iPad</h2>
           <ul class="mt-3 list-disc space-y-2 pl-5 marker:text-muted">
-            <li>Al terminar un test se guarda una copia en tu carpeta de iCloud.</li>
             <li>
-              Puedes estudiar en los dos. Al abrir la aplicación se suman los tests terminados en el
-              Mac, y el Mac suma los tuyos cuando está encendido con Oposita abierto.
+              Al terminar un test o unas tarjetas se guarda una copia en tu carpeta de iCloud.
             </li>
-            <li>Un test a medias sigue donde lo empezaste. Cuando lo cierres, pasará al otro.</li>
-            <li>Si borras tu progreso en uno, también se borrará en el otro.</li>
+            <li>
+              Puedes estudiar en todos. Al abrir la aplicación se suman los tests terminados y las
+              tarjetas de los demás. El Mac suma los tuyos cuando está encendido con Oposita
+              abierto.
+            </li>
+            <li>
+              Un test a medias sigue donde lo empezaste. Cuando lo cierres, pasará a los demás.
+            </li>
+            <li>Si borras tu progreso en uno, también se borrará en los demás.</li>
             <li>
               Puedes consultar todas las preguntas en
               <a routerLink="/banco" class="font-semibold text-brand-ink underline"
@@ -198,6 +223,12 @@ export class GuidePage {
       icon: 'review',
       name: 'Repaso',
       use: 'Lo que toca repasar, tus errores y tus favoritas.',
+    },
+    {
+      path: '/tarjetas',
+      icon: 'cards',
+      name: 'Tarjetas',
+      use: 'Datos sueltos para memorizar: puertos, plazos, artículos…',
     },
     {
       path: '/progreso',

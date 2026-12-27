@@ -22,14 +22,15 @@ type Task = 'pick' | 'copy' | 'search' | 'restore' | 'merge';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section aria-labelledby="merge-title">
-      <h2 id="merge-title" class="text-xl">Combinar con el Mac</h2>
+      <h2 id="merge-title" class="text-xl">Combinar tus dispositivos</h2>
       <p class="mt-1.5 text-muted">
-        Al abrir la aplicación se suman los tests que hayas terminado en el Mac y se traen sus
-        preguntas. Un test a medias sigue donde lo empezaste.
+        Al abrir la aplicación se suman los tests y las tarjetas que hayas hecho en el Mac y en el
+        {{ backup.siblingName() }}, y se trae el banco del Mac. Un test a medias sigue donde lo
+        empezaste.
       </p>
       @if (backup.mergeFailure(); as text) {
         <p role="alert" class="notice mt-3 bg-warn-soft text-warn-ink">
-          No se ha podido combinar. {{ text }}
+          No se ha podido combinar todo. {{ text }}
         </p>
       }
       <button
@@ -46,7 +47,8 @@ type Task = 'pick' | 'copy' | 'search' | 'restore' | 'merge';
       <h2 id="copy-title" class="text-xl">Copia en iCloud</h2>
       @if (backup.folderName(); as name) {
         <p class="mt-1.5 text-muted">
-          Se guarda sola en «{{ name }}» al terminar cada test y al salir de la aplicación.
+          Se guarda sola en «{{ name }}» al terminar cada test o serie de tarjetas y al salir de la
+          aplicación.
         </p>
         <p class="mt-2 font-semibold" role="status">
           @if (backup.copiedAt(); as at) {
@@ -122,8 +124,8 @@ type Task = 'pick' | 'copy' | 'search' | 'restore' | 'merge';
     >
       @if (chosen(); as copy) {
         Es del {{ copy.exportedAt | date: "d 'de' MMMM 'de' y, H:mm" }}. Sustituirá las preguntas y
-        el progreso de este iPhone. Lo que tienes ahora se guardará como «copia anterior». Al
-        combinar volverán los tests que siga teniendo el Mac.
+        el progreso de este {{ backup.deviceName() }}. Lo que tienes ahora se guardará como «copia
+        anterior». Al combinar volverán los tests que sigan teniendo tus otros dispositivos.
       }
     </app-confirm-dialog>
   `,

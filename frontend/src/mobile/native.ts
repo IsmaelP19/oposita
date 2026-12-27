@@ -1,4 +1,4 @@
-import type { CopyFolder } from '../../../backend/src/local/backup';
+import type { CopyFolder, Device } from '../../../backend/src/local/backup';
 import type { LocalDatabase, Row } from '../../../backend/src/local/database';
 
 /** The plugins written in Swift, in `mobile/ios/App/App`. */
@@ -9,7 +9,7 @@ interface Bridge {
 
 function call<T>(plugin: string, method: string, options: object = {}): Promise<T> {
   const bridge = (globalThis as { Capacitor?: Partial<Bridge> }).Capacitor;
-  if (!bridge?.nativePromise) return Promise.reject(new Error('Solo funciona en el iPhone.'));
+  if (!bridge?.nativePromise) return Promise.reject(new Error('Solo funciona en la aplicación.'));
   return bridge.nativePromise<T>(plugin, method, options);
 }
 
@@ -31,6 +31,7 @@ export const folder: CopyFolder & {
   pick(): Promise<{ name: string }>;
   status(): Promise<{ name: string | null }>;
 } = {
+  device: async () => (await call<{ name: Device }>('Folder', 'device')).name,
   pick: () => call<{ name: string }>('Folder', 'pick'),
   status: () => call<{ name: string | null }>('Folder', 'status'),
   read: async (name) =>

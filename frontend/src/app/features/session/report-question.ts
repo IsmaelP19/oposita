@@ -13,7 +13,7 @@ import { toApiError } from '../../core/errors';
 import { platform } from '../../core/platform';
 import { ToastService } from '../../core/toast.service';
 
-/** Tells whoever manages the bank that a question is wrong. */
+/** Tells whoever manages the bank that a question, or a card, is wrong. */
 @Component({
   selector: 'app-report-question',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +73,7 @@ export class ReportQuestion {
   private readonly toast = inject(ToastService);
 
   readonly questionId = input.required<string>();
+  readonly kind = input<'questions' | 'cards'>('questions');
   readonly reported = model.required<boolean>();
   protected readonly platform = platform;
   /** Starts again with each question. */
@@ -97,7 +98,7 @@ export class ReportQuestion {
     const id = this.questionId();
     this.busy.set(true);
     try {
-      await firstValueFrom(request(`/api/questions/${id}/report`));
+      await firstValueFrom(request(`/api/${this.kind()}/${id}/report`));
       if (this.questionId() === id) {
         this.writing.set(false);
         this.reported.set(reported);

@@ -8,6 +8,8 @@ const MILESTONES = [
   /^POST .*\/(finish|abandon)$/,
   /^DELETE .*\/progress$/,
   /^(PUT|DELETE) .*\/exam-date$/,
+  // Asked for at the end of a deck of cards.
+  /^GET .*\/cards$/,
 ];
 
 /** Answers the requests of the pages inside the iPhone, without a server. */

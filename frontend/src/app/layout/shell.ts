@@ -21,6 +21,13 @@ const STUDY_ITEMS: NavItem[] = [
   { path: '/progreso', label: 'Progreso', icon: 'stats' },
 ];
 
+/** On a narrow screen there is only room for five: this one is in Practicar. */
+const WIDE_ITEMS: NavItem[] = [
+  ...STUDY_ITEMS.slice(0, 4),
+  { path: '/tarjetas', label: 'Tarjetas', icon: 'cards' },
+  ...STUDY_ITEMS.slice(4),
+];
+
 @Component({
   selector: 'app-shell',
   imports: [Icon, Logo, RouterLink, RouterLinkActive, RouterOutlet, ThemeToggle],
@@ -35,14 +42,14 @@ const STUDY_ITEMS: NavItem[] = [
     </a>
 
     <aside
-      class="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface px-3 py-5 md:flex"
+      class="fixed inset-y-0 left-0 hidden w-60 flex-col border-r border-line bg-surface px-3 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))] md:flex"
     >
       <div class="mb-6 flex items-center justify-between pl-2">
         <a routerLink="/" class="rounded-xl"><app-logo /></a>
         <app-theme-toggle />
       </div>
       <nav aria-label="Principal" class="flex-1 space-y-1">
-        @for (item of studyItems; track item.path) {
+        @for (item of wideItems; track item.path) {
           <a
             class="flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold text-muted transition-colors hover:bg-raised"
             [routerLink]="item.path"
@@ -87,7 +94,7 @@ const STUDY_ITEMS: NavItem[] = [
       #main
       id="contenido"
       tabindex="-1"
-      class="pb-[calc(5rem+env(safe-area-inset-bottom))] md:ml-60 md:pb-0"
+      class="pb-[calc(5rem+env(safe-area-inset-bottom))] md:ml-60 md:pt-[env(safe-area-inset-top)] md:pb-0"
     >
       @if (access.hasValue() && access.value().fixedUser === 'test') {
         <p
@@ -127,6 +134,7 @@ export class Shell {
   private readonly auth = inject(AuthService);
   protected readonly access = httpResource<AccessConfig>(() => '/api/auth/config');
   protected readonly studyItems = STUDY_ITEMS;
+  protected readonly wideItems = WIDE_ITEMS;
   protected readonly accountItems = computed<NavItem[]>(() => [
     ...(this.auth.isAdmin()
       ? [{ path: '/admin', label: 'Banco de preguntas', icon: 'admin' } as const]

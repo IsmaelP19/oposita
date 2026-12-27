@@ -43,6 +43,7 @@ test('finds the bank even with escaped accents', () => {
           { statement: '¿Cuál es la función de esta pregunta?', explanation: null },
           { statement: 'Otra pregunta que nadie ha publicado', explanation: 'Corta' },
         ],
+        cards: [{ front: '¿Qué dato recuerda esta tarjeta de prueba?', back: 'Corto' }],
       },
     ],
   };
@@ -51,5 +52,6 @@ test('finds the bank even with escaped accents', () => {
   assert.equal(leaks('"¿Cuál es la función de esta pregunta?"'), 1);
   assert.equal(leaks('"\\xBFCu\\xE1l es la funci\\u00F3n de esta pregunta?"'), 1);
   assert.equal(leaks('Un resumen bastante largo del tema número uno'), 1);
+  assert.equal(leaks('¿Qué dato recuerda esta tarjeta de prueba?'), 1);
   assert.throws(() => countLeaks([], { bank: [] }));
 });

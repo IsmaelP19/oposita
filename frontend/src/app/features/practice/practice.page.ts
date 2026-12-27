@@ -10,10 +10,12 @@ import {
   untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { plural } from '../../core/labels';
 import type { CaseProgress, Study, TopicProgress } from '../../core/models';
 import { StudyService } from '../../core/study.service';
+import { Icon } from '../../shared/icon';
 import { NoOpposition } from '../../shared/no-opposition';
 import { Empty, LoadError, Loading } from '../../shared/states';
 
@@ -23,7 +25,7 @@ type Origin = 'TOPICS' | 'ALL' | 'CASES';
 
 @Component({
   selector: 'app-practice-page',
-  imports: [Empty, FormsModule, LoadError, Loading, NoOpposition],
+  imports: [Empty, FormsModule, Icon, LoadError, Loading, NoOpposition, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -33,6 +35,17 @@ type Origin = 'TOPICS' | 'ALL' | 'CASES';
       @if (!auth.oppositionId()) {
         <app-no-opposition class="mt-5 block" />
       } @else if (data.hasValue()) {
+        <a
+          routerLink="/tarjetas"
+          class="card mt-5 flex items-center gap-3 !py-3.5 transition-colors hover:bg-raised md:hidden"
+        >
+          <app-icon name="cards" class="text-brand-ink" />
+          <span class="min-w-0 flex-1">
+            <span class="block font-semibold">Tarjetas</span>
+            <span class="block text-sm text-muted">Datos sueltos para memorizar</span>
+          </span>
+          <app-icon name="next" class="text-muted" />
+        </a>
         <div class="tabs mt-5" role="group" aria-label="Origen de las preguntas">
           @for (option of origins; track option.value) {
             <button
