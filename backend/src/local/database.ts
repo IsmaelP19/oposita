@@ -165,6 +165,14 @@ const MIGRATIONS: string[][] = [
       removedAt TEXT NOT NULL
     ) STRICT`,
   ],
+  [
+    `CREATE TABLE questionReport (
+      questionId TEXT PRIMARY KEY REFERENCES question (id) ON DELETE CASCADE,
+      note TEXT,
+      reportedAt TEXT NOT NULL,
+      resolvedAt TEXT
+    ) STRICT`,
+  ],
 ];
 
 /** Creates the tables, or brings those of an older version up to date. */

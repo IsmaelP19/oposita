@@ -42,7 +42,7 @@ peticiones con el motor local, con las mismas respuestas y los mismos errores. A
 | **Capacitor 9**, en una carpeta `mobile/` | Aprovecha la web y pide Xcode 27, que ya tienes |
 | **SQLite** para los datos del iPhone, el que ya trae iOS | Sin complementos de terceros. Guarda cada respuesta al momento y no depende del almacenamiento del navegador, que iOS puede borrar. Casi todas las consultas de estadísticas se adaptan sin rehacerlas |
 | **No llevar PostgreSQL al iPhone** (PGlite) | Permitiría reutilizar más servidor, pero pesa mucho, Prisma no documenta su uso en el navegador y hay fallos de memoria conocidos en iOS con tecnología parecida |
-| **El banco se gestiona solo en el Mac** | Importar, generar con IA, editar, retirar y eliminar preguntas no se llevan al iPhone |
+| **El banco se gestiona solo en el Mac** | Importar, generar con IA, editar, retirar y eliminar preguntas no se llevan al iPhone. Allí se consulta y se avisa de las que están mal |
 | **La aplicación se publica sin preguntas** | La descarga es pública. El banco se carga desde tu iCloud |
 | **Cada dispositivo escribe solo su archivo** | Evita que iCloud cree versiones en conflicto |
 | **Finance no se toca** | Se usa a diario. Oposita copia su forma de publicar, pero es otra aplicación, con su propio identificador, repositorio, fuente de SideStore y carpeta de iCloud |
@@ -148,6 +148,8 @@ lo hace con la tarea de las copias, en cuanto cambia el archivo del iPhone o cad
 
 - Las respuestas de un test a medias ya cuentan para los repasos del otro dispositivo. El test pasa cuando se cierra.
 - Restaurar una copia no quita lo que tenga el otro: vuelve al combinar. Sí deshace un «Borrar mi progreso», en los dos.
+- Después se añadió la consulta del banco en el iPhone, con la respuesta oculta hasta pedirla, y los avisos de preguntas
+  que están mal. Se combinan como las favoritas: vale el último cambio, y uno ya revisado no vuelve.
 - El orden se decide por la hora de cada dispositivo. Con un reloj mal puesto, puede ganar el cambio equivocado.
 
 ## Riesgos

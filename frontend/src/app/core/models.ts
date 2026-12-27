@@ -209,6 +209,8 @@ export interface SessionQuestion {
   /** The user already knew the question when the test started. */
   seenBefore: boolean;
   bookmarked: boolean;
+  /** The user said that it is wrong, and nobody has reviewed it yet. */
+  reported: boolean;
   correction: Correction | null;
 }
 
@@ -283,6 +285,7 @@ export interface AdminOpposition extends OppositionData {
   id: string;
   topicCount: number;
   questionCount: number;
+  reportedCount: number;
 }
 
 export interface TopicData {
@@ -373,6 +376,8 @@ export interface ExamData {
 
 export interface AdminOppositionDetail extends OppositionData {
   id: string;
+  /** Questions with a report to review. */
+  reportedCount: number;
   topics: AdminTopic[];
   exams: (ExamData & { id: string })[];
 }
@@ -397,6 +402,10 @@ export interface AdminQuestion extends QuestionData {
   id: string;
   oppositionId: string;
   topic: { id: string; number: number; title: string };
+  isGenerated: boolean;
+  sourcePage: number | null;
+  /** Those not reviewed yet. */
+  reports: { note: string | null; reportedAt: string }[];
 }
 
 export type ImportAction = 'CREATE' | 'UPDATE' | 'UNCHANGED' | 'DUPLICATE' | 'INVALID';

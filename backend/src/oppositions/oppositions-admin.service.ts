@@ -13,6 +13,11 @@ const WITH_SECTIONS = {
   sections: { orderBy: { position: 'asc' } },
 } as const satisfies Prisma.ExamConfigurationInclude;
 
+/** With a report that nobody has reviewed yet. */
+const REPORTED = {
+  reports: { some: { resolvedAt: null } },
+} as const satisfies Prisma.QuestionWhereInput;
+
 type ExamWithSections = Prisma.ExamConfigurationGetPayload<{
   include: typeof WITH_SECTIONS;
 }>;
@@ -45,8 +50,17 @@ export class OppositionsAdminService {
       orderBy: [{ year: 'desc' }, { name: 'asc' }],
       include: { _count: { select: { topics: true, questions: true } } },
     });
+    const reported = await this.prisma.question.groupBy({
+      by: ['oppositionId'],
+      where: REPORTED,
+      _count: true,
+    });
+    const reports = new Map(
+      reported.map((item) => [item.oppositionId, item._count]),
+    );
     return oppositions.map(({ _count, ...opposition }) => ({
       ...opposition,
+      reportedCount: reports.get(opposition.id) ?? 0,
       topicCount: _count.topics,
       questionCount: _count.questions,
     }));
@@ -66,12 +80,14 @@ export class OppositionsAdminService {
           orderBy: [{ isDefault: 'desc' }, { createdAt: 'asc' }],
           include: WITH_SECTIONS,
         },
+        _count: { select: { questions: { where: REPORTED } } },
       },
     });
     if (!opposition) throw AppError.notFound('La oposición');
-    const { topics, examConfigurations, ...data } = opposition;
+    const { topics, examConfigurations, _count, ...data } = opposition;
     return {
       ...data,
+      reportedCount: _count.questions,
       topics: topics.map((topic) => ({
         id: topic.id,
         number: topic.number,

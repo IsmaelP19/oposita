@@ -220,8 +220,10 @@ describe('merging the Mac and the iPhone', () => {
           const other = device === mac ? phone : mac;
           await device.merge(other);
         } else {
-          const path = `bookmarks/${uuid(100 + next(12))}`;
-          await device.send(next(2) ? 'PUT' : 'DELETE', path);
+          const id = uuid(100 + next(12));
+          const path = next(2) ? `bookmarks/${id}` : `questions/${id}/report`;
+          if (next(2)) await device.send('PUT', path, { note: `${step}` });
+          else await device.send('DELETE', path);
         }
       }
       for (const [device, ids] of open) {
@@ -330,6 +332,26 @@ describe('merging the Mac and the iPhone', () => {
     });
   });
 
+  it('takes the last change of each report, and keeps it on a reset', async () => {
+    const report = `questions/${uuid(100)}/report`;
+    await phone.send('PUT', report, { note: ' La correcta es la B ' });
+    await phone.reset();
+    await settle();
+    expect((await mac.progress()).reports).toMatchObject([
+      { note: 'La correcta es la B', resolvedAt: null },
+    ]);
+    wait(1);
+    await mac.send('DELETE', report);
+    await settle();
+    expect((await phone.progress()).reports[0].resolvedAt).not.toBeNull();
+    wait(1);
+    await phone.send('PUT', report, {});
+    await settle();
+    expect((await mac.progress()).reports).toMatchObject([
+      { note: null, resolvedAt: null },
+    ]);
+  });
+
   it('fits the reviews to an exam date set on the other device', async () => {
     const practice = await phone.start('RANDOM', [0]);
     await phone.finish(practice.id);
@@ -385,6 +407,7 @@ describe('merging the Mac and the iPhone', () => {
     delete progress.reset;
     delete progress.examDateRemovedAt;
     delete progress.removedBookmarks;
+    delete progress.reports;
     expect(await mac.send<object>('POST', 'copy/merge', old)).toMatchObject({
       changed: true,
       tests: 1,

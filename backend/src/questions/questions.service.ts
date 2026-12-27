@@ -10,6 +10,11 @@ import type { ListQuestionsQuery, SaveQuestionDto } from './questions.dto.js';
 const FULL_QUESTION = {
   options: { orderBy: { position: 'asc' } },
   topic: { select: { id: true, number: true, title: true } },
+  reports: {
+    where: { resolvedAt: null },
+    select: { note: true, reportedAt: true },
+    orderBy: { reportedAt: 'asc' },
+  },
 } as const satisfies Prisma.QuestionInclude;
 
 type FullQuestion = Prisma.QuestionGetPayload<{
@@ -25,6 +30,10 @@ function toView({ options, contentHash: _hash, ...question }: FullQuestion) {
 }
 
 export type QuestionView = ReturnType<typeof toView>;
+
+const resolvePending = () => ({
+  updateMany: { where: { resolvedAt: null }, data: { resolvedAt: new Date() } },
+});
 
 @Injectable()
 export class QuestionsService {
@@ -106,6 +115,7 @@ export class QuestionsService {
           externalId: externalId ?? current.externalId,
           contentHash: hash,
           version: { increment: 1 },
+          reports: resolvePending(),
           options: {
             deleteMany: {},
             create: this.optionRows(options, correctOptionIndex),
@@ -119,8 +129,42 @@ export class QuestionsService {
   async deactivate(id: string): Promise<void> {
     await this.prisma.question.update({
       where: { id },
-      data: { isActive: false },
+      data: { isActive: false, reports: resolvePending() },
     });
+  }
+
+  /** The question was fine, or was corrected in another way. */
+  async resolveReports(id: string): Promise<void> {
+    await this.prisma.question.update({
+      where: { id },
+      data: { reports: resolvePending() },
+    });
+  }
+
+  /** Again, it replaces the previous one. */
+  async report(userId: string, questionId: string, note: string | null) {
+    const question = await this.prisma.question.findUnique({
+      where: { id: questionId },
+      select: { id: true },
+    });
+    if (!question) throw AppError.notFound('La pregunta');
+    const report = { note, reportedAt: new Date(), resolvedAt: null };
+    await this.prisma.withUserLock(userId, (tx) =>
+      tx.questionReport.upsert({
+        where: { userId_questionId: { userId, questionId } },
+        create: { userId, questionId, ...report },
+        update: report,
+      }),
+    );
+  }
+
+  async withdrawReport(userId: string, questionId: string): Promise<void> {
+    await this.prisma.withUserLock(userId, (tx) =>
+      tx.questionReport.updateMany({
+        where: { userId, questionId, resolvedAt: null },
+        data: { resolvedAt: new Date() },
+      }),
+    );
   }
 
   /** Past tests keep their own copy of the question. */
@@ -149,6 +193,7 @@ export class QuestionsService {
       documentId: query.documentId,
       type: query.type,
       difficulty: query.difficulty,
+      ...(query.reported && { reports: { some: { resolvedAt: null } } }),
       ...(contains && {
         OR: [
           { statement: contains },

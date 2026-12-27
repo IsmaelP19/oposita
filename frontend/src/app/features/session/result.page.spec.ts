@@ -18,6 +18,7 @@ function question(position: number, isCorrect: boolean | null, seenBefore: boole
     leftBlank: isCorrect === null,
     seenBefore,
     bookmarked: false,
+    reported: false,
     correction: {
       isCorrect,
       correctIndex: 0,

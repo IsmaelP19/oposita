@@ -29,6 +29,25 @@ type FormData = Omit<QuestionData, 'tags'> & { tags: string };
   template: `
     @if (form(); as data) {
       <h2 class="text-xl">{{ questionId() ? 'Editar pregunta' : 'Nueva pregunta' }}</h2>
+      @if (reports().length > 0) {
+        <div class="notice mt-3 bg-warn-soft text-warn-ink">
+          <p class="font-semibold">Hay un aviso de que algo está mal en esta pregunta.</p>
+          @for (report of reports(); track $index) {
+            @if (report.note) {
+              <p class="mt-1 break-words">«{{ report.note }}»</p>
+            }
+          }
+          <p class="mt-1">Al guardar o eliminar la pregunta se da por revisado.</p>
+          <button
+            type="button"
+            class="btn btn-secondary btn-small mt-3"
+            [disabled]="busy()"
+            (click)="dismiss()"
+          >
+            Está bien: quitar el aviso
+          </button>
+        </div>
+      }
       <form #f="ngForm" class="card mt-3 space-y-5" (ngSubmit)="f.valid && save()">
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr_1fr]">
           <div>
@@ -290,6 +309,9 @@ export class QuestionFormPage {
       isActive: question.isActive,
     };
   });
+  protected readonly reports = computed(() =>
+    this.question.hasValue() ? this.question.value().reports : [],
+  );
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -328,6 +350,22 @@ export class QuestionFormPage {
       this.back();
     } catch (error) {
       this.error.set(toApiError(error).message);
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async dismiss(): Promise<void> {
+    this.busy.set(true);
+    try {
+      await firstValueFrom(
+        this.http.post(`/api/admin/questions/${this.questionId()}/resolve-reports`, {}),
+      );
+      this.store.resource.reload();
+      this.toast.info('Aviso quitado.');
+      this.back();
+    } catch (error) {
+      this.toast.error(toApiError(error).message);
     } finally {
       this.busy.set(false);
     }

@@ -4,6 +4,7 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -21,6 +22,7 @@ import {
   EXTERNAL_ID_PATTERN,
   TEXT_LIMITS,
 } from '../import/import-validation.js';
+import { MAX_REPORT_NOTE } from './reports.js';
 
 /** Of one request. Their ids fit easily in its body. */
 const MAX_DELETED = 50_000;
@@ -98,6 +100,14 @@ export class SaveQuestionDto {
   isActive: boolean;
 }
 
+export class ReportQuestionDto {
+  @IsOptional()
+  @TrimToNull()
+  @IsString()
+  @MaxLength(MAX_REPORT_NOTE)
+  note?: string | null;
+}
+
 export class DeleteQuestionsDto {
   @IsUUID()
   oppositionId: string;
@@ -135,4 +145,9 @@ export class ListQuestionsQuery extends PageQuery {
   @IsString()
   @MaxLength(200)
   search?: string;
+
+  /** Only those with a report to review. */
+  @IsOptional()
+  @IsIn(['true'])
+  reported?: 'true';
 }

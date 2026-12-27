@@ -141,3 +141,32 @@ it('opens every page of the menu on a phone', async () => {
   }
   expect(errors).toEqual([]);
 });
+
+it('reviews a question that was reported', async () => {
+  const prisma = app.get(PrismaService);
+  const { id: questionId } = await prisma.question.findFirstOrThrow({
+    orderBy: [{ topic: { number: 'asc' } }, { externalId: 'asc' }],
+  });
+  const { id: userId } = await prisma.user.findFirstOrThrow();
+  const note = 'La correcta es la B';
+  await prisma.questionReport.create({
+    data: { userId, questionId, note, reportedAt: new Date() },
+  });
+
+  await page.goto('/admin');
+  await page.getByText('1 aviso', { exact: true }).click();
+  await page.getByRole('link', { name: 'Revisar' }).click();
+  await page.getByText('Solo se muestran las que tienen un aviso').waitFor();
+  await expectToFit();
+  await page.getByText(`«${note}»`).click();
+  await heading('Editar pregunta').waitFor();
+  await page.getByText(`«${note}»`).waitFor();
+  await expectToFit();
+  await button('Está bien: quitar el aviso').click();
+  await heading('Preguntas').waitFor();
+  await page.getByText('Aviso quitado.').waitFor();
+  expect(
+    await prisma.questionReport.count({ where: { resolvedAt: null } }),
+  ).toBe(0);
+  expect(errors).toEqual([]);
+});

@@ -1,6 +1,12 @@
 import { AppError } from '../common/app-error.js';
 import { formatDay } from '../common/calendar.js';
-import type { SessionMode, SessionStatus } from '../common/domain.js';
+import type {
+  Difficulty,
+  QuestionType,
+  SessionMode,
+  SessionStatus,
+} from '../common/domain.js';
+import { MAX_REPORT_NOTE } from '../questions/reports.js';
 import {
   hasFixedLength,
   MAX_PRACTICE_QUESTIONS,
@@ -15,6 +21,7 @@ import {
 } from './database.js';
 import { LocalCopy } from './local-copy.js';
 import { LocalProgress, type LocalSettings } from './local-progress.js';
+import { LocalQuestions } from './local-questions.js';
 import { LocalSessions } from './local-sessions.js';
 import { LocalStats, type QuestionFilter } from './local-stats.js';
 
@@ -51,6 +58,8 @@ const STATUSES: readonly SessionStatus[] = [
   'COMPLETED',
   'ABANDONED',
 ];
+const TYPES: readonly QuestionType[] = ['THEORETICAL', 'PRACTICAL'];
+const DIFFICULTIES: readonly Difficulty[] = ['EASY', 'MEDIUM', 'HARD'];
 const FILTERS: readonly QuestionFilter[] = [
   'DUE',
   'FAILED',
@@ -66,6 +75,7 @@ export class LocalEngine {
   private readonly sessions: LocalSessions;
   private readonly progress: LocalProgress;
   private readonly copies: LocalCopy;
+  private readonly questions: LocalQuestions;
   private readonly routes: Route[];
   /** The last request, whatever its result. */
   private last: Promise<unknown>;
@@ -89,6 +99,7 @@ export class LocalEngine {
     this.sessions = new LocalSessions(db, this.progress);
     this.stats = new LocalStats(db, this.sessions, this.progress, settings);
     this.copies = new LocalCopy(db);
+    this.questions = new LocalQuestions(db);
     this.routes = this.buildRoutes();
     this.last = Promise.resolve();
   }
@@ -181,7 +192,7 @@ export class LocalEngine {
   }
 
   private buildRoutes(): Route[] {
-    const { stats, sessions, progress, copies } = this;
+    const { stats, sessions, progress, copies, questions } = this;
     const route = (
       method: string,
       path: string,
@@ -237,6 +248,28 @@ export class LocalEngine {
       ),
       route('DELETE', 'bookmarks/:id', ({ ids: [id] }) =>
         stats.setBookmark(id, false),
+      ),
+      // Only to read: the bank is edited on the Mac.
+      route('GET', 'admin/questions', ({ query }) =>
+        questions.list({
+          oppositionId: requireText(query.get('oppositionId'), 'oppositionId'),
+          topicId: query.get('topicId'),
+          type: optional(query.get('type'), (value) =>
+            oneOf(TYPES, value, 'type'),
+          ),
+          difficulty: optional(query.get('difficulty'), (value) =>
+            oneOf(DIFFICULTIES, value, 'difficulty'),
+          ),
+          search: (query.get('search') ?? '').trim(),
+          reported: query.get('reported') === 'true',
+          ...page(query),
+        }),
+      ),
+      route('PUT', 'questions/:id/report', ({ ids: [id], body }) =>
+        questions.report(id, readNote(body['note'])),
+      ),
+      route('DELETE', 'questions/:id/report', ({ ids: [id] }) =>
+        questions.withdrawReport(id),
       ),
       route('POST', 'sessions', async ({ body }) => {
         const request = readSessionRequest(body);
@@ -328,6 +361,12 @@ function optional<T>(value: string | null, read: (value: string) => T) {
 
 function requireText(value: unknown, field: string): string {
   return typeof value === 'string' && value !== '' ? value : invalid(field);
+}
+
+function readNote(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  const note = typeof value === 'string' ? value.trim() : invalid('note');
+  return note.length > MAX_REPORT_NOTE ? invalid('note') : note || null;
 }
 
 function oneOf<T extends string>(

@@ -12,6 +12,7 @@ const QUESTION = {
   options: ['a', 'b', 'c'],
   correctOptionIndex: 0,
   isActive: true,
+  reports: [],
 };
 const LIST = {
   items: [
@@ -25,7 +26,7 @@ const LIST = {
 const list = '/api/admin/questions?oppositionId=o1&page=1';
 
 describe('QuestionsPage', () => {
-  async function open() {
+  async function open(reportedCount = 0) {
     HTMLDialogElement.prototype.showModal = function () {
       this.setAttribute('open', '');
     };
@@ -38,7 +39,7 @@ describe('QuestionsPage', () => {
     const page = new PageHarness(QuestionsPage);
     TestBed.inject(OppositionStore).id.set('o1');
     await page.settle();
-    page.http.expectOne('/api/admin/oppositions/o1').flush({ id: 'o1', topics: [] });
+    page.http.expectOne('/api/admin/oppositions/o1').flush({ id: 'o1', topics: [], reportedCount });
     await page.respond(list, LIST);
     return page;
   }
@@ -55,6 +56,15 @@ describe('QuestionsPage', () => {
     await page.click('Eliminar');
     const { request } = page.http.expectOne('/api/admin/questions/delete');
     expect(request.body).toEqual({ oppositionId: 'o1', ids: ['q1'] });
+  });
+
+  it('leads to the questions with a report', async () => {
+    const page = await open(2);
+    expect(page.text).toContain('2 preguntas con un aviso');
+    const link = [...page.element.querySelectorAll('a')].find(
+      (item) => item.textContent.trim() === 'Revisar',
+    );
+    expect(link?.getAttribute('href')).toBe('/?avisos=1');
   });
 
   it('selects every page, and forgets it when the filters change', async () => {

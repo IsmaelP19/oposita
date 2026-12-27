@@ -10,10 +10,15 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { AdminOnly } from '../auth/auth.decorators.js';
+import {
+  AdminOnly,
+  CurrentUser,
+  type CurrentUserData,
+} from '../auth/auth.decorators.js';
 import {
   DeleteQuestionsDto,
   ListQuestionsQuery,
+  ReportQuestionDto,
   SaveQuestionDto,
 } from './questions.dto.js';
 import { QuestionsService } from './questions.service.js';
@@ -62,9 +67,40 @@ export class QuestionsController {
     return this.questions.deactivate(id);
   }
 
+  @Post(':id/resolve-reports')
+  @HttpCode(204)
+  resolveReports(@Param('id', ParseUUIDPipe) id: string) {
+    return this.questions.resolveReports(id);
+  }
+
   @Delete(':id')
   @HttpCode(204)
   delete(@Param('id', ParseUUIDPipe) id: string) {
     return this.questions.delete(id);
+  }
+}
+
+/** For whoever studies. It tells nothing about the question. */
+@Controller('questions/:id/report')
+export class QuestionReportsController {
+  constructor(private readonly questions: QuestionsService) {}
+
+  @Put()
+  @HttpCode(204)
+  async report(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() { note }: ReportQuestionDto,
+  ) {
+    await this.questions.report(user.id, id, note ?? null);
+  }
+
+  @Delete()
+  @HttpCode(204)
+  withdraw(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.questions.withdrawReport(user.id, id);
   }
 }

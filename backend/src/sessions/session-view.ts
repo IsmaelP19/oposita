@@ -97,6 +97,7 @@ export function toCorrection(question: SessionQuestion) {
 export function toSessionView(
   session: SessionRecord & { questions: SessionQuestion[] },
   bookmarkedIds: ReadonlySet<string>,
+  reportedIds: ReadonlySet<string>,
 ) {
   const immediateFeedback = hasImmediateFeedback(session.mode);
   const rules = session.examRules as ExamRules | null;
@@ -130,6 +131,8 @@ export function toSessionView(
         bookmarked:
           question.questionId !== null &&
           bookmarkedIds.has(question.questionId),
+        reported:
+          question.questionId !== null && reportedIds.has(question.questionId),
         correction: revealed ? toCorrection(question) : null,
       };
     }),

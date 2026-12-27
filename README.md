@@ -51,6 +51,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
   ChatGPT. Cada una conserva la cita literal y la página de la que sale.
 - **Cobertura:** qué puntos del temario aún no tienen preguntas.
 - **Retirar una pregunta mala** desde su explicación, o **eliminar varias** a la vez, sin perder los resultados anteriores.
+- **Avisos desde el iPhone:** allí consultas el banco y marcas lo que está mal; en el Mac lo corriges o lo quitas.
 
 ### La aplicación
 
@@ -240,7 +241,9 @@ El iPhone suma lo del Mac al abrirse. El Mac suma lo del iPhone con la tarea de 
 iPhone*.
 
 - Pasan los tests cerrados, los repasos, las favoritas y la fecha de examen. Un test a medias sigue donde lo empezaste.
-- Las preguntas van siempre del Mac al iPhone.
+- Las preguntas van siempre del Mac al iPhone, donde se consultan en *Ajustes → Banco de preguntas*.
+- Al pulsar «Está mal» en el iPhone, el aviso pasa al Mac: *Banco de preguntas → oposición → Preguntas → Revisar*. Al
+  corregir, retirar o eliminar la pregunta, o quitar el aviso, se cierra en los dos.
 - **Borrar tu progreso en uno lo borra también en el otro.**
 - Restaurar una copia no quita lo que tenga el otro dispositivo: volverá al combinar.
 - Antes de cambiar nada se guarda lo que había: en el Mac, en `backups/merges/`; en el iPhone, en la carpeta de iCloud.

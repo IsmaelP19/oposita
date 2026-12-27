@@ -12,7 +12,7 @@ export class PageHarness<T> {
   readonly navigate: ReturnType<typeof vi.spyOn>;
   private readonly fixture: ComponentFixture<T>;
 
-  constructor(page: Type<T>, inputs: Record<string, unknown> = {}) {
+  constructor(page: Type<T>, inputs: Record<string, unknown> = {}, isAdmin = true) {
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
@@ -20,7 +20,7 @@ export class PageHarness<T> {
         provideRouter([]),
         {
           provide: AuthService,
-          useValue: { oppositionId: signal('o1'), isAdmin: signal(true), user: signal(null) },
+          useValue: { oppositionId: signal('o1'), isAdmin: signal(isAdmin), user: signal(null) },
         },
       ],
     });

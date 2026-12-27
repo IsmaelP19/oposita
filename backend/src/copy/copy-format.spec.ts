@@ -66,6 +66,7 @@ function valid(): Copy {
         examDateRemovedAt: null,
         reset: null,
         removedBookmarks: [],
+        reports: [],
       },
     ],
   };

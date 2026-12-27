@@ -65,6 +65,7 @@ model User {
   examDates          ExamDate[]
   progressStates     ProgressState[]
   removedBookmarks   RemovedBookmark[]
+  questionReports    QuestionReport[]
 }
 
 /// Login session. Only the SHA-256 of the cookie token is stored.
@@ -247,6 +248,7 @@ model Question {
   progress         UserQuestionProgress[]
   bookmarks        Bookmark[]
   removedBookmarks RemovedBookmark[]
+  reports          QuestionReport[]
 
   @@unique([oppositionId, externalId])
   @@index([oppositionId, contentHash])
@@ -410,6 +412,21 @@ model RemovedBookmark {
   questionId String   @db.Uuid
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   removedAt  DateTime @db.Timestamptz(3)
+
+  @@id([userId, questionId])
+  @@index([questionId])
+}
+
+/// A question that the user found wrong. Kept once resolved, so that the iPhone knows.
+model QuestionReport {
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String    @db.Uuid
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  note       String?
+  reportedAt DateTime  @db.Timestamptz(3)
+  /// Withdrawn by the user, or reviewed by an administrator.
+  resolvedAt DateTime? @db.Timestamptz(3)
 
   @@id([userId, questionId])
   @@index([questionId])

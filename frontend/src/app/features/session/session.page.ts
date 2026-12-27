@@ -173,7 +173,12 @@ const isNew = (question: SessionQuestion) => isOpen(question) && !question.leftB
                   >
                     {{ correction.isCorrect ? 'Correcta' : 'Incorrecta' }}
                   </h3>
-                  <app-explanation [correction]="correction" [questionId]="question.questionId" />
+                  <app-explanation
+                    [correction]="correction"
+                    [questionId]="question.questionId"
+                    [reported]="question.reported"
+                    (reportedChange)="patch(question.id, { reported: $event })"
+                  />
                 </section>
               }
             </div>
@@ -640,7 +645,7 @@ export class SessionPage {
     );
   }
 
-  private patch(questionId: string, changes: Partial<SessionQuestion>): void {
+  protected patch(questionId: string, changes: Partial<SessionQuestion>): void {
     this.resource.update(
       (session) =>
         session && {

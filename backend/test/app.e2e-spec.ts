@@ -1134,6 +1134,13 @@ describe('study material and generated questions', () => {
       where: { documentId },
     });
     await student.post(`/api/admin/questions/${id}/deactivate`).expect(403);
+    await student
+      .post(`/api/admin/questions/${id}/resolve-reports`)
+      .expect(403);
+    await student.put(`/api/questions/${id}/report`).send({}).expect(204);
+    expect(
+      await prisma.questionReport.count({ where: { questionId: id } }),
+    ).toBe(1);
     await admin.post(`/api/admin/questions/${id}/deactivate`).expect(204);
     expect((await material()).documents[0].questionCount).toBe(0);
   });

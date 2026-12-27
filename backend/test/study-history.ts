@@ -160,6 +160,7 @@ export function withHistory(copy: Copy, seed: number): Copy {
         examDateRemovedAt: null,
         reset: null,
         removedBookmarks: [],
+        reports: [],
         examDate: {
           examOn: formatDay(addDays(today, 40)),
           isEstimated: true,

@@ -249,9 +249,13 @@ export class LocalSessions {
 
   private async view(session: StoredSession): Promise<SessionView> {
     const bookmarks = await this.db.run('SELECT questionId FROM bookmark');
+    const reports = await this.db.run(
+      'SELECT questionId FROM questionReport WHERE resolvedAt IS NULL',
+    );
     return toSessionView(
       session,
       new Set(bookmarks.map(({ questionId }) => String(questionId))),
+      new Set(reports.map(({ questionId }) => String(questionId))),
     );
   }
 

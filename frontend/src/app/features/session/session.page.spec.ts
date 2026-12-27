@@ -23,6 +23,7 @@ function question(position: number): SessionQuestion {
     seenBefore: false,
     leftBlank: false,
     bookmarked: false,
+    reported: false,
     correction: null,
   };
 }

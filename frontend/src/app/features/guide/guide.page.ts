@@ -125,6 +125,10 @@ interface Place {
               <strong>Retirar una que está mal:</strong> al ver su explicación, pulsa «Está mal:
               quitar del banco». Deja de salir, pero se puede recuperar.
             </li>
+            <li>
+              <strong>Revisar los avisos del iPhone:</strong> en «Preguntas», pulsa «Revisar».
+              Corrige la pregunta, elimínala o quita el aviso si está bien.
+            </li>
           </ul>
         </section>
       }
@@ -140,7 +144,16 @@ interface Place {
             </li>
             <li>Un test a medias sigue donde lo empezaste. Cuando lo cierres, pasará al otro.</li>
             <li>Si borras tu progreso en uno, también se borrará en el otro.</li>
-            <li>Las preguntas se añaden y se corrigen en el Mac, y llegan aquí al combinar.</li>
+            <li>
+              Puedes consultar todas las preguntas en
+              <a routerLink="/banco" class="font-semibold text-brand-ink underline"
+                >Banco de preguntas</a
+              >. Se añaden y se corrigen en el Mac, y llegan aquí al combinar.
+            </li>
+            <li>
+              Si ves una pregunta con un error, pulsa «Está mal» debajo de su explicación. El aviso
+              aparecerá en el Mac para que la corrijas o la quites.
+            </li>
           </ul>
         </section>
       }

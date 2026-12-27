@@ -19,14 +19,23 @@ import { ToastService } from '../../core/toast.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { Pager } from '../../shared/pager';
+import { NO_FILTERS, QuestionFilters } from '../../shared/question-filters';
 import { Empty, LoadError, Loading } from '../../shared/states';
 import { OppositionStore } from './opposition.store';
 
-const SEARCH_DELAY_MS = 300;
-
 @Component({
   selector: 'app-questions-page',
-  imports: [ConfirmDialog, Empty, Icon, LoadError, Loading, NgTemplateOutlet, Pager, RouterLink],
+  imports: [
+    ConfirmDialog,
+    Empty,
+    Icon,
+    LoadError,
+    Loading,
+    NgTemplateOutlet,
+    Pager,
+    QuestionFilters,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex items-center justify-between gap-3">
@@ -35,53 +44,37 @@ const SEARCH_DELAY_MS = 300;
         <app-icon name="plus" /> Añadir pregunta
       </a>
     </div>
-    <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-[3fr_3fr_2fr_2fr]">
-      <input
-        type="search"
-        class="field"
-        placeholder="Buscar por texto, ID o etiqueta"
-        aria-label="Buscar preguntas"
-        (input)="searchFor($any($event.target).value)"
-      />
-      <select
-        class="field"
-        aria-label="Tema"
-        [value]="topicId()"
-        (change)="topicId.set($any($event.target).value); page.set(1)"
-      >
-        <option value="">Todos los temas</option>
-        @for (topic of store.opposition()?.topics; track topic.id) {
-          <option [value]="topic.id" [selected]="topic.id === topicId()">
-            {{ topic.number }}. {{ topic.title }}
-          </option>
-        }
-      </select>
-      <select
-        class="field"
-        aria-label="Tipo"
-        (change)="type.set($any($event.target).value); page.set(1)"
-      >
-        <option value="">Todos los tipos</option>
-        <option value="THEORETICAL">Teóricas</option>
-        <option value="PRACTICAL">Prácticas</option>
-      </select>
-      <select
-        class="field"
-        aria-label="Dificultad"
-        (change)="difficulty.set($any($event.target).value); page.set(1)"
-      >
-        <option value="">Toda dificultad</option>
-        <option value="EASY">Fácil</option>
-        <option value="MEDIUM">Media</option>
-        <option value="HARD">Difícil</option>
-      </select>
-    </div>
+    <app-question-filters
+      class="mt-3"
+      placeholder="Buscar por texto, ID o etiqueta"
+      [topics]="store.opposition()?.topics ?? []"
+      [(filters)]="choices"
+    />
 
     @if (documento()) {
       <p class="notice mt-3 flex flex-wrap items-center gap-x-4 bg-raised">
         Solo se muestran las generadas a partir de un archivo.
         <a class="inline-flex min-h-11 items-center font-semibold text-brand-ink" routerLink="."
           >Ver todas</a
+        >
+      </p>
+    }
+
+    @if (avisos()) {
+      <p class="notice mt-3 flex flex-wrap items-center gap-x-4 bg-raised">
+        Solo se muestran las que tienen un aviso sin revisar.
+        <a class="inline-flex min-h-11 items-center font-semibold text-brand-ink" routerLink="."
+          >Ver todas</a
+        >
+      </p>
+    } @else if (store.opposition()?.reportedCount; as reported) {
+      <p class="notice mt-3 flex flex-wrap items-center gap-x-4 bg-warn-soft text-warn-ink">
+        {{ count(reported) }} con un aviso de que algo está mal.
+        <a
+          class="inline-flex min-h-11 items-center font-semibold underline"
+          routerLink="."
+          [queryParams]="{ avisos: 1 }"
+          >Revisar</a
         >
       </p>
     }
@@ -192,12 +185,20 @@ const SEARCH_DELAY_MS = 300;
         @if (!question.isActive) {
           <span class="tag tag-warn">Desactivada</span>
         }
+        @if (question.reports.length > 0) {
+          <span class="tag tag-warn">Con aviso</span>
+        }
       </span>
       <span class="mt-1.5 line-clamp-2 font-medium break-words">{{ question.statement }}</span>
       <span class="mt-0.5 line-clamp-1 text-sm text-muted">
         {{ letter(question.correctOptionIndex) }}.
         {{ question.options[question.correctOptionIndex] }}
       </span>
+      @for (report of question.reports; track $index) {
+        @if (report.note) {
+          <span class="mt-0.5 block text-sm break-words text-warn-ink">«{{ report.note }}»</span>
+        }
+      }
     </ng-template>
 
     <app-confirm-dialog
@@ -221,34 +222,33 @@ export class QuestionsPage {
   readonly tema = input<string>();
   /** Query parameter: study material the questions come from. */
   readonly documento = input<string>();
+  /** Query parameter: only those with a report. */
+  readonly avisos = input<string>();
 
   protected readonly types = TYPE_LABELS;
   protected readonly difficulties = DIFFICULTY_LABELS;
   protected readonly letter = optionLetter;
   /** Templates lose the type of what they receive. */
   protected readonly typed = (question: AdminQuestion) => question;
-  protected readonly topicId = linkedSignal(() => this.tema() ?? '');
-  protected readonly type = signal('');
-  protected readonly difficulty = signal('');
-  private readonly search = signal('');
-  protected readonly page = signal(1);
-  private searchTimer: ReturnType<typeof setTimeout> | undefined;
+  protected readonly choices = linkedSignal(() => ({
+    ...NO_FILTERS,
+    topicId: this.tema() ?? '',
+  }));
 
   private readonly filters = computed(() => {
     const oppositionId = this.store.id();
     if (!oppositionId) return undefined;
     const filters = {
-      topicId: this.topicId(),
+      ...this.choices(),
       documentId: this.documento(),
-      type: this.type(),
-      difficulty: this.difficulty(),
-      search: this.search(),
+      reported: this.avisos() && 'true',
     };
     return {
       oppositionId,
       ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
     } as Record<string, string>;
   });
+  protected readonly page = linkedSignal({ source: this.filters, computation: () => 1 });
   protected readonly questions = httpResource<Page<AdminQuestion>>(() => {
     const filters = this.filters();
     return filters && { url: '/api/admin/questions', params: { ...filters, page: this.page() } };
@@ -307,14 +307,6 @@ export class QuestionsPage {
     } finally {
       this.busy.set(false);
     }
-  }
-
-  protected searchFor(text: string): void {
-    clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => {
-      this.search.set(text.trim());
-      this.page.set(1);
-    }, SEARCH_DELAY_MS);
   }
 
   protected count(total: number): string {

@@ -68,9 +68,9 @@ import { CopySection } from './copy-section';
         }
       </section>
 
-      @if (auth.isAdmin()) {
+      @if (auth.isAdmin() || !platform.web) {
         <a
-          routerLink="/admin"
+          [routerLink]="auth.isAdmin() ? '/admin' : '/banco'"
           class="card mt-3 flex items-center gap-3 font-semibold transition-colors hover:bg-raised"
         >
           <app-icon name="admin" class="text-brand-ink" />

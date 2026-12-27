@@ -1,11 +1,13 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth.service';
 import type { Correction } from '../../core/models';
+import { ReportQuestion } from './report-question';
 import { RetireQuestion } from './retire-question';
 
 @Component({
   selector: 'app-explanation',
-  imports: [RetireQuestion, RouterLink],
+  imports: [ReportQuestion, RetireQuestion, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let data = correction();
@@ -55,13 +57,20 @@ import { RetireQuestion } from './retire-question';
       </dl>
     }
     @if (questionId(); as id) {
-      <app-retire-question [questionId]="id" />
+      @if (auth.isAdmin()) {
+        <app-retire-question [questionId]="id" />
+      } @else {
+        <app-report-question [questionId]="id" [(reported)]="reported" />
+      }
     }
   `,
   host: { class: 'block' },
 })
 export class Explanation {
+  protected readonly auth = inject(AuthService);
+
   readonly correction = input.required<Correction>();
   /** Null when the question is no longer in the bank. */
   readonly questionId = input.required<string | null>();
+  readonly reported = model(false);
 }

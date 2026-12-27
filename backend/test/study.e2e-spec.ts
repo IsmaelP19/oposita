@@ -482,6 +482,80 @@ describe.each([
     await study.fails('PUT', `/api/bookmarks/${randomUUID()}`, 404);
   });
 
+  it('lists the bank, and notes which questions are wrong', async () => {
+    const list = (filters: string) =>
+      study.ok(
+        'GET',
+        `/api/admin/questions?oppositionId=${study.oppositionId}${filters}`,
+      );
+    const [opposition] = (await study.ok('GET', '/api/copy')).bank;
+    const all = await list('&pageSize=5&page=2');
+    expect(all).toMatchObject({
+      total: opposition.questions.length,
+      page: 2,
+      pageSize: 5,
+    });
+    expect(all.items).toHaveLength(5);
+    const [question] = all.items;
+    const copied = opposition.questions.find(
+      ({ id }: { id: string }) => id === question.id,
+    );
+    expect(question).toMatchObject({
+      statement: copied.statement,
+      options: copied.options,
+      correctOptionIndex: copied.correctOptionIndex,
+      topic: { id: copied.topicId },
+      reports: [],
+    });
+    const count = (match: (item: typeof copied) => boolean) =>
+      opposition.questions.filter(match).length;
+    expect((await list(`&topicId=${copied.topicId}`)).total).toBe(
+      count(({ topicId }) => topicId === copied.topicId),
+    );
+    expect((await list('&type=PRACTICAL&difficulty=HARD')).total).toBe(
+      count((q) => q.type === 'PRACTICAL' && q.difficulty === 'HARD'),
+    );
+    const text = encodeURIComponent(copied.statement.toUpperCase());
+    expect((await list(`&search=${text}`)).items).toMatchObject([
+      { id: question.id },
+    ]);
+    expect((await list('&search=no-existe-nada-asi')).items).toEqual([]);
+    await study.fails(
+      'GET',
+      `/api/admin/questions?oppositionId=${study.oppositionId}&type=OTHER`,
+      400,
+    );
+
+    const path = `/api/questions/${question.id}/report`;
+    await study.ok('PUT', path, { note: '  Es la B ' });
+    expect(await list('&reported=true')).toMatchObject({
+      total: 1,
+      items: [{ id: question.id, reports: [{ note: 'Es la B' }] }],
+    });
+    await study.ok('PUT', path, {});
+    expect((await list('&reported=true')).items[0].reports).toMatchObject([
+      { note: null },
+    ]);
+    await study.ok('DELETE', path);
+    expect((await list('&reported=true')).items).toEqual([]);
+    await study.fails('PUT', path, 400, { note: 'x'.repeat(501) });
+    await study.fails('PUT', `/api/questions/${randomUUID()}/report`, 404, {});
+  });
+
+  it('says in a test which questions were reported', async () => {
+    const test = await study.start({ mode: 'RANDOM', questionCount: 2 });
+    const reported = async () =>
+      (
+        (await study.ok('GET', `/api/sessions/${test.id}`)) as SessionView
+      ).questions.map((question) => question.reported);
+    expect(await reported()).toEqual([false, false]);
+    const path = `/api/questions/${test.questions[1].questionId}/report`;
+    await study.ok('PUT', path, {});
+    expect(await reported()).toEqual([false, true]);
+    await study.ok('DELETE', path);
+    expect(await reported()).toEqual([false, false]);
+  });
+
   it('discards a test, and starts from zero without losing choices', async () => {
     const test = await study.start({ mode: 'RANDOM', questionCount: 2 });
     await study.answer(test, 0, 0);
@@ -712,6 +786,62 @@ describe('merging the server and the iPhone', () => {
     await agree();
     expect((await finished(second)).sessions).toHaveLength(1);
     expect((await second.progress()).reviews).toHaveLength(8);
+  });
+
+  it('reviews on the server what was reported on the iPhone', async () => {
+    await startEqual(bank);
+    const [fixed, fine, retired, deleted] = bank.bank[0].questions;
+    for (const { id } of [fixed, fine, retired, deleted]) {
+      await phone.ok('PUT', `/api/questions/${id}/report`, { note: 'Mal' });
+    }
+    expect(await merge(server, phone)).toEqual({ changed: true, tests: 0 });
+    const reportedCount = async () => {
+      const id = server.oppositionId;
+      const detail = await server.ok('GET', `/api/admin/oppositions/${id}`);
+      const list = await server.ok('GET', '/api/admin/oppositions');
+      expect(list[0].reportedCount).toBe(detail.reportedCount);
+      return detail.reportedCount;
+    };
+    expect(await reportedCount()).toBe(4);
+
+    const path = '/api/admin/questions';
+    const {
+      topicId,
+      type,
+      difficulty,
+      options,
+      correctOptionIndex,
+      tags,
+      shuffleOptions,
+    } = fixed;
+    await server.ok('PUT', `${path}/${fixed.id}`, {
+      topicId,
+      type,
+      difficulty,
+      options,
+      correctOptionIndex,
+      tags,
+      shuffleOptions,
+      isActive: true,
+      statement: 'Enunciado corregido',
+    });
+    await server.ok('POST', `${path}/${fine.id}/resolve-reports`);
+    await server.ok('POST', `${path}/${retired.id}/deactivate`);
+    await server.ok('DELETE', `${path}/${deleted.id}`);
+    expect(await reportedCount()).toBe(0);
+
+    // The old reports of the iPhone do not come back.
+    expect(await merge(server, phone)).toMatchObject({ changed: false });
+    await merge(phone, server);
+    await agree();
+    const { items } = await phone.ok(
+      'GET',
+      `${path}?oppositionId=${phone.oppositionId}&reported=true`,
+    );
+    expect(items).toEqual([]);
+    expect((await copyOf(phone)).bank[0].questions).toHaveLength(
+      bank.bank[0].questions.length - 1,
+    );
   });
 
   it('merges a bank whose questions have other identifiers', async () => {

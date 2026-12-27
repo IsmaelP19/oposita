@@ -182,6 +182,10 @@ export class LocalCopy {
         ),
       ),
       insert(
+        'questionReport',
+        progress.flatMap(({ reports }) => reports.filter(inBank)),
+      ),
+      insert(
         'progressState',
         progress.map(({ oppositionId, reset, examDateRemovedAt }) => ({
           oppositionId,
@@ -271,6 +275,10 @@ export class LocalCopy {
       `SELECT b.* FROM removedBookmark b JOIN question q ON q.id = b.questionId
        WHERE q.oppositionId = ? ORDER BY b.questionId`,
     );
+    const reports = await rows(
+      `SELECT r.* FROM questionReport r JOIN question q ON q.id = r.questionId
+       WHERE q.oppositionId = ? ORDER BY r.questionId`,
+    );
     const [state] = await rows(
       'SELECT * FROM progressState WHERE oppositionId = ?',
     );
@@ -312,6 +320,7 @@ export class LocalCopy {
       bookmarks: bookmarks as unknown as CopiedProgress['bookmarks'],
       removedBookmarks:
         removedBookmarks as unknown as CopiedProgress['removedBookmarks'],
+      reports: reports as unknown as CopiedProgress['reports'],
       reviews: reviews as unknown as CopiedProgress['reviews'],
       sessions: sessions.map(({ oppositionId: _, ...session }) => ({
         ...decode<Omit<CopiedSession, 'questions'>>(session, {
@@ -332,12 +341,19 @@ function emptyProgress(oppositionId: string): CopiedProgress {
     reset: null,
     bookmarks: [],
     removedBookmarks: [],
+    reports: [],
     reviews: [],
     sessions: [],
   };
 }
 
 function isEmpty(progress: CopiedProgress): boolean {
-  const { sessions, reviews, bookmarks, examDate } = progress;
-  return !sessions.length && !reviews.length && !bookmarks.length && !examDate;
+  const { sessions, reviews, bookmarks, reports, examDate } = progress;
+  return (
+    !sessions.length &&
+    !reviews.length &&
+    !bookmarks.length &&
+    !reports.length &&
+    !examDate
+  );
 }

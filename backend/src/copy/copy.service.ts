@@ -232,6 +232,10 @@ export class CopyService {
         where,
         orderBy: { questionId: 'asc' },
       });
+      const reports = await db.questionReport.findMany({
+        where,
+        orderBy: { questionId: 'asc' },
+      });
       const reviews = await db.userQuestionProgress.findMany({
         where,
         orderBy: { questionId: 'asc' },
@@ -266,6 +270,12 @@ export class CopyService {
         removedBookmarks: removed.map(({ questionId, removedAt }) => ({
           questionId,
           removedAt: removedAt.toISOString(),
+        })),
+        reports: reports.map((report) => ({
+          questionId: report.questionId,
+          note: report.note,
+          reportedAt: report.reportedAt.toISOString(),
+          resolvedAt: report.resolvedAt?.toISOString() ?? null,
         })),
         reviews: reviews.map((review) => ({
           questionId: review.questionId,
@@ -457,6 +467,7 @@ export class CopyService {
     await tx.userQuestionProgress.deleteMany({ where });
     await tx.bookmark.deleteMany({ where });
     await tx.removedBookmark.deleteMany({ where });
+    await tx.questionReport.deleteMany({ where });
 
     // A question that is not in the file cannot be reviewed.
     const known = <T extends { questionId: string }>(items: readonly T[]) =>
@@ -467,6 +478,7 @@ export class CopyService {
     await this.insertByQuestion(tx, userId, {
       bookmarks: known(copied.bookmarks),
       removedBookmarks: known(copied.removedBookmarks),
+      reports: known(copied.reports),
       reviews: known(copied.reviews),
     });
     await this.saveChoices(tx, userId, {
@@ -505,6 +517,7 @@ export class CopyService {
     const key = ({ questionId }: { questionId: string }) => questionId;
     const reviews = changes(before.reviews, after.reviews, key);
     const bookmarks = changes(before.bookmarks, after.bookmarks, key);
+    const reports = changes(before.reports, after.reports, key);
     const removedBookmarks = changes(
       before.removedBookmarks,
       after.removedBookmarks,
@@ -516,9 +529,11 @@ export class CopyService {
     await tx.userQuestionProgress.deleteMany(of(reviews.removed));
     await tx.bookmark.deleteMany(of(bookmarks.removed));
     await tx.removedBookmark.deleteMany(of(removedBookmarks.removed));
+    await tx.questionReport.deleteMany(of(reports.removed));
     await this.insertByQuestion(tx, userId, {
       bookmarks: bookmarks.added,
       removedBookmarks: removedBookmarks.added,
+      reports: reports.added,
       reviews: reviews.added,
     });
     await this.saveChoices(tx, userId, after);
@@ -530,14 +545,21 @@ export class CopyService {
     {
       bookmarks,
       removedBookmarks,
+      reports,
       reviews,
-    }: Pick<CopiedProgress, 'bookmarks' | 'removedBookmarks' | 'reviews'>,
+    }: Pick<
+      CopiedProgress,
+      'bookmarks' | 'removedBookmarks' | 'reports' | 'reviews'
+    >,
   ): Promise<void> {
     const mine = <T>(items: readonly T[]) =>
       items.map((item) => ({ ...item, userId }));
     await insert(mine(bookmarks), (data) => tx.bookmark.createMany({ data }));
     await insert(mine(removedBookmarks), (data) =>
       tx.removedBookmark.createMany({ data }),
+    );
+    await insert(mine(reports), (data) =>
+      tx.questionReport.createMany({ data }),
     );
     await insert(
       mine(reviews).map((review) => ({

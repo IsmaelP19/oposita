@@ -10,6 +10,10 @@ export const platform = {
       loadComponent: () => import('./start.page').then((m) => m.StartPage),
     },
     {
+      path: 'banco',
+      loadChildren: () => import('./bank.routes').then((m) => m.bankRoutes),
+    },
+    {
       path: 'sin-conexion',
       title: 'Error',
       loadComponent: () => import('./broken.page').then((m) => m.BrokenPage),

@@ -34,6 +34,9 @@ import { Empty, LoadError, Loading } from '../../shared/states';
                   <span class="mt-1 flex flex-wrap gap-1.5">
                     <span class="tag">{{ topics(item) }}</span>
                     <span class="tag">{{ questions(item) }}</span>
+                    @if (item.reportedCount > 0) {
+                      <span class="tag tag-warn">{{ reports(item) }}</span>
+                    }
                     @if (!item.isPublished) {
                       <span class="tag tag-warn">Oculta</span>
                     }
@@ -67,6 +70,10 @@ export class OppositionsPage {
 
   protected topics(item: AdminOpposition): string {
     return plural(item.topicCount, 'tema', 'temas');
+  }
+
+  protected reports(item: AdminOpposition): string {
+    return plural(item.reportedCount, 'aviso', 'avisos');
   }
 
   protected questions(item: AdminOpposition): string {

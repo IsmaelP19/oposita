@@ -242,18 +242,22 @@ export class SessionsService {
     userId: string,
     session: SessionWithQuestions,
   ): Promise<SessionView> {
+    const mine = {
+      userId,
+      questionId: { in: session.questions.flatMap((q) => q.questionId ?? []) },
+    };
     const bookmarks = await this.prisma.bookmark.findMany({
-      where: {
-        userId,
-        questionId: {
-          in: session.questions.flatMap((q) => q.questionId ?? []),
-        },
-      },
+      where: mine,
+      select: { questionId: true },
+    });
+    const reports = await this.prisma.questionReport.findMany({
+      where: { ...mine, resolvedAt: null },
       select: { questionId: true },
     });
     return toSessionView(
       session,
       new Set(bookmarks.map((bookmark) => bookmark.questionId)),
+      new Set(reports.map((report) => report.questionId)),
     );
   }
 }

@@ -38,6 +38,9 @@ if you touched the API.
   edited once they are published either.
 - **Removing is also a change.** What the user removes from their progress has to be noted, or it comes back when the Mac
   and the iPhone are merged. A new field of the progress goes in `copy-format.ts`, both engines and `copy/merge.ts`.
+- **The bank only changes on the Mac.** The iPhone reads it (`frontend/src/mobile/bank.page.ts`) and sends reports of
+  wrong questions with the progress. Saving, retiring or dismissing the question resolves its reports; they are kept as
+  resolved, so that the iPhone does not send them again.
 - **Do not trust the model.** Generated questions enter the bank only through `reviewQuestions` in
   `backend/src/generation/review.ts`. No API keys: the generator uses the subscription of the computer.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.

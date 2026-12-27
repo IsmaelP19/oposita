@@ -10,6 +10,7 @@ import { hasImmediateFeedback, isSkipped } from '../sessions/session-view.js';
 import type {
   CopiedOpposition,
   CopiedProgress,
+  CopiedReport,
   CopiedSession,
   Copy,
 } from './copy-format.js';
@@ -62,6 +63,7 @@ export function mergeProgress(
     ...exam,
     reset,
     ...mergeBookmarks(mine, theirs),
+    reports: mergeReports(mine, theirs),
     reviews: mergeReviews(
       [mine, theirs],
       [...sessions.values()],
@@ -139,6 +141,7 @@ export function linkProgress(
     reviews: linked(progress.reviews),
     bookmarks: linked(progress.bookmarks),
     removedBookmarks: linked(progress.removedBookmarks),
+    reports: linked(progress.reports),
     sessions: progress.sessions.map((session) => ({
       ...session,
       questions: session.questions.map((asked) => ({
@@ -412,6 +415,23 @@ function mergeBookmarks(
   };
 }
 
+/** The last change of each one: reported, reported again or resolved. */
+function mergeReports(a: CopiedProgress, b: CopiedProgress): CopiedReport[] {
+  const order = ({ note, reportedAt, resolvedAt }: CopiedReport) => [
+    maximum([reportedAt, resolvedAt ?? '']),
+    resolvedAt ?? '',
+    note ?? '',
+  ];
+  const reports = new Map<string, CopiedReport>();
+  for (const report of [...a.reports, ...b.reports]) {
+    const known = reports.get(report.questionId);
+    if (!known || compare(order(report), order(known)) > 0) {
+      reports.set(report.questionId, report);
+    }
+  }
+  return [...reports.values()];
+}
+
 /** Always the same order, and the same fields first. */
 function tidy(progress: CopiedProgress): CopiedProgress {
   const sorted = <T extends { questionId: string }>(items: readonly T[]) =>
@@ -423,6 +443,7 @@ function tidy(progress: CopiedProgress): CopiedProgress {
     reset: progress.reset,
     bookmarks: sorted(progress.bookmarks),
     removedBookmarks: sorted(progress.removedBookmarks),
+    reports: sorted(progress.reports),
     reviews: sorted(progress.reviews),
     sessions: [...progress.sessions].sort((a, b) =>
       compare([sessionKey(a)], [sessionKey(b)]),

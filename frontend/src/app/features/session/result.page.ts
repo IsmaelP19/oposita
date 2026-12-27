@@ -220,6 +220,8 @@ const RING_LENGTH = 2 * Math.PI * 52;
                       class="mt-4 rounded-xl bg-raised p-4"
                       [correction]="correction"
                       [questionId]="question.questionId"
+                      [reported]="question.reported"
+                      (reportedChange)="patch(question.id, { reported: $event })"
                     />
                   }
                 </div>
@@ -368,14 +370,17 @@ export class ResultPage {
 
   protected async toggleBookmark(question: SessionQuestion): Promise<void> {
     if (!question.questionId) return;
-    const bookmarked = await this.study.toggleBookmark(question.questionId, question.bookmarked);
+    this.patch(question.id, {
+      bookmarked: await this.study.toggleBookmark(question.questionId, question.bookmarked),
+    });
+  }
+
+  protected patch(id: string, changes: Partial<SessionQuestion>): void {
     this.resource.update(
       (session) =>
         session && {
           ...session,
-          questions: session.questions.map((q) =>
-            q.id === question.id ? { ...q, bookmarked } : q,
-          ),
+          questions: session.questions.map((q) => (q.id === id ? { ...q, ...changes } : q)),
         },
     );
   }

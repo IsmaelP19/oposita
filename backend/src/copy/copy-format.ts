@@ -68,6 +68,13 @@ const nullable =
   (value, path) =>
     value === null ? null : inner(value, path);
 
+export interface CopiedReport {
+  questionId: string;
+  note: string | null;
+  reportedAt: string;
+  resolvedAt: string | null;
+}
+
 /** For what older copies do not have. */
 const missing =
   <T>(fallback: T, inner: Check<T>): Check<T> =>
@@ -250,6 +257,18 @@ const progress = object({
     [],
     list(object({ questionId: id, removedAt: instant })),
   ),
+  /** Questions that the user found wrong. Kept once resolved. */
+  reports: missing<CopiedReport[]>(
+    [],
+    list(
+      object({
+        questionId: id,
+        note: nullable(text),
+        reportedAt: instant,
+        resolvedAt: nullable(instant),
+      }),
+    ),
+  ),
   reviews: list(
     object({
       questionId: id,
@@ -326,6 +345,7 @@ function checkReferences({ bank, progress: progresses }: Copy): void {
       `${path}.bookmarks`,
       (mark) => mark.questionId,
     );
+    unique(item.reports, `${path}.reports`, (report) => report.questionId);
     item.sessions.forEach(({ questions }, position) => {
       const at = `${path}.sessions[${position}].questions`;
       unique(questions, at, (asked) => asked.id);
