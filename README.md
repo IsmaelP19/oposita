@@ -1,10 +1,12 @@
+<img src="frontend/public/icons/icon-192.png" alt="Logo de Oposita: un libro abierto dentro de un anillo de progreso" width="96">
+
 # Oposita
 
-Aplicación web (PWA) para preparar los exámenes tipo test de las oposiciones. Al abrirla te dice qué estudiar hoy: las
+Aplicación para preparar los exámenes tipo test de las oposiciones, en el ordenador y en el iPhone. Al abrirla te dice qué estudiar hoy: las
 preguntas que toca repasar, un tema para leer y practicar, y un simulacro cada semana.
 
 Funciona en tu propio ordenador con Docker, sin cuentas ni claves API. Tus respuestas se quedan en él; la copia diaria en
-iCloud Drive es opcional.
+iCloud Drive es opcional. La [aplicación para iPhone](#en-el-iphone) funciona sin conexión y suma sus avances a los del Mac.
 
 | Hoy | Pregunta | Tema | Progreso |
 | --- | --- | --- | --- |
@@ -51,7 +53,25 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
   ChatGPT. Cada una conserva la cita literal y la página de la que sale.
 - **Cobertura:** qué puntos del temario aún no tienen preguntas.
 - **Retirar una pregunta mala** desde su explicación, o **eliminar varias** a la vez, sin perder los resultados anteriores.
-- **Avisos desde el iPhone:** allí consultas el banco y marcas lo que está mal; en el Mac lo corriges o lo quitas.
+- **Avisos de preguntas que están mal:** los envías desde el iPhone y aquí los revisas, para corregir la pregunta, quitarla
+  o descartar el aviso.
+
+### En el iPhone
+
+| Banco de preguntas | Aviso de una pregunta |
+| --- | --- |
+| <img src="docs/images/iphone-bank.png" alt="Banco de preguntas en el iPhone, con buscador y filtros" width="260"> | <img src="docs/images/iphone-report.png" alt="Respuesta de una pregunta y formulario para avisar de que está mal" width="260"> |
+
+- **Todo el estudio, sin conexión y sin el Mac:** plan de hoy, temas, tests, simulacros, repasos y progreso.
+- **Consultar el banco:** busca por texto y filtra por tema, tipo, dificultad o avisos. La respuesta, su explicación y su
+  fuente se quedan ocultas hasta que las pides.
+- **«Está mal»:** marca una pregunta desde el banco o desde un test y, si quieres, escribe qué falla. El aviso pasa al Mac.
+- **Avances en común:** al abrirla se suman los tests hechos en el Mac, y el Mac suma los del iPhone.
+- **Copia automática** en iCloud Drive al terminar cada test y al salir.
+- **Actualizaciones desde SideStore.** La descarga no lleva preguntas: las recibe de tu Mac por iCloud Drive.
+
+Solo en el Mac: añadir, importar, generar, corregir y eliminar preguntas, y leer el material que subes a los temas.
+[Cómo instalarla](#aplicación-para-iphone).
 
 ### La aplicación
 
@@ -61,7 +81,6 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - En tu ordenador se abre sin iniciar sesión, y tiene un [usuario de pruebas](#usuario-de-pruebas) aparte.
 - [Copias de seguridad](#copias-de-seguridad) diarias en tu Mac y en iCloud Drive.
 - **Copia en un archivo:** descarga o restaura tus preguntas y tu progreso desde *Ajustes*.
-- **Mac e iPhone:** estudia en los dos y [combina los avances](#combinar-el-mac-y-el-iphone).
 
 ## Cómo está hecha
 
@@ -73,6 +92,8 @@ flowchart LR
   Generator["Generador, fuera de Docker"] <-->|"trabajos y preguntas"| API
   Generator --> Codex["Codex"]
   DB -->|"copia diaria"| Backups["backups/ e iCloud Drive"]
+  DB <-->|"preguntas, avances y avisos"| Cloud["Oposita iPhone, en iCloud Drive"]
+  Cloud <--> Phone["Aplicación para iPhone, con SQLite"]
 ```
 
 | Parte | Tecnología |
@@ -80,16 +101,18 @@ flowchart LR
 | `frontend/` | Angular 22, TypeScript, Tailwind CSS 4, service worker |
 | `backend/` | NestJS 12, Prisma 7, PostgreSQL 18 |
 | `generator/` | Programa de Node que escribe preguntas con Codex, fuera de Docker |
-| `scripts/` | Copias de seguridad |
+| `mobile/` | Capacitor 9 y SQLite: la aplicación para iPhone, con las mismas pantallas y reglas |
+| `scripts/` | Copias de seguridad y combinación de avances |
 | Despliegue | Docker Compose, y Nginx en producción |
 
-Todo lo que haces se guarda en PostgreSQL, en un volumen de Docker. Los detalles están en
+Lo que haces en el ordenador se guarda en PostgreSQL, en un volumen de Docker; lo del iPhone, dentro de su aplicación. Los detalles están en
 [Where the data lives](docs/ARCHITECTURE.md#where-the-data-lives).
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): cómo funciona y por qué (en inglés)
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): diseño para publicarla en internet, aparcado porque se usa en local (en inglés)
 - [docs/GENERATION.md](docs/GENERATION.md): preguntas generadas a partir de tus temas: cómo funciona, límites y qué falta (en inglés)
 - [docs/MEJORAS.md](docs/MEJORAS.md): plan de mejoras, con lo hecho y lo aplazado
+- [docs/PLAN-IOS.md](docs/PLAN-IOS.md): cómo se llevó al iPhone, con sus decisiones y riesgos
 - [docs/PLAN.md](docs/PLAN.md): fases, decisiones y puntos contrastados con las bases oficiales (en inglés)
 - [docs/EXAMENES.md](docs/EXAMENES.md): exámenes oficiales anteriores para practicar, por tema
 - [docs/FUENTES.md](docs/FUENTES.md): fuente de cada pregunta de muestra y de los resúmenes
@@ -207,17 +230,26 @@ comando.
 
   Reinicia `web` después de renovar el certificado. Aquí nada lo renueva por ti.
 
-### Instalar en el móvil
+### Instalar la web en el móvil
 
 - **Android** (Chrome): menú, *Instalar aplicación*.
 - **iPhone** (Safari): botón de compartir, *Añadir a pantalla de inicio*.
 
-La aplicación se abre sin conexión, pero para responder preguntas hace falta.
+Se abre sin conexión, pero para responder preguntas hace falta. Para estudiar sin conexión en un iPhone, usa la
+aplicación de abajo.
 
 ### Aplicación para iPhone
 
 Funciona sin conexión y sin el Mac, con las preguntas y el progreso que cargues desde la carpeta *Oposita iPhone* de
-iCloud Drive. Se instala con SideStore: en *Sources*, añade `https://ismaelp19.github.io/oposita/source.json`.
+iCloud Drive.
+
+1. En iCloud Drive, crea la carpeta *Oposita iPhone*. El Mac deja en ella tus preguntas con la tarea de las
+   [copias de seguridad](#copias-de-seguridad).
+2. En SideStore, abre *Sources*, añade `https://ismaelp19.github.io/oposita/source.json` e instala Oposita.
+3. Al abrirla por primera vez, elige esa carpeta y la copia con la que empiezas.
+
+Las versiones nuevas aparecen en SideStore. No borres la aplicación para actualizarla: se perdería lo que aún no esté en
+la copia de iCloud.
 
 Para generar una versión hacen falta Xcode 27 y `gh` con la sesión iniciada:
 

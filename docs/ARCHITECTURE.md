@@ -90,12 +90,14 @@ does it, in which order or how many times. `merge.spec.ts` checks it with random
   If not, `recordAnswer` is run again with all of them in order.
 - **What was removed is written down**, or it would come back: `ProgressState` has the last reset and when the exam date
   was removed, and `RemovedBookmark` the bookmarks. The last change wins. A reset discards what finished before it.
+- **Reports** of wrong questions (`QuestionReport`) also take the last change. Correcting, retiring or dismissing the
+  question on the Mac marks them as resolved instead of deleting them, so the iPhone does not bring them back.
 - Restoring a copy from before a reset undoes it: it writes a later reset with the previous limit, which the other
   device obeys.
 - `POST /api/copy/merge` does it on the server, which writes only the differences and never touches the bank, and in the
   engine, which also takes the bank of the Mac. There, `?preview=true` says what would change without writing.
 - If nothing changes, nothing is written. So the two files stop changing once both have the same.
-- `reset`, `examDateRemovedAt` and `removedBookmarks` are optional when reading, for the copies made before they existed.
+- `reset`, `examDateRemovedAt`, `removedBookmarks` and `reports` are optional when reading, for the copies made before they existed.
 
 ## Study engine of the iPhone
 
@@ -115,7 +117,8 @@ flowchart LR
   the copy format. They import nothing from Nest, Prisma or Node.
 - **Written twice:** the queries, and the validation of requests. `test/study.e2e-spec.ts` runs the same tests against
   both, and compares every study response with the same history. A change in one of them needs the other.
-- Only study requests exist there, with one user who is not an administrator. The bank is managed on the Mac.
+- Only study requests exist there, with one user who is not an administrator. The bank is managed on the Mac: of its
+  routes, only the list of questions exists, for `src/mobile/bank.page.ts`, which hides each answer until asked for.
 - Requests run one at a time and each one writes in a single transaction, which takes the place of the user lock.
 - The answer key is inside the app, which has a single user. The responses still hide it until it is due.
 - `platform.ts` holds what differs from the web: `src/mobile/platform.ts` takes its place in the `mobile` build, and
