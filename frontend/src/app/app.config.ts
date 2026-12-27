@@ -16,6 +16,7 @@ import {
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { sessionExpiredInterceptor } from './core/session-expired.interceptor';
+import { platform } from './core/platform';
 import { PageTitleStrategy } from './core/title-strategy';
 
 registerLocaleData(localeEs);
@@ -24,13 +25,16 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(
-      routes,
+      [...platform.routes, ...routes],
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(withFetch(), withInterceptors([sessionExpiredInterceptor])),
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([sessionExpiredInterceptor, ...platform.interceptors]),
+    ),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: !isDevMode(),
+      enabled: platform.serviceWorker && !isDevMode(),
       registrationStrategy: 'registerWhenStable:15000',
     }),
     { provide: LOCALE_ID, useValue: 'es' },

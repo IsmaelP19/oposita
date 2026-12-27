@@ -1,0 +1,8 @@
+{
+  "appId": "com.getincouch.Oposita",
+  "appName": "Oposita",
+  "webDir": "../frontend/dist/oposita-mobile/browser",
+  "ios": {
+    "contentInset": "never"
+  }
+}

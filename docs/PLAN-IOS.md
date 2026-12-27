@@ -1,0 +1,154 @@
+# Plan para llevar Oposita al iPhone
+
+Escrito el 27 de diciembre de 2026. **Estado: fase 1 terminada. Fase 0 probada en el iPhone;
+falta confirmar que los datos siguen tras renovar la firma.**
+
+Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
+aplicación desde SideStore como Finance. Uso propio.
+
+## Resumen
+
+| Fase | Qué consigue | Tamaño | Se puede parar aquí |
+| --- | --- | --- | --- |
+| 0. Prueba mínima | Saber si funciona en tu iPhone antes de invertir más | Pequeño | Sí, si algo falla |
+| 1. Copia en JSON | El Mac exporta e importa banco y progreso en un formato que el iPhone entiende | Medio | Sí, ya sirve como copia legible |
+| 2. Motor local | Tests, corrección, repasos y estadísticas sin servidor | **Grande** | No, aún no se ve nada |
+| 3. Aplicación | Primera versión para estudiar a diario | Medio | Sí |
+| 4. Publicación | Actualizar desde SideStore, como Finance | Pequeño | Sí |
+| 5. Combinar avances | Estudiar en los dos sitios sin perder nada | Medio | Fin |
+
+La fase 2 concentra la mayor parte del trabajo y del riesgo. Hasta la fase 5, restaurar una copia **sustituye** el
+progreso del dispositivo: conviene estudiar solo en uno de los dos.
+
+## Cómo quedaría
+
+```text
+Pantallas de Angular (las mismas)
+        │  peticiones a /api/…
+        ├── en el Mac:    servidor NestJS → PostgreSQL
+        └── en el iPhone: motor local     → SQLite dentro de la aplicación
+                                 │
+                 copias en una carpeta de iCloud Drive
+```
+
+Las pantallas ya piden todos los datos con el `HttpClient` de Angular. En el iPhone, un interceptor atiende esas mismas
+peticiones con el motor local, con las mismas respuestas y los mismos errores. Así las pantallas casi no cambian.
+
+### Decisiones
+
+| Decisión | Por qué |
+| --- | --- |
+| **Capacitor 9**, en una carpeta `mobile/` | Aprovecha la web y pide Xcode 27, que ya tienes |
+| **SQLite** para los datos del iPhone, el que ya trae iOS | Sin complementos de terceros. Guarda cada respuesta al momento y no depende del almacenamiento del navegador, que iOS puede borrar. Casi todas las consultas de estadísticas se adaptan sin rehacerlas |
+| **No llevar PostgreSQL al iPhone** (PGlite) | Permitiría reutilizar más servidor, pero pesa mucho, Prisma no documenta su uso en el navegador y hay fallos de memoria conocidos en iOS con tecnología parecida |
+| **El banco se gestiona solo en el Mac** | Importar, generar con IA, editar, retirar y eliminar preguntas no se llevan al iPhone |
+| **La aplicación se publica sin preguntas** | El repositorio y la descarga son públicos. El banco se carga desde tu iCloud |
+| **Cada dispositivo escribe solo su archivo** | Evita que iCloud cree versiones en conflicto |
+| **Finance no se toca** | Se usa a diario. Oposita copia su forma de publicar, pero es otra aplicación, con su propio identificador, repositorio, fuente de SideStore y carpeta de iCloud |
+| **Sin widget en la primera versión** | Menos piezas que firmar y renovar |
+
+## Fase 0. Prueba mínima
+
+Un prototipo desechable que responda a lo que no se puede saber desde el código.
+
+El prototipo está en `mobile/` y `frontend/src/mobile/`. `mobile/make-ipa.sh` genera el archivo para SideStore. La
+página de comprobaciones y los datos inventados se quitan en la fase 3.
+
+- Abrir las pantallas actuales dentro de una aplicación de iOS, con datos de ejemplo.
+- Instalarla en tu iPhone con SideStore, a partir de un archivo generado en el Mac.
+- Elegir una carpeta de iCloud Drive y leer un archivo de ella, también después de cerrar y volver a abrir. Finance ya
+  lo hace en Swift; aquí se adapta como un complemento pequeño.
+- Guardar un dato en SQLite y comprobar que sigue ahí tras renovar la firma.
+
+**Terminada cuando** las cuatro cosas funcionan en el iPhone real; el simulador no basta. **Si falla** la carpeta de
+iCloud, se usa el selector de archivos de iOS en cada copia. Si falla lo demás, se replantea hacerla nativa.
+
+## Fase 1. Copia en JSON
+
+Las copias diarias son volcados de PostgreSQL, que el iPhone no puede leer. Se mantienen como están y se añade otra.
+
+- Formato con número de versión y dos partes: **banco** (oposición, temas, resúmenes, preguntas y simulacros) y
+  **progreso** (tests, repasos, favoritas y fecha de examen). Conserva los identificadores, para poder combinar después.
+- Exportar e importar desde *Ajustes* en el Mac. Importar pide confirmación y antes guarda una copia de seguridad.
+- Copia automática en la carpeta *Oposita iPhone* de iCloud (`oposita-mac.json`), cada hora si algo ha cambiado.
+- Sin contraseñas, correo ni sesiones de acceso.
+
+**Terminada cuando** exportar e importar en una base vacía deja los mismos datos, las mismas estadísticas y los mismos
+repasos pendientes, comprobado con pruebas automáticas.
+
+## Fase 2. Motor local
+
+- **Compartir las reglas que ya son independientes:** intervalos de repaso, plan diario, sorteo de preguntas, nota y
+  temas flojos. Se usan los mismos archivos, no una copia. Hay que separar antes lo que depende del servidor, como
+  el sorteo aleatorio (`node:crypto`) y los errores (NestJS), y ajustar las imágenes de Docker, que hoy construyen
+  servidor y web por separado.
+- **Rehacer sobre SQLite** la creación y corrección de tests, el registro de repasos y las estadísticas.
+- **Atender las peticiones de estudio**, unas 20: sesión de usuario, oposición, plan, tests, repaso, favoritas, fecha de
+  examen, estadísticas, lectura de temas y borrar el progreso.
+- **Pasar las mismas pruebas** al servidor y al motor local. Es lo que garantiza que los dos corrigen y puntúan igual.
+- El código del motor no debe llegar a la web del Mac.
+
+**Terminada cuando** las pruebas de estudio pasan en los dos y, con una copia del mismo progreso, «Hoy» y «Progreso»
+muestran los mismos datos.
+
+## Fase 3. Aplicación
+
+- Primer arranque: elegir la carpeta de iCloud y cargar el banco. Sin copia, explica cómo crearla en el Mac.
+- *Ajustes* del iPhone: última copia, copiar ahora, restaurar y actualizar el banco. Actualizar el banco conserva el
+  progreso.
+- Copia automática al terminar un test, sin depender de que iOS dé permiso para trabajar en segundo plano.
+- Quitar lo que no aplica: contraseña, instalación como web, banco de preguntas y su parte de la guía.
+- Adaptar márgenes, teclado, enlaces externos, tema claro y oscuro, icono y pantalla de inicio.
+- Un simulacro con tiempo debe cerrarse bien aunque la aplicación haya estado cerrada, como ahora.
+
+**Terminada cuando** puedes hacer en modo avión la prueba inicial, un repaso y un simulacro, cerrar la aplicación a
+mitad y continuar, y restaurar tu copia tras reinstalarla.
+
+## Fase 4. Publicación
+
+- Copiar a este repositorio el flujo de GitHub, el empaquetado y el generador de la fuente de Finance, y adaptarlos. El
+  repositorio de Finance no se modifica.
+- Fuente propia en `https://ismaelp19.github.io/oposita/source.json`, que se añade en SideStore junto a la de Finance.
+- Identificador propio, `com.getincouch.Oposita`, el mismo desde el prototipo de la fase 0. Así SideStore la instala al
+  lado de Finance, nunca encima, y el prototipo no ocupa otro hueco.
+- Publicar solo desde ramas `release/*`, como en Finance.
+- Comprobar en cada publicación que el archivo **no contiene preguntas ni copias**.
+- Confirmar que GitHub ofrece un Mac con Xcode 27, que Capacitor 9 exige. Finance usa `macos-26`. Si no, se genera el
+  archivo en tu Mac y se sube desde ahí.
+
+**Terminada cuando** una versión nueva aparece en SideStore, al actualizar se conserva el progreso, y Finance sigue
+instalada, con sus datos y recibiendo sus propias actualizaciones.
+
+## Fase 5. Combinar avances
+
+- Cada dispositivo lee el archivo del otro e incorpora los tests **cerrados** que no tenía, también los abandonados,
+  porque sus respuestas cuentan. Uno a medias se queda donde se empezó.
+- Si una pregunta solo se ha respondido en un sitio, se toma su estado. Si se ha respondido en los dos, se recalcula su
+  repaso con todas las respuestas en orden.
+- Las favoritas y la fecha de examen se toman del último cambio.
+- «Borrar mi progreso» se propaga: lo borrado no vuelve al combinar.
+- El banco siempre va del Mac al iPhone.
+- Antes de combinar se guarda una copia, y repetirlo no duplica nada.
+
+**Terminada cuando** estudiar por separado en los dos y combinar, en cualquier orden, da el mismo resultado en ambos.
+
+## Riesgos
+
+| Riesgo | Qué se hace |
+| --- | --- |
+| El Mac y el iPhone calculan distinto | Las mismas reglas y las mismas pruebas para los dos |
+| Publicar tus preguntas por error | Aplicación vacía y comprobación en cada publicación |
+| Una copia antigua pisa avances recientes | Mostrar fecha y contenido antes de restaurar, y copia previa |
+| La firma caduca a los 7 días | Renovar en SideStore. No borrar la aplicación: se borrarían los datos |
+| Solo caben 3 aplicaciones activas con un Apple ID gratuito | SideStore, Finance y Oposita ocupan las tres. Antes de la fase 0 se comprueba que hay un hueco libre; si no, no se desactiva Finance |
+| Cada mejora futura puede tocar dos motores | Las pruebas comunes avisan si uno se queda atrás |
+
+## Lo que haría falta de ti
+
+- **Fase 0:** el iPhone, SideStore funcionando e instalar el prototipo.
+- **Fase 4:** activar GitHub Pages en el repositorio y añadir la fuente en SideStore.
+- Tu Apple ID solo lo usas tú en SideStore; no hace falta en el proyecto ni en GitHub.
+
+## Fuera de este plan
+
+App Store, Android, widget, notificaciones, generar preguntas desde el iPhone y sincronización instantánea.

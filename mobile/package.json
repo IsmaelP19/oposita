@@ -1,0 +1,20 @@
+{
+  "name": "oposita-mobile",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "npm --prefix ../frontend run build -- --configuration mobile",
+    "sync": "npm run build:web && cap sync ios"
+  },
+  "engines": {
+    "node": ">=24.15"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}
