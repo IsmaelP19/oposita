@@ -2,7 +2,7 @@
 
 Escrito el 27 de diciembre de 2026. **Estado: fases 1, 2 y 3 terminadas; la 4,
 publicada, falta comprobar en el iPhone que una actualización conserva los datos. La 5, programada y probada con copias
-de los datos, falta usarla con los reales.**
+de los datos, ya está activa en el Mac, y falta comprobarla en el iPhone.**
 
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.

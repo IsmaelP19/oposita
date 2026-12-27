@@ -63,6 +63,10 @@ erDiagram
 - The same task writes `oposita-mac.json` to *Oposita iPhone* in iCloud Drive, if that folder exists, whenever the content
   changes. It runs `dist/copy/main.js` in the API container, always for `ADMIN_EMAIL`. Before that, if
   `oposita-iphone.json` changed, `main.js merge` joins it. What there was goes to `backups/merges/`, 14 at most.
+- launchd starts the task through a small app, `scripts/backup-helper`, installed in `~/Library/Application Support/Oposita`.
+  macOS does not let a script started by launchd read files that another device left in iCloud Drive, and an app can have
+  its own permission. Building it again loses the permission, so it is only built if it changed. To test the task, start
+  it with `launchctl kickstart gui/$(id -u)/com.oposita.backup`: from a terminal it has other permissions.
 
 ## Copy as JSON
 

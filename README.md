@@ -253,6 +253,10 @@ En un Mac, instala una tarea que guarda una copia al día, aquí y en iCloud Dri
 scripts/install-daily-backup.sh
 ```
 
+Necesita Xcode o sus herramientas (`xcode-select --install`), porque crea una aplicación pequeña, *Oposita copias*, que
+ejecuta la tarea. La primera vez, macOS pide permiso para que acceda a iCloud Drive: acéptalo, o el Mac no podrá sumar lo
+que estudies en el iPhone. Si mueves el proyecto de carpeta, vuelve a ejecutarlo.
+
 Para usar un disco externo en lugar de iCloud, pásale otra carpeta como argumento. Cada copia contiene la base de datos y
 `private/`, pero no `.env`. Se conservan las últimas 14 diarias y 8 semanales. Si Docker está apagado, lo intenta de nuevo
 a los 15 minutos, y avisa tras tres días sin copia. El registro está en `backups/daily.log`. Copia la base de datos de desarrollo.
