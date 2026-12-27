@@ -590,7 +590,8 @@ describe.each([
 
   it('brings each card back on its day, apart from the questions', async () => {
     const summary = () => study.opposition('cards');
-    const cards = (query = '') => study.opposition(`cards/study${query}`);
+    const cards = (query = '') =>
+      study.opposition(query === '/all' ? 'cards/all' : `cards/study${query}`);
     const answer = (id: string, known: boolean) =>
       study.ok('POST', `/api/cards/${id}/answers`, { known });
     expect(await summary()).toMatchObject({
@@ -611,6 +612,12 @@ describe.each([
     await answer(known.id, true);
     await answer(missed.id, false);
     expect(await summary()).toMatchObject({ due: 1, fresh: 8, doneToday: 2 });
+    const all = await cards('/all');
+    expect(all).toHaveLength(24);
+    const stateOf = (id: string) =>
+      all.find((card: { id: string }) => card.id === id).state;
+    expect([known.id, missed.id].map(stateOf)).toEqual(['LEARNING', 'DUE']);
+    expect(all.at(-1)).toMatchObject({ topicNumber: 3, state: 'NEW' });
     const { plan, totals } = await study.opposition('dashboard');
     expect(plan.cards).toEqual({ total: 24, due: 1, fresh: 8, doneToday: 2 });
     expect(totals.newCount).toBe(totals.questionCount);
@@ -747,6 +754,7 @@ describe('server and iPhone with the same copy', () => {
     await same('GET', `${at}/dashboard`);
     await same('GET', `${at}/statistics`);
     await same('GET', `${at}/cards`);
+    await same('GET', `${at}/cards/all`);
     for (const filter of ['DUE', 'FAILED', 'CONSOLIDATED', 'BOOKMARKED']) {
       for (const page of [1, 2]) {
         await same('GET', `${at}/my-questions?filter=${filter}&page=${page}`);

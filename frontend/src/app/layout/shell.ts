@@ -13,20 +13,19 @@ interface NavItem {
   icon: IconName;
 }
 
-const STUDY_ITEMS: NavItem[] = [
+const WIDE_ITEMS: NavItem[] = [
   { path: '/', label: 'Inicio', icon: 'home' },
+  { path: '/temas', label: 'Temas', icon: 'book' },
   { path: '/practicar', label: 'Practicar', icon: 'practice' },
   { path: '/simulacro', label: 'Simulacro', icon: 'exam' },
   { path: '/repaso', label: 'Repaso', icon: 'review' },
+  { path: '/tarjetas', label: 'Tarjetas', icon: 'cards' },
   { path: '/progreso', label: 'Progreso', icon: 'stats' },
 ];
 
-/** On a narrow screen there is only room for five: this one is in Practicar. */
-const WIDE_ITEMS: NavItem[] = [
-  ...STUDY_ITEMS.slice(0, 4),
-  { path: '/tarjetas', label: 'Tarjetas', icon: 'cards' },
-  ...STUDY_ITEMS.slice(4),
-];
+/** On a narrow screen there is only room for five: these are in Practicar. */
+const IN_PRACTICE = ['/simulacro', '/tarjetas'];
+const NARROW_ITEMS = WIDE_ITEMS.filter(({ path }) => !IN_PRACTICE.includes(path));
 
 @Component({
   selector: 'app-shell',
@@ -111,7 +110,7 @@ const WIDE_ITEMS: NavItem[] = [
       aria-label="Principal"
       class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      @for (item of studyItems; track item.path) {
+      @for (item of narrowItems; track item.path) {
         <a
           class="group flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted"
           [routerLink]="item.path"
@@ -133,7 +132,7 @@ const WIDE_ITEMS: NavItem[] = [
 export class Shell {
   private readonly auth = inject(AuthService);
   protected readonly access = httpResource<AccessConfig>(() => '/api/auth/config');
-  protected readonly studyItems = STUDY_ITEMS;
+  protected readonly narrowItems = NARROW_ITEMS;
   protected readonly wideItems = WIDE_ITEMS;
   protected readonly accountItems = computed<NavItem[]>(() => [
     ...(this.auth.isAdmin()

@@ -238,7 +238,7 @@ rules, shared by both engines:
 ### Reading
 
 `Topic.summary` holds notes in Markdown. The seed fills it only where it is null, so a summary edited or emptied by hand
-stays so. The client converts Markdown with `marked`, shows any HTML as text and lets Angular sanitize the result.
+stays so. The page of a topic shows the list under `## Para ampliar` apart, as its links. The client converts Markdown with `marked`, shows any HTML as text and lets Angular sanitize the result.
 
 ### Weak topics
 

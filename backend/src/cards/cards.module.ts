@@ -40,6 +40,14 @@ export class CardsController {
     return this.cards.summary(user, id);
   }
 
+  @Get('oppositions/:id/cards/all')
+  list(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.cards.list(user, id);
+  }
+
   @Get('oppositions/:id/cards/study')
   choose(
     @CurrentUser() user: CurrentUserData,

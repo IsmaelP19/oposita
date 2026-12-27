@@ -59,9 +59,19 @@ export const routes: Routes = [
         loadComponent: () => import('./features/cards/cards.page').then((m) => m.CardsPage),
       },
       {
+        path: 'tarjetas/todas',
+        title: 'Todas las tarjetas',
+        loadComponent: () => import('./features/cards/all-cards.page').then((m) => m.AllCardsPage),
+      },
+      {
         path: 'progreso',
         title: 'Progreso',
         loadComponent: () => import('./features/stats/stats.page').then((m) => m.StatsPage),
+      },
+      {
+        path: 'temas',
+        title: 'Temas',
+        loadComponent: () => import('./features/topic/topics.page').then((m) => m.TopicsPage),
       },
       {
         path: 'temas/:id',

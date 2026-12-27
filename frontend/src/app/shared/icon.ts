@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 /** Outline icons on a 24px grid. */
 const ICONS = {
   home: 'M3 10.5 12 3l9 7.500V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  book: 'M12 6.500C10 5 7 4.500 3 4.500v14c4 0 7 .500 9 2 2-1.500 5-2 9-2v-14c-4 0-7 .500-9 2M12 6.500v14',
   practice: 'M12 3 2.500 8 12 13l9.500-5zM2.500 12.500 12 17.500l9.500-5M2.500 17 12 22l9.500-5',
   exam: 'M9 2h6M12 14V9.500M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16',
   review: 'M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5',

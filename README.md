@@ -26,7 +26,8 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - **Plan de hoy.** Los repasos y las tarjetas que tocan, de uno a tres temas según lo bien que los lleves y los días que queden, y un
   simulacro a la semana. Se calcula cada vez que abres la aplicación.
 - **Fecha de examen**, oficial o estimada. Ningún repaso queda para después.
-- **Temas para leer:** epígrafes, resumen con enlaces a sus fuentes, tu propio material y tu progreso.
+- **Temas:** la lista completa, con buscador. Cada uno reúne sus epígrafes, su resumen, enlaces para ampliar, tu propio
+  material, sus tarjetas y un test.
 - **Prueba inicial:** una pregunta por tema, para saber por dónde empezar.
 
 ### Practicar
@@ -45,7 +46,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - **Repaso espaciado:** cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas, empieza de nuevo.
 - **Tarjetas:** un dato en cada una, como un puerto, un plazo o un artículo. Piensas la respuesta, le das la vuelta y dices
   si la sabías. Vuelven con los mismos plazos que las preguntas, hasta 10 nuevas al día, y no cambian tus aciertos. También
-  puedes ver 10 o 20 de un tema cuando quieras.
+  puedes ver 10 o 20 de un tema cuando quieras, o consultarlas todas con un buscador.
 - **Errores, favoritas y consolidadas**, cada grupo en su lista.
 - **Progreso:** resultados por día y por tema, notas de los simulacros, temas flojos e historial de tests.
 

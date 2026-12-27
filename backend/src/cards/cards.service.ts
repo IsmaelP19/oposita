@@ -7,6 +7,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import type { StudyCardsQuery } from './cards.dto.js';
 import {
   chooseCards,
+  listCards,
   planCards,
   summarizeCards,
   type CardContext,
@@ -29,6 +30,11 @@ export class CardsService {
       await this.study(user.id, oppositionId),
       this.context(),
     );
+  }
+
+  async list(user: CurrentUserData, oppositionId: string) {
+    await this.oppositions.findAccessible(user, oppositionId);
+    return listCards(await this.study(user.id, oppositionId), this.context());
   }
 
   async choose(

@@ -68,13 +68,36 @@ import { Empty, LoadError, Loading } from '../../shared/states';
             </div>
           </section>
 
+          <a
+            routerLink="todas"
+            class="card mt-3 flex items-center gap-3 !py-3.5 transition-colors hover:bg-raised"
+          >
+            <app-icon name="search" class="text-brand-ink" />
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold">Todas las tarjetas</span>
+              <span class="block text-sm text-muted"
+                >Consulta las {{ cards.total }}, por tema o por texto</span
+              >
+            </span>
+            <app-icon name="next" class="text-muted" />
+          </a>
+
           <section class="mt-8" aria-labelledby="topics-title">
             <h2 id="topics-title" class="text-xl">Por temas</h2>
             <ul class="mt-2 divide-y divide-line">
               @for (topic of cards.topics; track topic.id) {
-                <li class="py-3">
-                  <p class="font-medium">{{ topic.number }}. {{ topic.title }}</p>
-                  <p class="text-sm text-muted">{{ describe(topic) }}</p>
+                <li>
+                  <a
+                    routerLink="todas"
+                    [queryParams]="{ tema: topic.id }"
+                    class="flex items-center gap-3 py-3 transition-colors hover:text-brand-ink"
+                  >
+                    <span class="min-w-0 flex-1">
+                      <span class="block font-medium">{{ topic.number }}. {{ topic.title }}</span>
+                      <span class="block text-sm text-muted">{{ describe(topic) }}</span>
+                    </span>
+                    <app-icon name="next" class="text-muted" />
+                  </a>
                 </li>
               }
             </ul>

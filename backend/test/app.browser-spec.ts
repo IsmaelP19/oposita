@@ -129,6 +129,7 @@ it('goes through a day of study', async () => {
 it('opens every page of the menu on a phone', async () => {
   for (const [path, title] of [
     ['/practicar', 'Practicar'],
+    ['/temas', 'Temas'],
     ['/simulacro', 'Simulacro'],
     ['/repaso', 'Repaso'],
     ['/progreso', /./],

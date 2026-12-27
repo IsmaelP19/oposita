@@ -285,6 +285,10 @@ export class LocalEngine {
         await stats.opposition(id);
         return cards.summary(id);
       }),
+      route('GET', 'oppositions/:id/cards/all', async ({ ids: [id] }) => {
+        await stats.opposition(id);
+        return cards.list(id);
+      }),
       route(
         'GET',
         'oppositions/:id/cards/study',

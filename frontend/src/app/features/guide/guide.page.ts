@@ -105,6 +105,7 @@ interface Place {
             preguntas.
           </li>
           <li>Cada día empiezan hasta 10 nuevas. Puedes ver más cuando quieras.</li>
+          <li>En «Todas las tarjetas» puedes consultarlas, por tema o por texto.</li>
           <li>Van aparte: no cambian tus aciertos ni tus temas flojos.</li>
         </ul>
       </section>
@@ -206,6 +207,12 @@ export class GuidePage {
 
   protected readonly places: Place[] = [
     { path: '/', icon: 'home', name: 'Inicio', use: 'Qué estudiar hoy y cómo vas en cada tema.' },
+    {
+      path: '/temas',
+      icon: 'book',
+      name: 'Temas',
+      use: 'El resumen de cada tema, con sus enlaces, sus tarjetas y su test.',
+    },
     {
       path: '/practicar',
       icon: 'practice',

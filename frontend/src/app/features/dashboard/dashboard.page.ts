@@ -160,6 +160,7 @@ import { Today } from './today';
               [max]="data.totals.questionCount"
             />
             <app-topic-list [topics]="data.topics" />
+            <a routerLink="/temas" class="btn btn-secondary mt-2 w-full">Estudiar por temas</a>
           </section>
         </div>
       } @else if (dashboard.error()) {

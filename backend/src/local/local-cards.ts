@@ -1,5 +1,6 @@
 import {
   chooseCards,
+  listCards,
   planCards,
   summarizeCards,
   type CardAnswer,
@@ -22,6 +23,10 @@ export class LocalCards {
 
   async summary(oppositionId: string) {
     return summarizeCards(await this.study(oppositionId), this.context());
+  }
+
+  async list(oppositionId: string) {
+    return listCards(await this.study(oppositionId), this.context());
   }
 
   async choose(

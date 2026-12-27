@@ -35,17 +35,18 @@ type Origin = 'TOPICS' | 'ALL' | 'CASES';
       @if (!auth.oppositionId()) {
         <app-no-opposition class="mt-5 block" />
       } @else if (data.hasValue()) {
-        <a
-          routerLink="/tarjetas"
-          class="card mt-5 flex items-center gap-3 !py-3.5 transition-colors hover:bg-raised md:hidden"
-        >
-          <app-icon name="cards" class="text-brand-ink" />
-          <span class="min-w-0 flex-1">
-            <span class="block font-semibold">Tarjetas</span>
-            <span class="block text-sm text-muted">Datos sueltos para memorizar</span>
-          </span>
-          <app-icon name="next" class="text-muted" />
-        </a>
+        <div class="mt-5 grid grid-cols-2 gap-2.5 md:hidden">
+          <a routerLink="/simulacro" class="card !p-4 transition-colors hover:bg-raised">
+            <app-icon name="exam" class="text-brand-ink" />
+            <span class="mt-1.5 block font-semibold">Simulacro</span>
+            <span class="block text-sm text-muted">Como el examen</span>
+          </a>
+          <a routerLink="/tarjetas" class="card !p-4 transition-colors hover:bg-raised">
+            <app-icon name="cards" class="text-brand-ink" />
+            <span class="mt-1.5 block font-semibold">Tarjetas</span>
+            <span class="block text-sm text-muted">Datos sueltos</span>
+          </a>
+        </div>
         <div class="tabs mt-5" role="group" aria-label="Origen de las preguntas">
           @for (option of origins; track option.value) {
             <button

@@ -443,6 +443,11 @@ export interface AdminQuestion extends QuestionData {
   reports: { note: string | null; reportedAt: string }[];
 }
 
+export interface ListedCard extends Omit<StudyCard, 'isNew'> {
+  topicId: string;
+  state: 'NEW' | 'DUE' | 'LEARNING' | 'CONSOLIDATED';
+}
+
 export interface CardData {
   topicId: string;
   externalId?: string | null;

@@ -34,6 +34,14 @@ import { Empty, LoadError, Loading } from '../app/shared/states';
       <p class="mt-1.5 text-muted">
         Solo para consultar: las preguntas se añaden y se corrigen en el Mac.
       </p>
+      <a
+        routerLink="/tarjetas/todas"
+        class="card mt-4 flex items-center gap-3 !py-3.5 transition-colors hover:bg-raised"
+      >
+        <app-icon name="cards" class="text-brand-ink" />
+        <span class="min-w-0 flex-1 font-semibold">Todas las tarjetas</span>
+        <app-icon name="next" class="text-muted" />
+      </a>
       <app-question-filters
         class="mt-4"
         placeholder="Buscar en las preguntas"

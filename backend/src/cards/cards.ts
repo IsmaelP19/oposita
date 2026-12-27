@@ -77,6 +77,20 @@ export function planCards(study: CardStudy, context: CardContext): CardPlan {
   return studied(study, context).plan;
 }
 
+/** Every card, in the order of the syllabus. */
+export function listCards(study: CardStudy, context: CardContext) {
+  return studied(study, context).cards.map(({ card, review, isDue }) => ({
+    ...card,
+    state: !review
+      ? ('NEW' as const)
+      : isDue
+        ? ('DUE' as const)
+        : review.status === 'CONSOLIDATED'
+          ? ('CONSOLIDATED' as const)
+          : ('LEARNING' as const),
+  }));
+}
+
 /**
  * The cards of today or, with `limit`, as many as asked for: first those due,
  * then new ones, and then those that are due the soonest.

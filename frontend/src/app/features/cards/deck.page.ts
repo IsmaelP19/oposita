@@ -36,7 +36,7 @@ import { ReportQuestion } from '../session/report-question';
     <div class="flex min-h-dvh flex-col">
       <header class="sticky top-0 z-10 border-b border-line bg-bg pt-[env(safe-area-inset-top)]">
         <div class="mx-auto flex max-w-3xl items-center gap-1 px-2 py-1.5 md:px-6">
-          <a routerLink="/tarjetas" class="btn-icon" aria-label="Salir de las tarjetas">
+          <a [routerLink]="origin()" class="btn-icon" aria-label="Salir de las tarjetas">
             <app-icon name="close" class="size-6" />
           </a>
           <div class="min-w-0 flex-1 text-center">
@@ -152,7 +152,9 @@ import { ReportQuestion } from '../session/report-question';
             </section>
           }
           <div class="mt-4 grid gap-2.5 sm:grid-cols-2">
-            <a routerLink="/tarjetas" class="btn btn-secondary">Más tarjetas</a>
+            <a [routerLink]="origin()" class="btn btn-secondary">
+              {{ fromTopic() ? 'Volver al tema' : 'Más tarjetas' }}
+            </a>
             <a routerLink="/" class="btn btn-primary">Ir a Inicio</a>
           </div>
         } @else if (cards.error()) {
@@ -175,6 +177,13 @@ export class DeckPage {
   readonly tema = input<string>();
   /** Query parameter: how many. Without it, those of today. */
   readonly cuantas = input<string>();
+  /** Query parameter: `tema` when it was opened from the page of the topic. */
+  readonly desde = input<string>();
+
+  protected readonly fromTopic = computed(() => this.desde() === 'tema' && !!this.tema());
+  protected readonly origin = computed(() =>
+    this.fromTopic() ? ['/temas', this.tema()] : ['/tarjetas'],
+  );
 
   protected readonly cards = httpResource<StudyCard[]>(() => {
     const id = this.auth.oppositionId();
