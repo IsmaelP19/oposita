@@ -9,7 +9,7 @@ const DESCRIPTION = [
   'Prepara oposiciones con preguntas tipo test, sin conexión.',
   'ESTUDIO\nTests por temas, simulacros con nota y penalización, repasos espaciados y un plan para cada día.',
   'PROGRESO\nAciertos por tema, temas flojos y resultados de los simulacros.',
-  'TUS DATOS\nLa aplicación viene sin preguntas: se cargan desde tu propia copia. Todo se guarda en el iPhone, con copias en la carpeta de iCloud Drive que elijas.',
+  'TUS DATOS\nLa aplicación viene sin preguntas: se cargan desde tu propia copia. Todo se guarda en el iPhone o el iPad, con copias en la carpeta de iCloud Drive que elijas.',
 ].join('\n\n');
 
 const parts = (version) => {
