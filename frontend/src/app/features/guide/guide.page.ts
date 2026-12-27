@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
+import { platform } from '../../core/platform';
 import { Icon, type IconName } from '../../shared/icon';
 
 interface Place {
@@ -72,7 +73,9 @@ interface Place {
           <li>La hoja de respuestas, arriba a la derecha, te lleva a cualquier pregunta.</li>
           <li>El marcador guarda la pregunta en tus favoritas.</li>
           <li>Puedes salir y continuar otro día desde Inicio.</li>
-          <li>Con teclado: 1, 2, 3 o A, B, C para responder, y las flechas para moverte.</li>
+          @if (platform.web) {
+            <li>Con teclado: 1, 2, 3 o A, B, C para responder, y las flechas para moverte.</li>
+          }
         </ul>
       </section>
 
@@ -126,6 +129,23 @@ interface Place {
         </section>
       }
 
+      @if (!platform.web) {
+        <section class="mt-8" aria-labelledby="copies-title">
+          <h2 id="copies-title" class="text-xl">Tus copias y las preguntas</h2>
+          <ul class="mt-3 list-disc space-y-2 pl-5 marker:text-muted">
+            <li>Al terminar un test se guarda una copia en tu carpeta de iCloud.</li>
+            <li>
+              Las preguntas se añaden y se corrigen en el Mac. Para traerlas, usa «Actualizar
+              preguntas» en Ajustes. Tu progreso no cambia.
+            </li>
+            <li>
+              El Mac y el iPhone no combinan su progreso. Estudia solo en uno: restaurar una copia
+              sustituye lo que haya.
+            </li>
+          </ul>
+        </section>
+      }
+
       <section class="mt-8" aria-labelledby="reset-title">
         <h2 id="reset-title" class="text-xl">Empezar de cero</h2>
         <p class="mt-3">
@@ -135,6 +155,9 @@ interface Place {
           @if (auth.isAdmin()) {
             Antes puedes descargar ahí mismo una copia, por si quieres volver atrás.
           }
+          @if (!platform.web) {
+            Antes se guarda en iCloud una copia de lo que tienes.
+          }
         </p>
       </section>
     </div>
@@ -142,6 +165,7 @@ interface Place {
 })
 export class GuidePage {
   protected readonly auth = inject(AuthService);
+  protected readonly platform = platform;
 
   protected readonly places: Place[] = [
     { path: '/', icon: 'home', name: 'Inicio', use: 'Qué estudiar hoy y cómo vas en cada tema.' },

@@ -1,7 +1,7 @@
 # Plan para llevar Oposita al iPhone
 
-Escrito el 27 de diciembre de 2026. **Estado: fases 1 y 2 terminadas; el motor, probado en
-el simulador, no en el iPhone. Fase 0 probada en el iPhone; falta confirmar que los datos siguen tras renovar la firma.**
+Escrito el 27 de diciembre de 2026. **Estado: fases 1, 2 y 3 programadas; la aplicación,
+probada en el simulador, falta en el iPhone. Fase 0 probada en el iPhone; falta confirmar que los datos siguen tras renovar la firma.**
 
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.
@@ -51,8 +51,8 @@ peticiones con el motor local, con las mismas respuestas y los mismos errores. A
 
 Un prototipo desechable que responda a lo que no se puede saber desde el código.
 
-El prototipo está en `mobile/` y `frontend/src/mobile/`. `mobile/make-ipa.sh` genera el archivo para SideStore. La
-página de comprobaciones se quita en la fase 3. Desde la fase 2 usa el motor local y tu copia, sin datos inventados.
+El prototipo está en `mobile/` y `frontend/src/mobile/`. `mobile/make-ipa.sh` genera el archivo para SideStore. Los
+datos inventados se quitaron en la fase 2 y la página de comprobaciones, en la 3.
 
 - Abrir las pantallas actuales dentro de una aplicación de iOS, con datos de ejemplo.
 - Instalarla en tu iPhone con SideStore, a partir de un archivo generado en el Mac.
@@ -107,6 +107,11 @@ copia no los lleva.
 
 **Terminada cuando** puedes hacer en modo avión la prueba inicial, un repaso y un simulacro, cerrar la aplicación a
 mitad y continuar, y restaurar tu copia tras reinstalarla.
+
+Hecho así: en la carpeta de iCloud, el Mac escribe `oposita-mac.json` y el iPhone, `oposita-iphone.json`. Antes de
+restaurar o de borrar el progreso, lo que había pasa a `oposita-iphone-anterior.json`. La copia se hace al terminar o
+descartar un test y al salir de la aplicación; si iOS la cierra antes, se hace al volver a abrirla. En el iPhone solo se
+usa en vertical.
 
 ## Fase 4. Publicación
 

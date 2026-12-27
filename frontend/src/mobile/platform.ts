@@ -1,17 +1,22 @@
 import { localApi } from './local-api';
+import { showTheme } from './native';
 
-// Opens on the checks. Runs before the router reads the address.
-if (location.pathname === '/') history.replaceState(null, '', '/prueba');
-
-/** The iPhone app. For now, it opens on a page of checks that also loads the copy of the Mac. */
+/** The iPhone app. Takes the place of `src/app/core/platform.ts`, which describes the fields. */
 export const platform = {
   routes: [
     {
-      path: 'prueba',
-      title: 'Prueba',
-      loadComponent: () => import('./checks.page').then((m) => m.ChecksPage),
+      path: 'empezar',
+      title: 'Empezar',
+      loadComponent: () => import('./start.page').then((m) => m.StartPage),
+    },
+    {
+      path: 'sin-conexion',
+      title: 'Error',
+      loadComponent: () => import('./broken.page').then((m) => m.BrokenPage),
     },
   ],
   interceptors: [localApi],
-  serviceWorker: false,
+  web: false,
+  start: '/empezar',
+  showTheme,
 };

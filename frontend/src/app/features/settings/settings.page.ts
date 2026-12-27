@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { toApiError } from '../../core/errors';
 import type { AccessConfig, OppositionSummary } from '../../core/models';
+import { platform } from '../../core/platform';
 import { type Theme, ThemeService } from '../../core/theme.service';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
@@ -95,15 +96,17 @@ import { CopySection } from './copy-section';
         </div>
       </section>
 
-      <section class="mt-8" aria-labelledby="install-title">
-        <h2 id="install-title" class="text-xl">Instalar en el móvil</h2>
-        <p class="mt-1.5 text-muted">
-          En iPhone, abre Oposita en Safari, toca Compartir y elige «Añadir a pantalla de inicio».
-          En Android, abre el menú de Chrome y elige «Instalar aplicación».
-        </p>
-      </section>
+      @if (platform.web) {
+        <section class="mt-8" aria-labelledby="install-title">
+          <h2 id="install-title" class="text-xl">Instalar en el móvil</h2>
+          <p class="mt-1.5 text-muted">
+            En iPhone, abre Oposita en Safari, toca Compartir y elige «Añadir a pantalla de inicio».
+            En Android, abre el menú de Chrome y elige «Instalar aplicación».
+          </p>
+        </section>
+      }
 
-      @if (auth.isAdmin()) {
+      @if (auth.isAdmin() || !platform.web) {
         <app-copy-section class="mt-8 block" (restored)="refresh()" />
       }
 
@@ -201,6 +204,7 @@ import { CopySection } from './copy-section';
 })
 export class SettingsPage {
   protected readonly auth = inject(AuthService);
+  protected readonly platform = platform;
   protected readonly theme = inject(ThemeService);
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);

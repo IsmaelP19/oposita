@@ -167,6 +167,14 @@
   .field {
     @apply block min-h-12 w-full rounded-xl border border-control bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-muted;
   }
+  /* iOS gives dates a width of their own and centres them. */
+  .field[type='date'] {
+    min-width: 0;
+    appearance: none;
+  }
+  .field::-webkit-date-and-time-value {
+    text-align: left;
+  }
   .field:focus {
     @apply border-brand;
   }

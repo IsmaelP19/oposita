@@ -34,7 +34,10 @@ import type { DailyPlan } from '../../core/models';
     </p>
 
     <dialog #dialog class="modal modal-sheet" aria-labelledby="exam-date-title">
-      <h2 id="exam-date-title" class="text-xl">Fecha del examen</h2>
+      <!-- With the focus on the date, iOS would open its calendar at once. -->
+      <h2 id="exam-date-title" class="text-xl outline-none" tabindex="-1" autofocus>
+        Fecha del examen
+      </h2>
       <p class="mt-1.5 text-sm text-muted">
         Con ella se reparten los temas que te faltan y ningún repaso queda para después.
       </p>

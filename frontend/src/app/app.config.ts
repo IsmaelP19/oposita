@@ -34,7 +34,7 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([sessionExpiredInterceptor, ...platform.interceptors]),
     ),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: platform.serviceWorker && !isDevMode(),
+      enabled: platform.web && !isDevMode(),
       registrationStrategy: 'registerWhenStable:15000',
     }),
     { provide: LOCALE_ID, useValue: 'es' },

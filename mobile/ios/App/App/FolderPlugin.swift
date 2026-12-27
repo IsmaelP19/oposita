@@ -76,8 +76,12 @@ class FolderPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
             NSFileCoordinator().coordinate(readingItemAt: file, error: &failure) { url in
                 result = Result { try String(contentsOf: url, encoding: .utf8) }
             }
-            if let failure { throw failure }
-            return ["text": try result.get()]
+            do {
+                if let failure { throw failure }
+                return ["text": try result.get()]
+            } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+                return ["text": NSNull()]
+            }
         }
     }
 

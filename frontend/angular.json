@@ -59,6 +59,10 @@
                 {
                   "replace": "src/app/core/platform.ts",
                   "with": "src/mobile/platform.ts"
+                },
+                {
+                  "replace": "src/app/features/settings/copy-section.ts",
+                  "with": "src/mobile/copy-section.ts"
                 }
               ],
               "optimization": {

@@ -6,7 +6,13 @@ import {
   MAX_PRACTICE_QUESTIONS,
   type SessionRequest,
 } from '../sessions/session-rules.js';
-import { decode, migrate, statement, type LocalDatabase } from './database.js';
+import {
+  decode,
+  migrate,
+  statement,
+  type LocalDatabase,
+  type Write,
+} from './database.js';
 import { LocalCopy } from './local-copy.js';
 import { LocalProgress, type LocalSettings } from './local-progress.js';
 import { LocalSessions } from './local-sessions.js';
@@ -53,6 +59,7 @@ const FILTERS: readonly QuestionFilter[] = [
 ];
 
 const ACTIVE = 'activeOppositionId';
+const CHANGED = 'changedAt';
 
 export class LocalEngine {
   private readonly stats: LocalStats;
@@ -63,13 +70,21 @@ export class LocalEngine {
   /** The last request, whatever its result. */
   private last: Promise<unknown>;
 
+  private readonly db: LocalDatabase;
+
   constructor(
-    private readonly db: LocalDatabase,
+    private readonly store: LocalDatabase,
     settings: LocalSettings = {
       timeZone: 'Europe/Madrid',
       consolidationStreak: 3,
     },
   ) {
+    // Notes every change along with it, to know what is not in a backup yet.
+    const db: LocalDatabase = {
+      run: (sql, values) => store.run(sql, values),
+      write: (writes) => store.write([...writes, setting(CHANGED, new Date())]),
+    };
+    this.db = db;
     this.progress = new LocalProgress(db, settings);
     this.sessions = new LocalSessions(db, this.progress);
     this.stats = new LocalStats(db, this.sessions, this.progress, settings);
@@ -82,12 +97,46 @@ export class LocalEngine {
   handle(method: string, url: string, body?: unknown): Promise<LocalResponse> {
     // One at a time: each request reads and then writes, and double taps must
     // not answer or finish a test twice.
-    const response = this.last.then(() => this.respond(method, url, body));
-    this.last = response;
-    return response;
+    return this.enqueue(() => this.respond(method, url, body));
+  }
+
+  /** What the app remembers between launches. Not part of the copies. */
+  recall(key: string): Promise<string | null> {
+    return this.enqueue(async () => {
+      await this.prepare();
+      const [row] = await this.store.run(
+        'SELECT value FROM setting WHERE key = ?',
+        [key],
+      );
+      return row ? String(row['value']) : null;
+    });
+  }
+
+  remember(key: string, value: string): Promise<void> {
+    return this.enqueue(async () => {
+      await this.prepare();
+      await this.store.write([setting(key, value)]);
+    });
+  }
+
+  /** When the data changed for the last time. */
+  changedAt(): Promise<string | null> {
+    return this.recall(CHANGED);
+  }
+
+  private enqueue<T>(work: () => Promise<T>): Promise<T> {
+    const result = this.last.then(work);
+    this.last = result.catch(() => undefined);
+    return result;
   }
 
   private migrated = false;
+
+  private async prepare(): Promise<void> {
+    if (this.migrated) return;
+    await migrate(this.store);
+    this.migrated = true;
+  }
 
   private async respond(
     method: string,
@@ -95,10 +144,7 @@ export class LocalEngine {
     body: unknown,
   ): Promise<LocalResponse> {
     try {
-      if (!this.migrated) {
-        await migrate(this.db);
-        this.migrated = true;
-      }
+      await this.prepare();
       const { pathname, searchParams } = new URL(url, 'http://local');
       for (const [verb, path, run] of this.routes) {
         const match = verb === method ? path.exec(pathname) : null;
@@ -230,6 +276,8 @@ export class LocalEngine {
       ),
       route('GET', 'copy', () => copies.export()),
       route('POST', 'copy', ({ body }) => copies.restore(body)),
+      // Only here: on the Mac the bank is edited.
+      route('PUT', 'bank', ({ body }) => copies.updateBank(body)),
     ];
   }
 
@@ -254,16 +302,18 @@ export class LocalEngine {
   private async updateUser({ activeOppositionId: id }: Call['body']) {
     if (id !== undefined && id !== null) {
       await this.stats.opposition(requireText(id, ACTIVE));
-      await this.db.write([
-        statement(
-          'INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)',
-          ACTIVE,
-          id,
-        ),
-      ]);
+      await this.db.write([setting(ACTIVE, requireText(id, ACTIVE))]);
     }
     return this.user();
   }
+}
+
+function setting(key: string, value: string | Date): Write {
+  return statement(
+    'INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)',
+    key,
+    value,
+  );
 }
 
 function invalid(field: string): never {

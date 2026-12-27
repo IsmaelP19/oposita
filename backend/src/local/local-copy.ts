@@ -7,6 +7,7 @@ import {
   type CopiedSession,
   type Copy,
 } from '../copy/copy-format.js';
+import { AppError } from '../common/app-error.js';
 import { readCopy } from '../copy/read-copy.js';
 import {
   decode,
@@ -100,6 +101,24 @@ export class LocalCopy {
       ),
     ]);
     return { questions: questions.length, sessions: sessions.length };
+  }
+
+  /** The bank as in the file, and the progress as it is here. */
+  async updateBank(file: unknown): Promise<{
+    questions: number;
+    added: number;
+  }> {
+    const next = readCopy(file);
+    const here = await this.export();
+    const before = new Set(
+      here.bank.flatMap((item) => item.questions.map((q) => q.externalId)),
+    );
+    await this.restore({ ...next, progress: moveProgress(here, next.bank) });
+    const questions = next.bank.flatMap((item) => item.questions);
+    return {
+      questions: questions.length,
+      added: questions.filter((q) => !before.has(q.externalId)).length,
+    };
   }
 
   async export(): Promise<Copy> {
@@ -207,4 +226,68 @@ export class LocalCopy {
       })),
     };
   }
+}
+
+/**
+ * Links the progress to another version of the bank. A Mac installed again gives
+ * new ids to the same questions, so they are also recognised by external id.
+ */
+function moveProgress(
+  here: Copy,
+  bank: readonly CopiedOpposition[],
+): CopiedProgress[] {
+  return here.progress.flatMap((progress) => {
+    const from = here.bank.find(({ id }) => id === progress.oppositionId)!;
+    const to =
+      bank.find(({ id }) => id === from.id) ??
+      bank.find(({ slug }) => slug === from.slug);
+    if (!to) {
+      const { sessions, reviews, bookmarks, examDate } = progress;
+      if (!sessions.length && !reviews.length && !bookmarks.length && !examDate)
+        return [];
+      throw AppError.conflict(
+        'OPPOSITION_MISSING',
+        `La copia del Mac no incluye «${from.name}». No se ha cambiado nada.`,
+      );
+    }
+    const questions = pair(from.questions, to.questions, (q) => q.externalId);
+    const topics = pair(from.topics, to.topics, (topic) => topic.number);
+    const linked = <T extends { questionId: string }>(items: readonly T[]) =>
+      items.flatMap((item) => {
+        const questionId = questions.get(item.questionId);
+        return questionId ? [{ ...item, questionId }] : [];
+      });
+    return [
+      {
+        ...progress,
+        oppositionId: to.id,
+        reviews: linked(progress.reviews),
+        bookmarks: linked(progress.bookmarks),
+        sessions: progress.sessions.map((session) => ({
+          ...session,
+          questions: session.questions.map((asked) => ({
+            ...asked,
+            questionId: questions.get(asked.questionId ?? '') ?? null,
+            topicId: topics.get(asked.topicId ?? '') ?? null,
+          })),
+        })),
+      },
+    ];
+  });
+}
+
+/** The id that each thing has in the other list, if it is there. */
+function pair<T extends { id: string }>(
+  from: readonly T[],
+  to: readonly T[],
+  key: (item: T) => unknown,
+): Map<string, string> {
+  const ids = new Set(to.map(({ id }) => id));
+  const byKey = new Map(to.map((item) => [key(item), item.id]));
+  return new Map(
+    from.flatMap((item) => {
+      const id = ids.has(item.id) ? item.id : byKey.get(key(item));
+      return id ? [[item.id, id] as const] : [];
+    }),
+  );
 }

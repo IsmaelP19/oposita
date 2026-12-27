@@ -95,6 +95,14 @@ flowchart LR
 - Only study requests exist there, with one user who is not an administrator. The bank is managed on the Mac.
 - Requests run one at a time and each one writes in a single transaction, which takes the place of the user lock.
 - The answer key is inside the app, which has a single user. The responses still hide it until it is due.
+- `platform.ts` holds what differs from the web: `src/mobile/platform.ts` takes its place in the `mobile` build, and
+  `src/mobile/copy-section.ts` that of the copies in the settings. Without questions, `signedIn` leads to `/empezar`.
+- **Copies.** `local/backup.ts` writes `oposita-iphone.json` in the folder chosen by the user, and reads `oposita-mac.json`.
+  Each device writes only its own files. Every write of the engine also notes `changedAt`, in the same transaction, so
+  what is not copied yet is known even after iOS closes the app. Before a restore, what there was goes to
+  `oposita-iphone-anterior.json`; if that fails, nothing is restored.
+- Updating the bank (`PUT /api/bank`, only in the engine) replaces the questions and links the progress to them by id
+  or external id.
 - `tsconfig.mobile.json` includes the engine only in the `mobile` build. The web build does not contain it.
 - To compare with a real copy too: `OPOSITA_COPY=/path/oposita-mac.json npm run test:e2e -- study`. If it fails, it says
   where, not what.

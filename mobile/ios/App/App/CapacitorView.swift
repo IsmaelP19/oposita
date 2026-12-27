@@ -6,6 +6,18 @@ class ViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FolderPlugin())
         bridge?.registerPluginInstance(DatabasePlugin())
+        bridge?.registerPluginInstance(ThemePlugin())
+    }
+
+    /// The colour of the pages, seen while they load and when scrolling past the end.
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let background = UIColor(named: "Background")
+        view.backgroundColor = background
+        webView?.isOpaque = false
+        webView?.backgroundColor = background
+        webView?.scrollView.backgroundColor = background
+        webView?.underPageBackgroundColor = background
     }
 }
 

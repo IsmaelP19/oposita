@@ -1,4 +1,5 @@
 import { computed, DOCUMENT, effect, inject, Injectable, signal } from '@angular/core';
+import { platform } from './platform';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -19,6 +20,7 @@ export class ThemeService {
 
   constructor() {
     this.systemDark.addEventListener('change', (event) => this.prefersDark.set(event.matches));
+    effect(() => platform.showTheme(this.theme()));
     effect(() => {
       const dark = this.dark();
       this.document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
