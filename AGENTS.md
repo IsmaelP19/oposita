@@ -18,6 +18,7 @@ Use Node 24.15 or later. The database comes from `docker compose up -d db`.
 | `backend` | `npm run test:browser`, with `frontend` built: the app in Chrome |
 | `backend` | `npm run db:generate` after changing the schema or on a fresh clone |
 | `frontend` | `npm start`, `npm test`, `npm run build` |
+| `frontend` | `npm run build -- --configuration mobile`, the pages of the iPhone app with its engine |
 | `generator` | `npm start`, `npm test`. No dependencies |
 
 GitHub runs the same checks on every push to `main` (`.github/workflows/checks.yml`).
@@ -32,6 +33,9 @@ if you touched the API.
   routes expose answers to administrators only.
 - **Sessions are self-contained.** Read past results from `TestSessionQuestion`, never from `Question`.
 - **Correct on the server.** Exam marks come from `scoreExam` in `backend/src/exams/scoring.ts` and nowhere else.
+- **Two engines, one behaviour.** The iPhone app studies with `backend/src/local`, which imports nothing from Nest, Prisma
+  or Node. If you change a study query, a validation or a response, change both and run `test:e2e`. Its migrations are not
+  edited once they are published either.
 - **Do not trust the model.** Generated questions enter the bank only through `reviewQuestions` in
   `backend/src/generation/review.ts`. No API keys: the generator uses the subscription of the computer.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.

@@ -1,13 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { AppError } from '../common/app-error.js';
 import { calendarDay } from '../common/calendar.js';
 import { ENV, type Env } from '../config/env.js';
 import { PrismaService, type Transaction } from '../prisma/prisma.service.js';
 import {
-  applyAnswer,
-  EMPTY_PROGRESS,
-  fitToExam,
-  spreadOf,
+  checkExamDate,
+  movedReviews,
+  recordAnswer,
   type AnswerOutcome,
 } from './progress.js';
 
@@ -38,30 +36,17 @@ export class ProgressService {
     const now = new Date();
     const today = calendarDay(now, this.env.timeZone);
     for (const { questionId, outcome } of known) {
-      const row = current.get(questionId);
-      const next = applyAnswer(
-        row ?? EMPTY_PROGRESS,
+      const data = recordAnswer(
+        current.get(questionId),
+        questionId,
         outcome,
-        today,
-        this.env.consolidationStreak,
+        now,
+        {
+          today,
+          examOn: exam?.examOn ?? null,
+          consolidationLevel: this.env.consolidationStreak,
+        },
       );
-      const data = {
-        status: next.status,
-        correctCount: next.correctCount,
-        wrongCount: next.wrongCount,
-        blankCount: next.blankCount,
-        level: next.level,
-        idealDueOn: next.idealDueOn,
-        dueOn:
-          next.idealDueOn &&
-          fitToExam(
-            next.idealDueOn,
-            today,
-            exam?.examOn ?? null,
-            spreadOf(questionId),
-          ),
-        ...(outcome === 'blank' ? {} : { lastAnsweredAt: now }),
-      };
       await tx.userQuestionProgress.upsert({
         where: { userId_questionId: { userId, questionId } },
         create: { userId, questionId, ...data },
@@ -77,12 +62,7 @@ export class ProgressService {
     exam: { examOn: Date; isEstimated: boolean } | null,
   ): Promise<void> {
     const today = calendarDay(new Date(), this.env.timeZone);
-    if (exam && exam.examOn < today) {
-      throw AppError.badRequest(
-        'EXAM_DATE_IN_PAST',
-        'Elige una fecha de hoy en adelante.',
-      );
-    }
+    if (exam) checkExamDate(exam.examOn, today);
     await this.prisma.withUserLock(userId, async (tx) => {
       if (exam) {
         await tx.examDate.upsert({
@@ -99,22 +79,14 @@ export class ProgressService {
         select: { questionId: true, dueOn: true, idealDueOn: true },
       });
       // Few different days, so one update for each is enough.
-      const moved = new Map<number, string[]>();
-      for (const { questionId, dueOn, idealDueOn } of rows) {
-        if (!idealDueOn) continue;
-        const day = fitToExam(
-          idealDueOn,
-          today,
-          exam?.examOn ?? null,
-          spreadOf(questionId),
-        ).getTime();
-        if (day === dueOn?.getTime()) continue;
-        moved.set(day, [...(moved.get(day) ?? []), questionId]);
-      }
-      for (const [day, questionIds] of moved) {
+      for (const { dueOn, questionIds } of movedReviews(
+        rows,
+        today,
+        exam?.examOn ?? null,
+      )) {
         await tx.userQuestionProgress.updateMany({
           where: { userId, questionId: { in: questionIds } },
-          data: { dueOn: new Date(day) },
+          data: { dueOn },
         });
       }
     });

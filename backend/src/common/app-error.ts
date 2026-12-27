@@ -1,29 +1,27 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
-
 /**
  * Expected failure. `code` is stable and meant for clients; `message` is
  * Spanish text that can be shown to the user as is.
  */
-export class AppError extends HttpException {
+export class AppError extends Error {
   constructor(
-    status: HttpStatus,
+    readonly status: number,
     readonly code: string,
     message: string,
     readonly details?: unknown,
   ) {
-    super(message, status);
+    super(message);
   }
 
   static notFound(what: string): AppError {
     return new AppError(
-      HttpStatus.NOT_FOUND,
+      404,
       'NOT_FOUND',
       `${what} no existe o no está disponible.`,
     );
   }
 
   static conflict(code: string, message: string, details?: unknown): AppError {
-    return new AppError(HttpStatus.CONFLICT, code, message, details);
+    return new AppError(409, code, message, details);
   }
 
   static badRequest(
@@ -31,6 +29,14 @@ export class AppError extends HttpException {
     message: string,
     details?: unknown,
   ): AppError {
-    return new AppError(HttpStatus.BAD_REQUEST, code, message, details);
+    return new AppError(400, code, message, details);
+  }
+
+  static invalidData(fields: string[]): AppError {
+    return AppError.badRequest(
+      'VALIDATION_ERROR',
+      'Hay datos que no son válidos. Revísalos e inténtalo de nuevo.',
+      fields,
+    );
   }
 }

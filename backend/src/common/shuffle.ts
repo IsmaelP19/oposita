@@ -1,9 +1,14 @@
-import { randomInt } from 'node:crypto';
-
 /** Returns an integer in [0, max). Injectable so tests can be deterministic. */
 export type RandomInt = (max: number) => number;
 
-const secureRandom: RandomInt = (max) => randomInt(max);
+const RANGE = 2 ** 32;
+
+const secureRandom: RandomInt = (max) => {
+  // Values over the last multiple of `max` would favour the first numbers.
+  const limit = RANGE - (RANGE % max);
+  const [value] = crypto.getRandomValues(new Uint32Array(1));
+  return value < limit ? value % max : secureRandom(max);
+};
 
 /** Fisher-Yates shuffle. Returns a new array. */
 export function shuffle<T>(

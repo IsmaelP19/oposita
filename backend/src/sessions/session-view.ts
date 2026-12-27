@@ -1,4 +1,11 @@
-import type { Prisma, SessionMode } from '../generated/prisma/client.js';
+import {
+  toNumber,
+  type Difficulty,
+  type Numeric,
+  type QuestionType,
+  type SessionMode,
+  type SessionStatus,
+} from '../common/domain.js';
 
 /** Copy of the exam configuration stored with each exam session. */
 export interface ExamRules {
@@ -11,14 +18,49 @@ export interface ExamRules {
   sections: { name: string; questionCount: number }[];
 }
 
-export const SESSION_WITH_QUESTIONS = {
-  questions: { orderBy: { position: 'asc' } },
-} as const satisfies Prisma.TestSessionInclude;
+/** A test as it is stored. */
+export interface SessionRecord {
+  id: string;
+  oppositionId: string;
+  mode: SessionMode;
+  status: SessionStatus;
+  title: string;
+  /** `ExamRules`, or null in practice modes. */
+  examRules: unknown;
+  totalQuestions: number;
+  correctCount: number;
+  wrongCount: number;
+  blankCount: number;
+  score: Numeric | null;
+  passed: boolean | null;
+  startedAt: Date;
+  deadlineAt: Date | null;
+  finishedAt: Date | null;
+}
 
-export type SessionWithQuestions = Prisma.TestSessionGetPayload<{
-  include: typeof SESSION_WITH_QUESTIONS;
-}>;
-type SessionQuestion = SessionWithQuestions['questions'][number];
+export interface SessionQuestion {
+  id: string;
+  questionId: string | null;
+  position: number;
+  sectionPosition: number;
+  topicNumber: number;
+  topicTitle: string;
+  type: QuestionType;
+  difficulty: Difficulty;
+  statement: string;
+  options: string[];
+  selectedIndex: number | null;
+  seenBefore: boolean;
+  answeredAt: Date | null;
+  isCorrect: boolean | null;
+  correctIndex: number;
+  explanation: string | null;
+  source: string | null;
+  reference: string | null;
+  isGenerated: boolean;
+  documentId: string | null;
+  sourcePage: number | null;
+}
 
 /** Practice modes correct each answer at once; exams wait until submission. */
 export function hasImmediateFeedback(mode: SessionMode): boolean {
@@ -53,11 +95,11 @@ export function toCorrection(question: SessionQuestion) {
  * is included once the question has been corrected, and never before.
  */
 export function toSessionView(
-  session: SessionWithQuestions,
+  session: SessionRecord & { questions: SessionQuestion[] },
   bookmarkedIds: ReadonlySet<string>,
 ) {
   const immediateFeedback = hasImmediateFeedback(session.mode);
-  const rules = session.examRules as unknown as ExamRules | null;
+  const rules = session.examRules as ExamRules | null;
   return {
     ...toSessionSummary(session),
     oppositionId: session.oppositionId,
@@ -96,10 +138,8 @@ export function toSessionView(
 
 export type SessionView = ReturnType<typeof toSessionView>;
 
-export function toSessionSummary(
-  session: Prisma.TestSessionGetPayload<object>,
-) {
-  const rules = session.examRules as unknown as ExamRules | null;
+export function toSessionSummary(session: SessionRecord) {
+  const rules = session.examRules as ExamRules | null;
   return {
     id: session.id,
     mode: session.mode,
@@ -109,7 +149,7 @@ export function toSessionSummary(
     correctCount: session.correctCount,
     wrongCount: session.wrongCount,
     blankCount: session.blankCount,
-    score: session.score?.toNumber() ?? null,
+    score: session.score === null ? null : toNumber(session.score),
     maxScore: rules?.maxScore ?? null,
     passed: session.passed,
     startedAt: session.startedAt,

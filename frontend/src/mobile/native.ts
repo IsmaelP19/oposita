@@ -1,6 +1,6 @@
-/** The plugins written in Swift, in `mobile/ios/App/App`. */
+import type { LocalDatabase, Row } from '../../../backend/src/local/database';
 
-type Row = Record<string, string | number | null>;
+/** The plugins written in Swift, in `mobile/ios/App/App`. */
 
 interface Bridge {
   nativePromise<T>(plugin: string, method: string, options?: object): Promise<T>;
@@ -19,7 +19,8 @@ export const folder = {
   write: (name: string, text: string) => call<void>('Folder', 'write', { name, text }),
 };
 
-export const database = {
-  run: async (sql: string, values: (string | number | null)[] = []) =>
+export const database: LocalDatabase = {
+  run: async (sql, values = []) =>
     (await call<{ rows: Row[] }>('Database', 'run', { sql, values })).rows,
+  write: (writes) => call<void>('Database', 'write', { writes }),
 };

@@ -1,7 +1,7 @@
 # Plan para llevar Oposita al iPhone
 
-Escrito el 27 de diciembre de 2026. **Estado: fase 1 terminada. Fase 0 probada en el iPhone;
-falta confirmar que los datos siguen tras renovar la firma.**
+Escrito el 27 de diciembre de 2026. **Estado: fases 1 y 2 terminadas; el motor, probado en
+el simulador, no en el iPhone. Fase 0 probada en el iPhone; falta confirmar que los datos siguen tras renovar la firma.**
 
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.
@@ -52,7 +52,7 @@ peticiones con el motor local, con las mismas respuestas y los mismos errores. A
 Un prototipo desechable que responda a lo que no se puede saber desde el código.
 
 El prototipo está en `mobile/` y `frontend/src/mobile/`. `mobile/make-ipa.sh` genera el archivo para SideStore. La
-página de comprobaciones y los datos inventados se quitan en la fase 3.
+página de comprobaciones se quita en la fase 3. Desde la fase 2 usa el motor local y tu copia, sin datos inventados.
 
 - Abrir las pantallas actuales dentro de una aplicación de iOS, con datos de ejemplo.
 - Instalarla en tu iPhone con SideStore, a partir de un archivo generado en el Mac.
@@ -90,6 +90,10 @@ repasos pendientes, comprobado con pruebas automáticas.
 
 **Terminada cuando** las pruebas de estudio pasan en los dos y, con una copia del mismo progreso, «Hoy» y «Progreso»
 muestran los mismos datos.
+
+Hecho así: el motor está en `backend/src/local`, junto a las reglas que comparte, y no hizo falta cambiar las imágenes de
+Docker. Las pruebas comunes están en `backend/test/study.e2e-spec.ts`. No incluye leer los documentos subidos, porque la
+copia no los lleva.
 
 ## Fase 3. Aplicación
 

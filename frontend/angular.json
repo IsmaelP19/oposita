@@ -53,6 +53,7 @@
             },
             "mobile": {
               "outputPath": "dist/oposita-mobile",
+              "tsConfig": "tsconfig.mobile.json",
               "outputHashing": "all",
               "fileReplacements": [
                 {

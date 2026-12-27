@@ -2,11 +2,9 @@ import { Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
 import { AppError } from '../common/app-error.js';
 import { pageArgs, type Page } from '../common/pagination.js';
-import { scoreExam } from '../exams/scoring.js';
-import type { Prisma, SessionMode } from '../generated/prisma/client.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { OppositionsService } from '../oppositions/oppositions.service.js';
 import { PrismaService, type Transaction } from '../prisma/prisma.service.js';
-import type { AnswerOutcome } from '../progress/progress.js';
 import { ProgressService } from '../progress/progress.service.js';
 import { QuestionPicker } from './question-picker.js';
 import type {
@@ -15,46 +13,30 @@ import type {
   ListSessionsQuery,
 } from './sessions.dto.js';
 import {
+  DEADLINE_GRACE_MS,
+  decideAnswer,
+  gradeSession,
+  isExpired,
+  sessionDeadline,
+  sessionTitle,
+} from './session-rules.js';
+import {
   hasImmediateFeedback,
-  isSkipped,
-  SESSION_WITH_QUESTIONS,
   toCorrection,
   toSessionSummary,
   toSessionView,
   type ExamRules,
   type SessionSummary,
   type SessionView,
-  type SessionWithQuestions,
 } from './session-view.js';
 
-/** Allows for the last answer still being on its way when time runs out. */
-const DEADLINE_GRACE_MS = 5_000;
+const SESSION_WITH_QUESTIONS = {
+  questions: { orderBy: { position: 'asc' } },
+} as const satisfies Prisma.TestSessionInclude;
 
-const TITLES: Record<
-  Exclude<SessionMode, 'EXAM' | 'TOPICS' | 'CASE'>,
-  string
-> = {
-  RANDOM: 'Test aleatorio',
-  REVIEW: 'Repaso de hoy',
-  BOOKMARKS: 'Favoritas',
-  INITIAL: 'Prueba inicial',
-};
-
-function toOutcome(isCorrect: boolean | null): AnswerOutcome {
-  if (isCorrect === null) return 'blank';
-  return isCorrect ? 'correct' : 'wrong';
-}
-
-function isExpired(session: {
-  status: string;
-  deadlineAt: Date | null;
-}): boolean {
-  return (
-    session.status === 'IN_PROGRESS' &&
-    session.deadlineAt !== null &&
-    session.deadlineAt.getTime() + DEADLINE_GRACE_MS < Date.now()
-  );
-}
+type SessionWithQuestions = Prisma.TestSessionGetPayload<{
+  include: typeof SESSION_WITH_QUESTIONS;
+}>;
 
 @Injectable()
 export class SessionsService {
@@ -104,13 +86,11 @@ export class SessionsService {
         userId: user.id,
         oppositionId: dto.oppositionId,
         mode: dto.mode,
-        title: this.title(dto, rules, questions),
+        title: sessionTitle(dto, rules, questions),
         examRules: (rules as unknown as Prisma.InputJsonObject) ?? undefined,
         totalQuestions: questions.length,
         startedAt,
-        deadlineAt: rules?.durationMinutes
-          ? new Date(startedAt.getTime() + rules.durationMinutes * 60_000)
-          : null,
+        deadlineAt: sessionDeadline(startedAt, rules),
         questions: {
           createMany: {
             data: questions.map((question, position) => ({
@@ -159,11 +139,6 @@ export class SessionsService {
       : this.view(userId, session);
   }
 
-  /**
-   * Practice: the first answer is final and returns its correction. A skipped
-   * question reveals nothing and can still be answered until the test ends.
-   * Exam: the answer can be changed or cleared, and nothing is revealed.
-   */
   async answer(
     userId: string,
     id: string,
@@ -178,53 +153,27 @@ export class SessionsService {
         where: { id: sessionQuestionId, sessionId: id },
       });
       if (!session || !question) throw AppError.notFound('La pregunta');
-      if (session.status !== 'IN_PROGRESS' || isExpired(session)) {
-        throw AppError.conflict(
-          'SESSION_CLOSED',
-          'Este test ya ha terminado y no admite más respuestas.',
-        );
+      const { changes, outcome, reveals } = decideAnswer(
+        session,
+        question,
+        selectedIndex,
+        new Date(),
+      );
+      const saved = changes
+        ? await tx.testSessionQuestion.update({
+            where: { id: question.id },
+            data: changes,
+          })
+        : question;
+      if (outcome) {
+        await this.progress.record(tx, session, [
+          { questionId: question.questionId, outcome },
+        ]);
       }
-      if (selectedIndex !== null && selectedIndex >= question.options.length) {
-        throw AppError.badRequest(
-          'INVALID_OPTION',
-          'La opción elegida no existe.',
-        );
-      }
-
-      if (!hasImmediateFeedback(session.mode)) {
-        await tx.testSessionQuestion.update({
-          where: { id: question.id },
-          data: {
-            selectedIndex,
-            answeredAt: selectedIndex === null ? null : new Date(),
-          },
-        });
-        return { selectedIndex, correction: null };
-      }
-
-      // A retry after a lost reply gets the original correction back.
-      if (question.selectedIndex !== null) {
-        return {
-          selectedIndex: question.selectedIndex,
-          correction: toCorrection(question),
-        };
-      }
-      if (selectedIndex === null) {
-        await tx.testSessionQuestion.update({
-          where: { id: question.id },
-          data: { answeredAt: new Date() },
-        });
-        return { selectedIndex, correction: null };
-      }
-      const isCorrect = selectedIndex === question.correctIndex;
-      const answered = await tx.testSessionQuestion.update({
-        where: { id: question.id },
-        data: { selectedIndex, isCorrect, answeredAt: new Date() },
-      });
-      await this.progress.record(tx, session, [
-        { questionId: question.questionId, outcome: toOutcome(isCorrect) },
-      ]);
-      return { selectedIndex, correction: toCorrection(answered) };
+      return {
+        selectedIndex: saved.selectedIndex,
+        correction: reveals ? toCorrection(saved) : null,
+      };
     });
   }
 
@@ -233,71 +182,17 @@ export class SessionsService {
     const session = await this.prisma.withUserLock(userId, async (tx) => {
       const current = await this.load(tx, userId, id);
       if (current.status === 'COMPLETED') return current;
-      if (current.status === 'ABANDONED') {
-        throw AppError.conflict('SESSION_CLOSED', 'Este test se abandonó.');
-      }
-
-      const graded = current.questions.map((question) => ({
-        ...question,
-        isCorrect:
-          question.selectedIndex === null
-            ? null
-            : question.selectedIndex === question.correctIndex,
-      }));
+      const { answers, result } = gradeSession(current, new Date());
       if (!hasImmediateFeedback(current.mode)) {
         await tx.$executeRaw`
           UPDATE "TestSessionQuestion"
           SET "isCorrect" = ("selectedIndex" = "correctIndex")
           WHERE "sessionId" = ${id}::uuid`;
-        await this.progress.record(
-          tx,
-          current,
-          graded.map(({ questionId, isCorrect }) => ({
-            questionId,
-            outcome: toOutcome(isCorrect),
-          })),
-        );
-      } else {
-        // The rest was recorded as it was answered. A question never reached,
-        // because the test ended early, is not a mistake.
-        await this.progress.record(
-          tx,
-          current,
-          graded
-            .filter(isSkipped)
-            .map(({ questionId }) => ({ questionId, outcome: 'blank' })),
-        );
       }
-
-      const rules = current.examRules as unknown as ExamRules | null;
-      const result = scoreExam(
-        graded.map(({ pointsPerQuestion, isCorrect }) => ({
-          points: pointsPerQuestion.toNumber(),
-          isCorrect,
-        })),
-        rules ?? {
-          maxScore: 10,
-          passScore: 0,
-          penaltyNumerator: 0,
-          penaltyDenominator: 1,
-        },
-      );
-      const now = new Date();
+      await this.progress.record(tx, current, answers);
       return tx.testSession.update({
         where: { id },
-        data: {
-          status: 'COMPLETED',
-          correctCount: result.correctCount,
-          wrongCount: result.wrongCount,
-          blankCount: result.blankCount,
-          // Practice tests report accuracy, not a mark.
-          score: rules ? result.score : null,
-          passed: rules ? result.passed : null,
-          finishedAt:
-            current.deadlineAt && current.deadlineAt < now
-              ? current.deadlineAt
-              : now,
-        },
+        data: result,
         include: SESSION_WITH_QUESTIONS,
       });
     });
@@ -360,20 +255,5 @@ export class SessionsService {
       session,
       new Set(bookmarks.map((bookmark) => bookmark.questionId)),
     );
-  }
-
-  private title(
-    { mode, caseName }: CreateSessionDto,
-    rules: ExamRules | null,
-    questions: readonly { topicNumber: number; topicTitle: string }[],
-  ): string {
-    if (mode === 'EXAM') return rules?.configurationName ?? 'Simulacro';
-    if (mode === 'CASE') return caseName!;
-    if (mode !== 'TOPICS') return TITLES[mode];
-    const topics = new Map(questions.map((q) => [q.topicNumber, q.topicTitle]));
-    const [[number, title]] = topics;
-    return topics.size === 1
-      ? `Tema ${number}. ${title}`
-      : `Test de ${topics.size} temas`;
   }
 }

@@ -1,17 +1,5 @@
 import { createHash } from 'node:crypto';
-
-/**
- * Makes statements comparable: ignores case, accents, spacing and the
- * punctuation around the sentence.
- */
-export function normalizeStatement(statement: string): string {
-  return statement
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/^[\s¿¡"'«]+|[\s?!.:;"'»]+$/g, '');
-}
+import { normalizeStatement } from './normalize.js';
 
 /** Options stay case-sensitive: "Mb" and "MB" are different answers. */
 export function normalizeOption(option: string): string {

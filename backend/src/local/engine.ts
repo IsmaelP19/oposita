@@ -1,0 +1,351 @@
+import { AppError } from '../common/app-error.js';
+import { formatDay } from '../common/calendar.js';
+import type { SessionMode, SessionStatus } from '../common/domain.js';
+import {
+  hasFixedLength,
+  MAX_PRACTICE_QUESTIONS,
+  type SessionRequest,
+} from '../sessions/session-rules.js';
+import { decode, migrate, statement, type LocalDatabase } from './database.js';
+import { LocalCopy } from './local-copy.js';
+import { LocalProgress, type LocalSettings } from './local-progress.js';
+import { LocalSessions } from './local-sessions.js';
+import { LocalStats, type QuestionFilter } from './local-stats.js';
+
+/*
+ * The study part of the API, inside the iPhone. Nothing in this folder, or
+ * imported from it, may use Nest, Prisma or Node: it runs in a web view.
+ */
+
+export interface LocalResponse {
+  status: number;
+  body: unknown;
+}
+
+interface Call {
+  /** Identifiers in the path, in order. */
+  ids: string[];
+  query: URLSearchParams;
+  body: Record<string, unknown>;
+}
+
+type Route = [method: string, path: RegExp, run: (call: Call) => unknown];
+
+const MODES: readonly SessionMode[] = [
+  'TOPICS',
+  'RANDOM',
+  'EXAM',
+  'REVIEW',
+  'BOOKMARKS',
+  'CASE',
+  'INITIAL',
+];
+const STATUSES: readonly SessionStatus[] = [
+  'IN_PROGRESS',
+  'COMPLETED',
+  'ABANDONED',
+];
+const FILTERS: readonly QuestionFilter[] = [
+  'DUE',
+  'FAILED',
+  'CONSOLIDATED',
+  'BOOKMARKED',
+];
+
+const ACTIVE = 'activeOppositionId';
+
+export class LocalEngine {
+  private readonly stats: LocalStats;
+  private readonly sessions: LocalSessions;
+  private readonly progress: LocalProgress;
+  private readonly copies: LocalCopy;
+  private readonly routes: Route[];
+  /** The last request, whatever its result. */
+  private last: Promise<unknown>;
+
+  constructor(
+    private readonly db: LocalDatabase,
+    settings: LocalSettings = {
+      timeZone: 'Europe/Madrid',
+      consolidationStreak: 3,
+    },
+  ) {
+    this.progress = new LocalProgress(db, settings);
+    this.sessions = new LocalSessions(db, this.progress);
+    this.stats = new LocalStats(db, this.sessions, this.progress, settings);
+    this.copies = new LocalCopy(db);
+    this.routes = this.buildRoutes();
+    this.last = Promise.resolve();
+  }
+
+  /** Answers like the API: same paths, same bodies and same errors. */
+  handle(method: string, url: string, body?: unknown): Promise<LocalResponse> {
+    // One at a time: each request reads and then writes, and double taps must
+    // not answer or finish a test twice.
+    const response = this.last.then(() => this.respond(method, url, body));
+    this.last = response;
+    return response;
+  }
+
+  private migrated = false;
+
+  private async respond(
+    method: string,
+    url: string,
+    body: unknown,
+  ): Promise<LocalResponse> {
+    try {
+      if (!this.migrated) {
+        await migrate(this.db);
+        this.migrated = true;
+      }
+      const { pathname, searchParams } = new URL(url, 'http://local');
+      for (const [verb, path, run] of this.routes) {
+        const match = verb === method ? path.exec(pathname) : null;
+        if (!match) continue;
+        const result = await run({
+          ids: match.slice(1),
+          query: searchParams,
+          body: (body ?? {}) as Record<string, unknown>,
+        });
+        return result === undefined
+          ? { status: 204, body: null }
+          : // As it would arrive from the server.
+            {
+              status:
+                verb === 'POST' && pathname === '/api/sessions' ? 201 : 200,
+              body: JSON.parse(JSON.stringify(result)),
+            };
+      }
+      throw AppError.notFound('Esta función');
+    } catch (error) {
+      if (error instanceof AppError) {
+        const { status, code, message, details } = error;
+        return { status, body: { code, message, details } };
+      }
+      console.error(error);
+      return {
+        status: 500,
+        body: {
+          code: 'INTERNAL_ERROR',
+          message: 'Algo ha fallado al leer o guardar tus datos.',
+        },
+      };
+    }
+  }
+
+  private buildRoutes(): Route[] {
+    const { stats, sessions, progress, copies } = this;
+    const route = (
+      method: string,
+      path: string,
+      run: (call: Call) => unknown,
+    ): Route => [
+      method,
+      new RegExp(`^/api/${path.replaceAll(':id', '([\\da-f-]{36})')}$`, 'i'),
+      run,
+    ];
+    return [
+      route('GET', 'auth/config', () => ({
+        registrationEnabled: false,
+        fixedUser: 'owner',
+      })),
+      route('GET', 'auth/me', () => this.user()),
+      route('PATCH', 'auth/me', ({ body }) => this.updateUser(body)),
+      route('GET', 'oppositions', async () =>
+        (await stats.oppositions()).map((row) =>
+          decode(row, { isPublished: 'boolean' }),
+        ),
+      ),
+      route('GET', 'oppositions/:id/study', ({ ids: [id] }) => stats.study(id)),
+      route('GET', 'oppositions/:id/dashboard', ({ ids: [id] }) =>
+        stats.dashboard(id),
+      ),
+      route('GET', 'oppositions/:id/statistics', ({ ids: [id] }) =>
+        stats.statistics(id),
+      ),
+      route('GET', 'oppositions/:id/my-questions', ({ ids: [id], query }) =>
+        stats.myQuestions(id, {
+          filter: oneOf(FILTERS, query.get('filter'), 'filter'),
+          ...page(query),
+        }),
+      ),
+      route('PUT', 'oppositions/:id/exam-date', async ({ ids: [id], body }) => {
+        const exam = readExamDate(body);
+        await stats.opposition(id);
+        await progress.setExamDate(id, exam);
+      }),
+      route('DELETE', 'oppositions/:id/exam-date', async ({ ids: [id] }) => {
+        await stats.opposition(id);
+        await progress.setExamDate(id, null);
+      }),
+      route('DELETE', 'oppositions/:id/progress', ({ ids: [id] }) =>
+        stats.resetProgress(id),
+      ),
+      route('GET', 'topics/:id', ({ ids: [id] }) => stats.topic(id)),
+      route('GET', 'documents/:id', () => {
+        throw AppError.notFound('El documento');
+      }),
+      route('PUT', 'bookmarks/:id', ({ ids: [id] }) =>
+        stats.setBookmark(id, true),
+      ),
+      route('DELETE', 'bookmarks/:id', ({ ids: [id] }) =>
+        stats.setBookmark(id, false),
+      ),
+      route('POST', 'sessions', async ({ body }) => {
+        const request = readSessionRequest(body);
+        await stats.opposition(request.oppositionId);
+        return sessions.create(request);
+      }),
+      route('GET', 'sessions', ({ query }) =>
+        sessions.list({
+          oppositionId: requireText(query.get('oppositionId'), 'oppositionId'),
+          mode: optional(query.get('mode'), (value) =>
+            oneOf(MODES, value, 'mode'),
+          ),
+          status: optional(query.get('status'), (value) =>
+            oneOf(STATUSES, value, 'status'),
+          ),
+          ...page(query),
+        }),
+      ),
+      route('GET', 'sessions/:id', ({ ids: [id] }) => sessions.detail(id)),
+      route(
+        'PUT',
+        'sessions/:id/questions/:id/answer',
+        ({ ids: [id, questionId], body: { selectedIndex } }) =>
+          sessions.answer(
+            id,
+            questionId,
+            selectedIndex === null
+              ? null
+              : integer(selectedIndex, 0, Infinity, 'selectedIndex'),
+          ),
+      ),
+      route('POST', 'sessions/:id/finish', ({ ids: [id] }) =>
+        sessions.finish(id),
+      ),
+      route('POST', 'sessions/:id/abandon', ({ ids: [id] }) =>
+        sessions.abandon(id),
+      ),
+      route('GET', 'copy', () => copies.export()),
+      route('POST', 'copy', ({ body }) => copies.restore(body)),
+    ];
+  }
+
+  /** The only one there is. Without the parts for administrators. */
+  private async user() {
+    // The one chosen, if it is still there, or else the first.
+    const [row] = await this.db.run(
+      `SELECT id FROM opposition
+       ORDER BY id = (SELECT value FROM setting WHERE key = ?) DESC, position
+       LIMIT 1`,
+      [ACTIVE],
+    );
+    return {
+      id: 'local',
+      email: '',
+      displayName: '',
+      role: 'USER',
+      activeOppositionId: row?.['id'] ?? null,
+    };
+  }
+
+  private async updateUser({ activeOppositionId: id }: Call['body']) {
+    if (id !== undefined && id !== null) {
+      await this.stats.opposition(requireText(id, ACTIVE));
+      await this.db.write([
+        statement(
+          'INSERT OR REPLACE INTO setting (key, value) VALUES (?, ?)',
+          ACTIVE,
+          id,
+        ),
+      ]);
+    }
+    return this.user();
+  }
+}
+
+function invalid(field: string): never {
+  throw AppError.invalidData([field]);
+}
+
+function optional<T>(value: string | null, read: (value: string) => T) {
+  return value === null ? null : read(value);
+}
+
+function requireText(value: unknown, field: string): string {
+  return typeof value === 'string' && value !== '' ? value : invalid(field);
+}
+
+function oneOf<T extends string>(
+  values: readonly T[],
+  value: unknown,
+  field: string,
+): T {
+  return values.find((item) => item === value) ?? invalid(field);
+}
+
+function integer(
+  value: unknown,
+  min: number,
+  max: number,
+  field: string,
+): number {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= min &&
+    value <= max
+    ? value
+    : invalid(field);
+}
+
+function page(query: URLSearchParams): { page: number; pageSize: number } {
+  return {
+    page: integer(Number(query.get('page') ?? 1), 1, 100_000, 'page'),
+    pageSize: integer(Number(query.get('pageSize') ?? 20), 1, 100, 'pageSize'),
+  };
+}
+
+function readExamDate({ examOn, isEstimated }: Call['body']) {
+  const day = new Date(requireText(examOn, 'examOn'));
+  // A day such as 31 February would become another one.
+  if (Number.isNaN(day.getTime()) || formatDay(day) !== examOn) {
+    invalid('examOn');
+  }
+  if (typeof isEstimated !== 'boolean') invalid('isEstimated');
+  return { examOn: day, isEstimated };
+}
+
+function readSessionRequest(body: Call['body']): SessionRequest {
+  const mode = oneOf(MODES, body['mode'], 'mode');
+  const request: SessionRequest = {
+    oppositionId: requireText(body['oppositionId'], 'oppositionId'),
+    mode,
+    randomOrder: body['randomOrder'] !== false,
+    onlyNew: body['onlyNew'] === true,
+  };
+  if (!hasFixedLength(mode)) {
+    request.questionCount = integer(
+      body['questionCount'],
+      1,
+      MAX_PRACTICE_QUESTIONS,
+      'questionCount',
+    );
+  }
+  if (mode === 'CASE') {
+    request.caseName = requireText(body['caseName'], 'caseName');
+  }
+  if (mode === 'TOPICS') {
+    const topicIds = body['topicIds'];
+    if (!Array.isArray(topicIds) || topicIds.length === 0) invalid('topicIds');
+    request.topicIds = topicIds.map((id) => requireText(id, 'topicIds'));
+  }
+  if (mode === 'EXAM' && body['examConfigurationId'] !== undefined) {
+    request.examConfigurationId = requireText(
+      body['examConfigurationId'],
+      'examConfigurationId',
+    );
+  }
+  return request;
+}

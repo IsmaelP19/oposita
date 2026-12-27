@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { AppError } from '../common/app-error.js';
 import { formatDay } from '../common/calendar.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Transaction } from '../prisma/prisma.service.js';
@@ -9,30 +8,16 @@ import type { ExamRules } from '../sessions/session-view.js';
 import {
   COPY_FORMAT,
   COPY_VERSION,
-  CopyError,
-  parseCopy,
   type CopiedOpposition,
   type CopiedProgress,
   type CopiedQuestion,
   type CopiedSession,
   type Copy,
 } from './copy-format.js';
+import { readCopy } from './read-copy.js';
 
 /** Rows of one INSERT, to stay below the parameters PostgreSQL accepts. */
 const ROWS_AT_ONCE = 1000;
-
-const REJECTIONS: Record<CopyError['reason'], [code: string, message: string]> =
-  {
-    INVALID: [
-      'INVALID_COPY',
-      'La copia está dañada o incompleta. No se ha cambiado nada.',
-    ],
-    NOT_A_COPY: ['NOT_A_COPY', 'Este archivo no es una copia de Oposita.'],
-    NEWER_VERSION: [
-      'NEWER_COPY',
-      'La copia es de una versión más nueva de Oposita. Actualiza la aplicación y vuelve a intentarlo.',
-    ],
-  };
 
 export interface RestoredCopy {
   questions: number;
@@ -67,7 +52,7 @@ export class CopyService {
    * bank it adds and updates, but never deletes: other users may need the rest.
    */
   async restore(userId: string, file: unknown): Promise<RestoredCopy> {
-    const { bank, progress } = this.parse(file);
+    const { bank, progress } = readCopy(file);
     await this.prisma.$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
@@ -94,16 +79,6 @@ export class CopyService {
       questions: bank.reduce((sum, { questions }) => sum + questions.length, 0),
       sessions: progress.reduce((sum, item) => sum + item.sessions.length, 0),
     };
-  }
-
-  private parse(file: unknown): Copy {
-    try {
-      return parseCopy(file);
-    } catch (error) {
-      if (!(error instanceof CopyError)) throw error;
-      const [code, message] = REJECTIONS[error.reason];
-      throw AppError.badRequest(code, message, [error.path]);
-    }
   }
 
   private async exportBank(db: Transaction): Promise<CopiedOpposition[]> {

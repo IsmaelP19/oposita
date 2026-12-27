@@ -1,7 +1,8 @@
+import { AppError } from '../common/app-error.js';
 import { addDays } from '../common/calendar.js';
+import type { ProgressStatus } from '../common/domain.js';
 
 export type AnswerOutcome = 'correct' | 'wrong' | 'blank';
-export type ProgressStatus = 'NEW' | 'CORRECT' | 'FAILED' | 'CONSOLIDATED';
 
 /** Days until the next review after reaching each level, from level 1 on. */
 export const REVIEW_INTERVALS = [1, 3, 7, 16, 35] as const;
@@ -99,4 +100,65 @@ export function applyAnswer(
     dueOn,
     idealDueOn: dueOn,
   };
+}
+
+/** What to store after an answer. */
+export function recordAnswer(
+  previous: QuestionProgress | undefined,
+  questionId: string,
+  outcome: AnswerOutcome,
+  now: Date,
+  context: { today: Date; examOn: Date | null; consolidationLevel: number },
+) {
+  const { today, examOn, consolidationLevel } = context;
+  const { status, correctCount, wrongCount, blankCount, level, idealDueOn } =
+    applyAnswer(previous ?? EMPTY_PROGRESS, outcome, today, consolidationLevel);
+  return {
+    status,
+    correctCount,
+    wrongCount,
+    blankCount,
+    level,
+    idealDueOn,
+    dueOn:
+      idealDueOn && fitToExam(idealDueOn, today, examOn, spreadOf(questionId)),
+    ...(outcome === 'blank' ? {} : { lastAnsweredAt: now }),
+  };
+}
+
+export function checkExamDate(examOn: Date, today: Date): void {
+  if (examOn < today) {
+    throw AppError.badRequest(
+      'EXAM_DATE_IN_PAST',
+      'Elige una fecha de hoy en adelante.',
+    );
+  }
+}
+
+/** Reviews that change day with a new exam date, grouped by that day. */
+export function movedReviews(
+  reviews: readonly {
+    questionId: string;
+    dueOn: Date | null;
+    idealDueOn: Date | null;
+  }[],
+  today: Date,
+  examOn: Date | null,
+): { dueOn: Date; questionIds: string[] }[] {
+  const moved = new Map<number, string[]>();
+  for (const { questionId, dueOn, idealDueOn } of reviews) {
+    if (!idealDueOn) continue;
+    const day = fitToExam(
+      idealDueOn,
+      today,
+      examOn,
+      spreadOf(questionId),
+    ).getTime();
+    if (day === dueOn?.getTime()) continue;
+    moved.set(day, [...(moved.get(day) ?? []), questionId]);
+  }
+  return [...moved].map(([day, questionIds]) => ({
+    dueOn: new Date(day),
+    questionIds,
+  }));
 }

@@ -2,38 +2,23 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
 import { AppError } from '../common/app-error.js';
 import { calendarDay } from '../common/calendar.js';
-import { presentOptions, shuffle } from '../common/shuffle.js';
 import { ENV, type Env } from '../config/env.js';
-import type { Prisma, QuestionType } from '../generated/prisma/client.js';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { type Candidate, drawByTopic, drawCases } from './draw.js';
+import {
+  drawExam,
+  drawInitial,
+  drawPractice,
+  practicePicks,
+  takeSnapshot,
+  type ExamCandidate,
+  type Pick,
+  type QuestionSnapshot,
+} from './picking.js';
 import type { CreateSessionDto } from './sessions.dto.js';
 import type { ExamRules } from './session-view.js';
 
-type QuestionSnapshot = Omit<
-  Prisma.TestSessionQuestionCreateManySessionInput,
-  'position'
->;
-
-interface Pick {
-  id: string;
-  section: number;
-  points: number;
-}
-
-export interface PickedExam {
-  rules: ExamRules;
-  questions: QuestionSnapshot[];
-}
-
-interface ExamCandidate extends Candidate {
-  type: QuestionType;
-  topicNumber: number;
-}
-
-const isTheoretical = ({ type }: ExamCandidate) => type === 'THEORETICAL';
-
-/** Chooses questions from the live bank and freezes them for a session. */
+/** Reads the live bank to choose the questions of a session. */
 @Injectable()
 export class QuestionPicker {
   constructor(
@@ -62,19 +47,11 @@ export class QuestionPicker {
       select: { id: true },
       orderBy: [{ topic: { number: 'asc' } }, { externalId: 'asc' }],
     });
-    // Draw at random even in syllabus order, or the first ones always win.
-    const drawn = new Set(
-      shuffle(candidates.map((question) => question.id)).slice(
-        0,
-        dto.questionCount,
-      ),
+    const ids = drawPractice(
+      candidates.map(({ id }) => id),
+      dto.questionCount,
+      dto.randomOrder !== false,
     );
-    const ids =
-      dto.randomOrder === false
-        ? candidates
-            .map((question) => question.id)
-            .filter((id) => drawn.has(id))
-        : [...drawn];
     return this.practice(user.id, ids);
   }
 
@@ -118,37 +95,19 @@ export class QuestionPicker {
     );
   }
 
-  /** One question per topic, in syllabus order, to see where to start. */
   async pickInitial(
     userId: string,
     oppositionId: string,
   ): Promise<QuestionSnapshot[]> {
     const pool = await this.candidates(userId, oppositionId);
-    const withTheory = new Set(
-      pool.filter(isTheoretical).map(({ topicId }) => topicId),
-    );
-    const eligible = pool.filter(
-      (question) =>
-        isTheoretical(question) || !withTheory.has(question.topicId),
-    );
-    const topicCount = new Set(pool.map(({ topicId }) => topicId)).size;
-    return this.practice(
-      userId,
-      drawByTopic(eligible, topicCount)
-        .sort((a, b) => a.topicNumber - b.topicNumber)
-        .map(({ id }) => id),
-    );
+    return this.practice(userId, drawInitial(pool));
   }
 
-  /**
-   * Theory is shared among all the topics and practice comes in blocks from the
-   * same case. It is a way to train: a real exam may leave topics out.
-   */
   async pickExam(
     userId: string,
     oppositionId: string,
     configurationId?: string,
-  ): Promise<PickedExam> {
+  ): Promise<{ rules: ExamRules; questions: QuestionSnapshot[] }> {
     const configuration = await this.prisma.examConfiguration.findFirst({
       where: {
         oppositionId,
@@ -158,53 +117,11 @@ export class QuestionPicker {
     });
     if (!configuration) throw AppError.notFound('El simulacro');
 
-    let remaining = await this.candidates(userId, oppositionId);
-    const picked: Pick[] = [];
-    const missing: string[] = [];
-    for (const section of configuration.sections) {
-      const draw =
-        section.questionType === 'PRACTICAL' ? drawCases : drawByTopic;
-      const drawn = draw(
-        remaining.filter(({ type }) => type === section.questionType),
-        section.questionCount,
-      );
-      if (drawn.length < section.questionCount) {
-        missing.push(
-          `${section.name}: ${drawn.length} de ${section.questionCount}`,
-        );
-      }
-      remaining = remaining.filter((question) => !drawn.includes(question));
-      picked.push(
-        ...drawn.map(({ id }) => ({
-          id,
-          section: section.position,
-          points: section.pointsPerQuestion.toNumber(),
-        })),
-      );
-    }
-    // A shorter exam would give a mark that cannot be compared with others.
-    if (missing.length > 0) {
-      throw AppError.conflict(
-        'NOT_ENOUGH_QUESTIONS',
-        `El banco no tiene preguntas suficientes para este simulacro (${missing.join('; ')}).`,
-        missing,
-      );
-    }
-    return {
-      rules: {
-        configurationName: configuration.name,
-        maxScore: configuration.maxScore.toNumber(),
-        passScore: configuration.passScore.toNumber(),
-        penaltyNumerator: configuration.penaltyNumerator,
-        penaltyDenominator: configuration.penaltyDenominator,
-        durationMinutes: configuration.durationMinutes,
-        sections: configuration.sections.map(({ name, questionCount }) => ({
-          name,
-          questionCount,
-        })),
-      },
-      questions: await this.snapshot(userId, picked),
-    };
+    const { rules, picked } = drawExam(
+      configuration,
+      await this.candidates(userId, oppositionId),
+    );
+    return { rules, questions: await this.snapshot(userId, picked) };
   }
 
   private async candidates(
@@ -252,16 +169,7 @@ export class QuestionPicker {
     userId: string,
     ids: readonly string[],
   ): Promise<QuestionSnapshot[]> {
-    if (ids.length === 0) {
-      throw AppError.conflict(
-        'NO_QUESTIONS',
-        'No hay preguntas que cumplan esos criterios.',
-      );
-    }
-    return this.snapshot(
-      userId,
-      ids.map((id) => ({ id, section: 0, points: 1 })),
-    );
+    return this.snapshot(userId, practicePicks(ids));
   }
 
   private async snapshot(
@@ -275,33 +183,6 @@ export class QuestionPicker {
       }),
       this.lastSeen(userId),
     ]);
-    const byId = new Map(questions.map((question) => [question.id, question]));
-    return picked.flatMap(({ id, section, points }) => {
-      const question = byId.get(id);
-      // Deleted between the draw and this query.
-      if (!question) return [];
-      return [
-        {
-          questionId: question.id,
-          questionVersion: question.version,
-          sectionPosition: section,
-          topicId: question.topicId,
-          topicNumber: question.topic.number,
-          topicTitle: question.topic.title,
-          type: question.type,
-          difficulty: question.difficulty,
-          statement: question.statement,
-          explanation: question.explanation,
-          source: question.source,
-          reference: question.reference,
-          isGenerated: question.isGenerated,
-          documentId: question.documentId,
-          sourcePage: question.sourcePage,
-          seenBefore: seen.has(question.id),
-          pointsPerQuestion: points,
-          ...presentOptions(question.options, question.shuffleOptions),
-        },
-      ];
-    });
+    return takeSnapshot(picked, questions, seen);
   }
 }

@@ -1,0 +1,8 @@
+/* The iPhone app. It includes the study engine, which lives with the server and shares its rules. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "files": ["src/main.ts", "src/mobile/platform.ts"]
+}

@@ -107,6 +107,8 @@ jobs:
       - run: npx prettier --check src
       - run: npm test
       - run: npm run build
+      # Also proves that the engine needs nothing from the server packages.
+      - run: npm run build -- --configuration mobile
       - run: npm audit --omit=dev --audit-level=high
 
   generator:

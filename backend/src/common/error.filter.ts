@@ -42,7 +42,7 @@ export class ErrorFilter implements ExceptionFilter {
   } {
     if (exception instanceof AppError) {
       return {
-        status: exception.getStatus(),
+        status: exception.status,
         code: exception.code,
         message: exception.message,
         details: exception.details,

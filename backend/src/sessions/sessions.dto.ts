@@ -17,17 +17,7 @@ import {
 import { PageQuery } from '../common/pagination.js';
 import { SessionMode, SessionStatus } from '../generated/prisma/enums.js';
 import { TEXT_LIMITS } from '../import/import-validation.js';
-
-export const MAX_PRACTICE_QUESTIONS = 200;
-
-/** The other modes always have a fixed set of questions. */
-const MODES_WITH_FIXED_LENGTH: readonly SessionMode[] = [
-  SessionMode.EXAM,
-  SessionMode.CASE,
-  SessionMode.INITIAL,
-];
-const hasChosenLength = (dto: CreateSessionDto) =>
-  !MODES_WITH_FIXED_LENGTH.includes(dto.mode);
+import { hasFixedLength, MAX_PRACTICE_QUESTIONS } from './session-rules.js';
 
 export class CreateSessionDto {
   @IsUUID()
@@ -51,7 +41,7 @@ export class CreateSessionDto {
   caseName?: string;
 
   /** Upper limit: the test is shorter when fewer questions are available. */
-  @ValidateIf(hasChosenLength)
+  @ValidateIf((dto: CreateSessionDto) => !hasFixedLength(dto.mode))
   @IsInt()
   @Min(1)
   @Max(MAX_PRACTICE_QUESTIONS)

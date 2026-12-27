@@ -32,12 +32,7 @@ export function configureApp(app: NestExpressApplication): void {
       transform: true,
       whitelist: true,
       forbidNonWhitelisted: true,
-      exceptionFactory: (errors) =>
-        AppError.badRequest(
-          'VALIDATION_ERROR',
-          'Hay datos que no son válidos. Revísalos e inténtalo de nuevo.',
-          fieldNames(errors),
-        ),
+      exceptionFactory: (errors) => AppError.invalidData(fieldNames(errors)),
     }),
   );
   app.useGlobalFilters(new ErrorFilter());

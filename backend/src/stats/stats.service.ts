@@ -1,69 +1,31 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
 import { AppError } from '../common/app-error.js';
-import { calendarDay, daysBetween, formatDay } from '../common/calendar.js';
+import { calendarDay } from '../common/calendar.js';
 import { pageArgs } from '../common/pagination.js';
 import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { OppositionsService } from '../oppositions/oppositions.service.js';
-import { isExamDue, planTopics } from '../plan/plan.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProgressService } from '../progress/progress.service.js';
 import { countWords } from '../documents/markdown.js';
-import { outlinePoints } from '../questions/outline.js';
-import { toSessionSummary } from '../sessions/session-view.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { QuestionFilter, type ListMyQuestionsQuery } from './stats.dto.js';
 import {
-  findWeakTopics,
-  RECENT_ANSWERS,
-  type RecentResult,
-} from './weak-topics.js';
-
-const RECENT_SESSIONS = 5;
-const TREND_DAYS = 60;
-const EXAM_HISTORY = 30;
-
-export interface TopicProgress {
-  id: string;
-  number: number;
-  title: string;
-  description: string | null;
-  /** Active questions in the bank, split by the user's progress. */
-  questionCount: number;
-  newCount: number;
-  correctCount: number;
-  failedCount: number;
-  consolidatedCount: number;
-  /** Every answer ever given, including repeated questions. */
-  correctAnswers: number;
-  wrongAnswers: number;
-}
-
-/** A practical case, with the user's progress on its active questions. */
-export interface CaseProgress {
-  name: string;
-  /** Exam it comes from. Null if its questions cite different sources. */
-  source: string | null;
-  questionCount: number;
-  newCount: number;
-  failedCount: number;
-}
-
-export interface DailyResult {
-  day: string;
-  correct: number;
-  wrong: number;
-}
-
-/** Days as YYYY-MM-DD, or null if there are none. */
-interface Activity {
-  topics: { topicId: string; lastOn: string }[];
-  firstStudyOn: string | null;
-  lastExamOn: string | null;
-  /** Answers given today in review tests. */
-  reviewedToday: number;
-}
+  EXAM_HISTORY,
+  RECENT_SESSIONS,
+  toDashboardView,
+  toMyQuestionView,
+  toStatisticsView,
+  toStudyView,
+  toTopicView,
+  TREND_DAYS,
+  type Activity,
+  type CaseProgress,
+  type DailyResult,
+  type TopicProgress,
+} from './study-view.js';
+import { RECENT_ANSWERS, type RecentResult } from './weak-topics.js';
 
 @Injectable()
 export class StatsService {
@@ -102,40 +64,15 @@ export class StatsService {
           },
         }),
       ]);
-    const { id, name, organization, year, officialReference, officialUrl } =
-      opposition;
-    return {
-      opposition: {
-        id,
-        name,
-        organization,
-        year,
-        officialReference,
-        officialUrl,
-      },
+    return toStudyView({
+      opposition,
       topics,
       cases,
+      exams,
+      available: available.map(({ type, _count }) => ({ type, count: _count })),
       bookmarkedCount,
       consolidationStreak: this.env.consolidationStreak,
-      availableByType: Object.fromEntries(
-        available.map((row) => [row.type, row._count]),
-      ),
-      exams: exams.map((exam) => ({
-        id: exam.id,
-        name: exam.name,
-        isDefault: exam.isDefault,
-        durationMinutes: exam.durationMinutes,
-        maxScore: exam.maxScore.toNumber(),
-        passScore: exam.passScore.toNumber(),
-        penaltyNumerator: exam.penaltyNumerator,
-        penaltyDenominator: exam.penaltyDenominator,
-        sections: exam.sections.map((section) => ({
-          name: section.name,
-          questionType: section.questionType,
-          questionCount: section.questionCount,
-        })),
-      })),
-    };
+    });
   }
 
   async dashboard(user: CurrentUserData, oppositionId: string) {
@@ -193,28 +130,27 @@ export class StatsService {
         },
       }),
     ]);
-    return {
-      opposition: {
-        id: opposition.id,
-        name: opposition.name,
-        organization: opposition.organization,
-        year: opposition.year,
+    return toDashboardView(
+      {
+        opposition,
+        topics,
+        results,
+        activity,
+        examDate,
+        dueCount,
+        initialTests,
+        exams: {
+          count: exams._count,
+          averageScore: exams._avg.score?.toDecimalPlaces(2).toNumber() ?? null,
+        },
+        recent,
+        inProgress: inProgress && {
+          ...inProgress,
+          answeredCount: inProgress._count.questions,
+        },
       },
-      totals: this.totals(topics),
-      plan: this.plan(topics, results, activity, examDate, dueCount),
-      dueCount,
-      initialTestDone: initialTests > 0,
-      exams: {
-        count: exams._count,
-        averageScore: exams._avg.score?.toDecimalPlaces(2).toNumber() ?? null,
-      },
-      topics,
-      recentSessions: recent.map(toSessionSummary),
-      inProgress: inProgress && {
-        ...toSessionSummary(inProgress),
-        answeredCount: inProgress._count.questions,
-      },
-    };
+      calendarDay(new Date(), this.env.timeZone),
+    );
   }
 
   /** What the page of a topic shows. */
@@ -235,24 +171,15 @@ export class StatsService {
       },
     });
     if (!topic) throw AppError.notFound('El tema');
-    const { oppositionId, documents, description, summary, ...data } = topic;
-    await this.oppositions.findAccessible(user, oppositionId);
-    const topics = await this.topicProgress(user.id, oppositionId);
-    const index = topics.findIndex((item) => item.id === id);
-    const link = (item: TopicProgress | undefined) =>
-      item ? { id: item.id, number: item.number, title: item.title } : null;
-    return {
-      ...data,
-      points: outlinePoints(description),
-      summary: summary || null,
-      documents: documents.map(({ markdown, ...document }) => ({
+    await this.oppositions.findAccessible(user, topic.oppositionId);
+    return toTopicView(
+      topic,
+      await this.topicProgress(user.id, topic.oppositionId),
+      topic.documents.map(({ markdown, ...document }) => ({
         ...document,
         wordCount: countWords(markdown),
       })),
-      progress: topics[index],
-      previous: link(topics[index - 1]),
-      next: link(topics[index + 1]),
-    };
+    );
   }
 
   async setExamDate(
@@ -291,7 +218,7 @@ export class StatsService {
       oppositionId,
       status: 'COMPLETED',
     } as const;
-    const [topics, recent, daily, blanks, exams] = await Promise.all([
+    const [topics, results, daily, blankAnswers, exams] = await Promise.all([
       this.topicProgress(user.id, oppositionId),
       this.recentResults(user.id, oppositionId),
       this.dailyResults(user.id, oppositionId),
@@ -302,19 +229,7 @@ export class StatsService {
         take: EXAM_HISTORY,
       }),
     ]);
-    return {
-      totals: {
-        ...this.totals(topics),
-        blankAnswers: blanks,
-      },
-      topics,
-      weakTopics: findWeakTopics(recent),
-      daily,
-      exams: exams.reverse().map((exam) => ({
-        ...toSessionSummary(exam),
-        passScore: (exam.examRules as { passScore?: number } | null)?.passScore,
-      })),
-    };
+    return toStatisticsView({ topics, results, daily, blankAnswers, exams });
   }
 
   async myQuestions(
@@ -350,21 +265,17 @@ export class StatsService {
       this.prisma.question.count({ where }),
     ]);
     return {
-      items: questions.map(({ progress: [progress], ...question }) => ({
-        id: question.id,
-        statement: question.statement,
-        topicNumber: question.topic.number,
-        topicTitle: question.topic.title,
-        status: progress?.status ?? 'NEW',
-        correctCount: progress?.correctCount ?? 0,
-        wrongCount: progress?.wrongCount ?? 0,
-        blankCount: progress?.blankCount ?? 0,
-        level: progress?.level ?? 0,
-        /** Calendar day, as YYYY-MM-DD. */
-        dueOn: progress?.dueOn?.toISOString().slice(0, 10) ?? null,
-        lastAnsweredAt: progress?.lastAnsweredAt ?? null,
-        bookmarked: question.bookmarks.length > 0,
-      })),
+      items: questions.map(({ topic, bookmarks, progress, ...question }) =>
+        toMyQuestionView(
+          {
+            ...question,
+            topicNumber: topic.number,
+            topicTitle: topic.title,
+            bookmarked: bookmarks.length > 0,
+          },
+          progress[0],
+        ),
+      ),
       total,
       page: query.page,
       pageSize: query.pageSize,
@@ -398,53 +309,6 @@ export class StatsService {
   private due(userId: string) {
     const today = calendarDay(new Date(), this.env.timeZone);
     return { userId, dueOn: { lte: today } };
-  }
-
-  private plan(
-    topics: readonly TopicProgress[],
-    results: readonly RecentResult[],
-    activity: Activity,
-    examDate: { examOn: Date; isEstimated: boolean } | null,
-    dueCount: number,
-  ) {
-    const today = calendarDay(new Date(), this.env.timeZone);
-    const daysLeft = examDate && daysBetween(today, examDate.examOn);
-    const recent = new Map(results.map((result) => [result.topicId, result]));
-    const studiedOn = new Map(
-      activity.topics.map(({ topicId, lastOn }) => [topicId, new Date(lastOn)]),
-    );
-    const { studied, pending } = planTopics(
-      topics.map(({ id, number, questionCount }) => ({
-        id,
-        number,
-        questionCount,
-        correct: recent.get(id)?.correct ?? 0,
-        total: recent.get(id)?.total ?? 0,
-        lastStudiedOn: studiedOn.get(id) ?? null,
-      })),
-      today,
-      // A date that has gone by says nothing about the time left.
-      daysLeft !== null && daysLeft >= 0 ? daysLeft : null,
-    );
-    const { lastExamOn, firstStudyOn } = activity;
-    const lastExam = lastExamOn ? new Date(lastExamOn) : null;
-    return {
-      exam: examDate && {
-        examOn: formatDay(examDate.examOn),
-        isEstimated: examDate.isEstimated,
-        daysLeft,
-      },
-      reviews: { due: dueCount, doneToday: activity.reviewedToday },
-      topics: { studied, pending },
-      mockExam: {
-        due: isExamDue(
-          today,
-          lastExam,
-          firstStudyOn ? new Date(firstStudyOn) : null,
-        ),
-        doneToday: lastExam?.getTime() === today.getTime(),
-      },
-    };
   }
 
   /** When the user studied, in calendar days. */
@@ -485,20 +349,6 @@ export class StatsService {
           AND s.status = 'COMPLETED'`,
     ]);
     return { topics, ...summary };
-  }
-
-  private totals(topics: readonly TopicProgress[]) {
-    const sum = (key: keyof TopicProgress) =>
-      topics.reduce((total, topic) => total + Number(topic[key]), 0);
-    return {
-      questionCount: sum('questionCount'),
-      newCount: sum('newCount'),
-      correctCount: sum('correctCount'),
-      failedCount: sum('failedCount'),
-      consolidatedCount: sum('consolidatedCount'),
-      correctAnswers: sum('correctAnswers'),
-      wrongAnswers: sum('wrongAnswers'),
-    };
   }
 
   private topicProgress(
@@ -581,7 +431,8 @@ export class StatsService {
           )
       ) answers
       WHERE recency <= ${RECENT_ANSWERS}
-      GROUP BY "topicId"`;
+      GROUP BY "topicId"
+      ORDER BY "topicId"`;
   }
 
   private caseProgress(

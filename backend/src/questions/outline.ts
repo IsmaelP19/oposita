@@ -1,5 +1,5 @@
-import type { QuestionType } from '../generated/prisma/enums.js';
-import { normalizeStatement } from './content-hash.js';
+import type { QuestionType } from '../common/domain.js';
+import { normalizeStatement } from './normalize.js';
 
 export interface TaggedQuestion {
   type: QuestionType;

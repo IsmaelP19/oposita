@@ -1,10 +1,7 @@
 import { findQuote } from '../documents/markdown.js';
 import { TEXT_LIMITS } from '../import/import-validation.js';
-import {
-  contentHash,
-  normalizeOption,
-  normalizeStatement,
-} from '../questions/content-hash.js';
+import { contentHash, normalizeOption } from '../questions/content-hash.js';
+import { normalizeStatement } from '../questions/normalize.js';
 import type { GeneratedQuestionDto } from './generation.dto.js';
 
 export const DISCARD_REASONS = [

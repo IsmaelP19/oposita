@@ -1,4 +1,5 @@
-import { contentHash, normalizeStatement } from '../questions/content-hash.js';
+import { contentHash } from '../questions/content-hash.js';
+import { normalizeStatement } from '../questions/normalize.js';
 import type { ImportedQuestion, ValidatedRow } from './import-validation.js';
 
 export type ImportAction =

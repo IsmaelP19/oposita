@@ -66,13 +66,38 @@ erDiagram
 ## Copy as JSON
 
 `copy-format.ts` defines the file and checks it whole before anything is written. It has no dependencies, because the
-iPhone will use the same source. A change that an older version could not read needs a new `COPY_VERSION`.
+iPhone uses the same source. A change that an older version could not read needs a new `COPY_VERSION`.
 
 - `GET /api/copy` and `POST /api/copy` are for administrators: the file has the answer key.
 - Things keep their ids. A new installation gives other ids to the same bank, so restoring also matches oppositions by
   slug, topics by number, exams by name and questions by external id, and translates the references.
 - The progress of the user is replaced, in one transaction with the user lock. The bank is only added to or updated.
 - Study material is not included, so restored questions lose the link to the document but keep its page and source.
+
+## Study engine of the iPhone
+
+The iPhone app shows the same pages without a server. `frontend/src/mobile/local-api.ts` intercepts their requests to
+`/api/` and `backend/src/local/engine.ts` answers them from a SQLite database inside the app.
+
+```mermaid
+flowchart LR
+  Pages["Angular pages"] -->|"Mac"| API["NestJS API"] --> PG[("PostgreSQL")]
+  Pages -->|"iPhone"| Engine["LocalEngine"] --> Lite[("SQLite")]
+  API --> Rules["Shared rules"]
+  Engine --> Rules
+```
+
+- **Shared, the same files:** choice of questions (`picking.ts`), answers, deadlines and marks (`session-rules.ts`,
+  `scoring.ts`), reviews and daily plan (`progress/`), what each response shows (`session-view.ts`, `study-view.ts`) and
+  the copy format. They import nothing from Nest, Prisma or Node.
+- **Written twice:** the queries, and the validation of requests. `test/study.e2e-spec.ts` runs the same tests against
+  both, and compares every study response with the same history. A change in one of them needs the other.
+- Only study requests exist there, with one user who is not an administrator. The bank is managed on the Mac.
+- Requests run one at a time and each one writes in a single transaction, which takes the place of the user lock.
+- The answer key is inside the app, which has a single user. The responses still hide it until it is due.
+- `tsconfig.mobile.json` includes the engine only in the `mobile` build. The web build does not contain it.
+- To compare with a real copy too: `OPOSITA_COPY=/path/oposita-mac.json npm run test:e2e -- study`. If it fails, it says
+  where, not what.
 
 ## A test, from start to end
 
