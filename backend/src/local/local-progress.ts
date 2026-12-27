@@ -122,6 +122,14 @@ export class LocalProgress {
     );
     await this.db.write([
       statement('DELETE FROM examDate WHERE oppositionId = ?', oppositionId),
+      statement(
+        `INSERT INTO progressState (oppositionId, examDateRemovedAt)
+         VALUES (?, ?)
+         ON CONFLICT (oppositionId) DO UPDATE SET
+           examDateRemovedAt = excluded.examDateRemovedAt`,
+        oppositionId,
+        exam ? null : now,
+      ),
       ...(exam
         ? [
             statement(

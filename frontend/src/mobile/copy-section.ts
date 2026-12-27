@@ -10,10 +10,10 @@ import {
 import type { FoundCopy } from '../../../backend/src/local/backup';
 import { ToastService } from '../app/core/toast.service';
 import { ConfirmDialog } from '../app/shared/confirm-dialog';
-import { BackupService, message, wasCancelled } from './backup.service';
+import { BackupService, describeMerge, message, wasCancelled } from './backup.service';
 import { CopyList } from './copy-list';
 
-type Task = 'pick' | 'copy' | 'search' | 'restore' | 'bank';
+type Task = 'pick' | 'copy' | 'search' | 'restore' | 'merge';
 
 /** Takes the place of the section of the web: here the copies go to iCloud Drive. */
 @Component({
@@ -21,18 +21,24 @@ type Task = 'pick' | 'copy' | 'search' | 'restore' | 'bank';
   imports: [ConfirmDialog, CopyList, DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section aria-labelledby="bank-title">
-      <h2 id="bank-title" class="text-xl">Preguntas</h2>
+    <section aria-labelledby="merge-title">
+      <h2 id="merge-title" class="text-xl">Combinar con el Mac</h2>
       <p class="mt-1.5 text-muted">
-        Trae del Mac las preguntas nuevas y las corregidas. Tu progreso no cambia.
+        Al abrir la aplicación se suman los tests que hayas terminado en el Mac y se traen sus
+        preguntas. Un test a medias sigue donde lo empezaste.
       </p>
+      @if (backup.mergeFailure(); as text) {
+        <p role="alert" class="notice mt-3 bg-warn-soft text-warn-ink">
+          No se ha podido combinar. {{ text }}
+        </p>
+      }
       <button
         type="button"
         class="btn btn-secondary mt-3 w-full"
         [disabled]="task() !== null || !backup.folderName()"
-        (click)="updateBank()"
+        (click)="merge()"
       >
-        {{ task() === 'bank' ? 'Actualizando…' : 'Actualizar preguntas' }}
+        {{ task() === 'merge' ? 'Combinando…' : 'Combinar ahora' }}
       </button>
     </section>
 
@@ -116,7 +122,8 @@ type Task = 'pick' | 'copy' | 'search' | 'restore' | 'bank';
     >
       @if (chosen(); as copy) {
         Es del {{ copy.exportedAt | date: "d 'de' MMMM 'de' y, H:mm" }}. Sustituirá las preguntas y
-        el progreso de este iPhone. Lo que tienes ahora se guardará como «copia anterior».
+        el progreso de este iPhone. Lo que tienes ahora se guardará como «copia anterior». Al
+        combinar volverán los tests que siga teniendo el Mac.
       }
     </app-confirm-dialog>
   `,
@@ -153,11 +160,9 @@ export class CopySection {
     });
   }
 
-  protected updateBank(): Promise<void> {
-    return this.run('bank', async () => {
-      const { questions, added } = await this.backup.updateBank();
-      const news = added === 0 ? 'ninguna nueva' : added === 1 ? '1 nueva' : `${added} nuevas`;
-      this.toast.info(`Preguntas actualizadas: ${questions}, ${news}.`);
+  protected merge(): Promise<void> {
+    return this.run('merge', async () => {
+      this.toast.info(describeMerge(await this.backup.merge()));
       this.restored.emit();
     });
   }

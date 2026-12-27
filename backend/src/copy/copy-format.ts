@@ -68,6 +68,12 @@ const nullable =
   (value, path) =>
     value === null ? null : inner(value, path);
 
+/** For what older copies do not have. */
+const missing =
+  <T>(fallback: T, inner: Check<T>): Check<T> =>
+  (value, path) =>
+    value === undefined ? structuredClone(fallback) : inner(value, path);
+
 const list =
   <T>(inner: Check<T>): Check<T[]> =>
   (value, path) => {
@@ -229,7 +235,21 @@ const progress = object({
   examDate: nullable(
     object({ examOn: day, isEstimated: flag, updatedAt: instant }),
   ),
+  /** When the date was removed, if it was. */
+  examDateRemovedAt: missing<string | null>(null, nullable(instant)),
+  /**
+   * The user started from zero: tests finished until `before` do not count.
+   * Null if a copy was restored to undo it. The latest change wins.
+   */
+  reset: missing<{ before: string | null; changedAt: string } | null>(
+    null,
+    nullable(object({ before: nullable(instant), changedAt: instant })),
+  ),
   bookmarks: list(object({ questionId: id, createdAt: instant })),
+  removedBookmarks: missing<{ questionId: string; removedAt: string }[]>(
+    [],
+    list(object({ questionId: id, removedAt: instant })),
+  ),
   reviews: list(
     object({
       questionId: id,
@@ -301,7 +321,11 @@ function checkReferences({ bank, progress: progresses }: Copy): void {
     const path = `progress[${index}]`;
     if (!oppositions.has(item.oppositionId)) throw new CopyError(path);
     unique(item.reviews, `${path}.reviews`, (review) => review.questionId);
-    unique(item.bookmarks, `${path}.bookmarks`, (mark) => mark.questionId);
+    unique(
+      [...item.bookmarks, ...item.removedBookmarks],
+      `${path}.bookmarks`,
+      (mark) => mark.questionId,
+    );
     item.sessions.forEach(({ questions }, position) => {
       const at = `${path}.sessions[${position}].questions`;
       unique(questions, at, (asked) => asked.id);

@@ -74,7 +74,7 @@ export class LocalEngine {
 
   constructor(
     private readonly store: LocalDatabase,
-    settings: LocalSettings = {
+    private readonly settings: LocalSettings = {
       timeZone: 'Europe/Madrid',
       consolidationStreak: 3,
     },
@@ -276,8 +276,10 @@ export class LocalEngine {
       ),
       route('GET', 'copy', () => copies.export()),
       route('POST', 'copy', ({ body }) => copies.restore(body)),
-      // Only here: on the Mac the bank is edited.
-      route('PUT', 'bank', ({ body }) => copies.updateBank(body)),
+      // The bank comes too: here it is not edited.
+      route('POST', 'copy/merge', ({ body, query }) =>
+        copies.merge(body, this.settings, query.get('preview') === 'true'),
+      ),
     ];
   }
 

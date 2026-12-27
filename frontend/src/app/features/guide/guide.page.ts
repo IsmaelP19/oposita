@@ -131,17 +131,16 @@ interface Place {
 
       @if (!platform.web) {
         <section class="mt-8" aria-labelledby="copies-title">
-          <h2 id="copies-title" class="text-xl">Tus copias y las preguntas</h2>
+          <h2 id="copies-title" class="text-xl">El Mac y el iPhone</h2>
           <ul class="mt-3 list-disc space-y-2 pl-5 marker:text-muted">
             <li>Al terminar un test se guarda una copia en tu carpeta de iCloud.</li>
             <li>
-              Las preguntas se añaden y se corrigen en el Mac. Para traerlas, usa «Actualizar
-              preguntas» en Ajustes. Tu progreso no cambia.
+              Puedes estudiar en los dos. Al abrir la aplicación se suman los tests terminados en el
+              Mac, y el Mac suma los tuyos cuando está encendido con Oposita abierto.
             </li>
-            <li>
-              El Mac y el iPhone no combinan su progreso. Estudia solo en uno: restaurar una copia
-              sustituye lo que haya.
-            </li>
+            <li>Un test a medias sigue donde lo empezaste. Cuando lo cierres, pasará al otro.</li>
+            <li>Si borras tu progreso en uno, también se borrará en el otro.</li>
+            <li>Las preguntas se añaden y se corrigen en el Mac, y llegan aquí al combinar.</li>
           </ul>
         </section>
       }

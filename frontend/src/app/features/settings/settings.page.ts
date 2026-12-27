@@ -198,6 +198,9 @@ import { CopySection } from './copy-section';
       >
         Perderás todos tus tests, también el que tengas a medias, las estadísticas y los repasos. No
         se puede deshacer.
+        @if (auth.isAdmin() || !platform.web) {
+          Si combinas el Mac y el iPhone, se borrarán en los dos.
+        }
       </app-confirm-dialog>
     </div>
   `,

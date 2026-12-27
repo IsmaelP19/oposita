@@ -7,6 +7,7 @@ import type { LocalEngine } from './engine.js';
 export const COPY_FILES = {
   phone: 'oposita-iphone.json',
   previous: 'oposita-iphone-anterior.json',
+  beforeMerge: 'oposita-iphone-antes-de-combinar.json',
   mac: 'oposita-mac.json',
 } as const;
 
@@ -27,6 +28,14 @@ export interface FoundCopy {
 }
 
 const COPIED = 'copiedAt';
+/** The copy of the Mac that was merged last. */
+const MERGED = 'mergedCopy';
+
+export interface Merged {
+  changed: boolean;
+  tests: number;
+  questions: number;
+}
 
 /** The copies of the iPhone in the folder chosen by the user. */
 export class Backup {
@@ -61,7 +70,7 @@ export class Backup {
   async find(): Promise<{ copies: FoundCopy[]; problems: string[] }> {
     const copies: FoundCopy[] = [];
     const problems: string[] = [];
-    for (const origin of ['phone', 'mac', 'previous'] as const) {
+    for (const origin of ['phone', 'mac', 'previous', 'beforeMerge'] as const) {
       try {
         const copy = await this.read(origin);
         if (!copy) continue;
@@ -94,14 +103,38 @@ export class Backup {
     return this.enqueue(() => this.keep());
   }
 
-  /** Brings the questions of the Mac and leaves the progress alone. */
-  updateBank(): Promise<{ questions: number; added: number }> {
+  /**
+   * Joins the progress of the Mac with the one here, and takes its questions.
+   * With `onlyNew`, null if that copy was already merged or does not exist.
+   */
+  merge(onlyNew: true): Promise<Merged | null>;
+  merge(onlyNew?: false): Promise<Merged>;
+  merge(onlyNew = false): Promise<Merged | null> {
     return this.enqueue(async () => {
-      const copy = await this.read('mac');
-      if (!copy) {
+      const current = await this.current();
+      const mac = current && (await this.read('mac'));
+      if (!mac) {
+        if (onlyNew) return null;
         throw AppError.notFound(`El archivo ${COPY_FILES.mac}`);
       }
-      return this.request('PUT', '/api/bank', copy);
+      if (onlyNew && (await this.engine.recall(MERGED)) === mac.exportedAt) {
+        return null;
+      }
+      const path = '/api/copy/merge';
+      let result = await this.request<Merged>(
+        'POST',
+        `${path}?preview=true`,
+        mac,
+      );
+      if (result.changed) {
+        await this.folder.write(
+          COPY_FILES.beforeMerge,
+          JSON.stringify(current),
+        );
+        result = await this.request('POST', path, mac);
+      }
+      await this.engine.remember(MERGED, mac.exportedAt);
+      return result;
     });
   }
 

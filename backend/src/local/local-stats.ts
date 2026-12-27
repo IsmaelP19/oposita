@@ -232,7 +232,14 @@ export class LocalStats {
 
   async setBookmark(questionId: string, bookmarked: boolean): Promise<void> {
     if (!bookmarked) {
+      // First the note, taken from the bookmark while it is there.
       await this.db.write([
+        statement(
+          `INSERT OR REPLACE INTO removedBookmark (questionId, removedAt)
+           SELECT questionId, ? FROM bookmark WHERE questionId = ?`,
+          new Date(),
+          questionId,
+        ),
         statement('DELETE FROM bookmark WHERE questionId = ?', questionId),
       ]);
       return;
@@ -248,13 +255,25 @@ export class LocalStats {
         questionId,
         new Date(),
       ),
+      statement('DELETE FROM removedBookmark WHERE questionId = ?', questionId),
     ]);
   }
 
   /** Bookmarks and the exam date are choices of the user, so they stay. */
   async resetProgress(id: string): Promise<void> {
     await this.opposition(id);
+    const now = new Date();
     await this.db.write([
+      statement(
+        `INSERT INTO progressState (oppositionId, resetBefore, resetChangedAt)
+         VALUES (?, ?, ?)
+         ON CONFLICT (oppositionId) DO UPDATE SET
+           resetBefore = excluded.resetBefore,
+           resetChangedAt = excluded.resetChangedAt`,
+        id,
+        now,
+        now,
+      ),
       statement('DELETE FROM session WHERE oppositionId = ?', id),
       statement(
         `DELETE FROM review WHERE questionId IN

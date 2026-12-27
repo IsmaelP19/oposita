@@ -194,7 +194,11 @@ describe('Backup', () => {
     const next = bank(['A', 'B'], base);
     next.bank[0].questions[0].statement = 'Corregida';
     files.set(COPY_FILES.mac, JSON.stringify(next));
-    expect(await backup.updateBank()).toEqual({ questions: 2, added: 1 });
+    expect(await backup.merge()).toEqual({
+      changed: true,
+      questions: 1,
+      tests: 0,
+    });
 
     const after = await now();
     expect(after.bank).toEqual(next.bank);
@@ -213,7 +217,7 @@ describe('Backup', () => {
     await start();
     await study();
     files.set(COPY_FILES.mac, JSON.stringify(bank(['Z'], 500)));
-    await backup.updateBank();
+    await backup.merge();
     const [progress] = (await now()).progress;
     expect(progress.reviews).toEqual([]);
     expect(progress.sessions[0].questions[0].questionId).toBeNull();
@@ -226,12 +230,36 @@ describe('Backup', () => {
     const other = bank(['A'], 500);
     other.bank[0].slug = 'other';
     files.set(COPY_FILES.mac, JSON.stringify(other));
-    await expect(backup.updateBank()).rejects.toMatchObject({
+    await expect(backup.merge()).rejects.toMatchObject({
       code: 'OPPOSITION_MISSING',
     });
     expect((await now()).progress[0].sessions).toHaveLength(1);
     files.delete(COPY_FILES.mac);
-    await expect(backup.updateBank()).rejects.toMatchObject({ status: 404 });
+    await expect(backup.merge()).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('merges each copy of the Mac once, and keeps what there was', async () => {
+    expect(await backup.merge(true)).toBeNull();
+    files.set(COPY_FILES.mac, JSON.stringify(bank(['A', 'B'])));
+    // Nothing is chosen for the user on the first launch.
+    expect(await backup.merge(true)).toBeNull();
+    await start();
+    expect(await backup.merge(true)).toMatchObject({ changed: false });
+    expect(files.has(COPY_FILES.beforeMerge)).toBe(false);
+    await study();
+    const before = (await now()).progress;
+
+    const mac = bank(['A', 'B', 'C']);
+    mac.exportedAt = '2026-12-27T11:00:00.000Z';
+    files.set(COPY_FILES.mac, JSON.stringify(mac));
+    isFolderBroken = true;
+    await expect(backup.merge(true)).rejects.toThrow('Sin acceso');
+    expect((await now()).bank[0].questions).toHaveLength(2);
+    isFolderBroken = false;
+    expect(await backup.merge(true)).toMatchObject({ questions: 1 });
+    expect(saved('beforeMerge').progress).toEqual(before);
+    expect((await now()).progress).toEqual(before);
+    expect(await backup.merge(true)).toBeNull();
   });
 
   it('explains which files cannot be used', async () => {

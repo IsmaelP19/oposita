@@ -60,6 +60,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - En tu ordenador se abre sin iniciar sesión, y tiene un [usuario de pruebas](#usuario-de-pruebas) aparte.
 - [Copias de seguridad](#copias-de-seguridad) diarias en tu Mac y en iCloud Drive.
 - **Copia en un archivo:** descarga o restaura tus preguntas y tu progreso desde *Ajustes*.
+- **Mac e iPhone:** estudia en los dos y [combina los avances](#combinar-el-mac-y-el-iphone).
 
 ## Cómo está hecha
 
@@ -232,6 +233,18 @@ npm run publish --prefix mobile
 
 El número de versión sube solo. Para cambiar el primero o el segundo, edita `version` en `mobile/package.json`.
 
+#### Combinar el Mac y el iPhone
+
+El iPhone suma lo del Mac al abrirse. El Mac suma lo del iPhone con la tarea de las
+[copias de seguridad](#copias-de-seguridad), si está encendido con Oposita abierto, o a mano en *Ajustes → Combinar con el
+iPhone*.
+
+- Pasan los tests cerrados, los repasos, las favoritas y la fecha de examen. Un test a medias sigue donde lo empezaste.
+- Las preguntas van siempre del Mac al iPhone.
+- **Borrar tu progreso en uno lo borra también en el otro.**
+- Restaurar una copia no quita lo que tenga el otro dispositivo: volverá al combinar.
+- Antes de cambiar nada se guarda lo que había: en el Mac, en `backups/merges/`; en el iPhone, en la carpeta de iCloud.
+
 ### Copias de seguridad
 
 En un Mac, instala una tarea que guarda una copia al día, aquí y en iCloud Drive:
@@ -242,7 +255,7 @@ scripts/install-daily-backup.sh
 
 Para usar un disco externo en lugar de iCloud, pásale otra carpeta como argumento. Cada copia contiene la base de datos y
 `private/`, pero no `.env`. Se conservan las últimas 14 diarias y 8 semanales. Si Docker está apagado, lo intenta de nuevo
-cada hora, y avisa tras tres días sin copia. El registro está en `backups/daily.log`. Copia la base de datos de desarrollo.
+a los 15 minutos, y avisa tras tres días sin copia. El registro está en `backups/daily.log`. Copia la base de datos de desarrollo.
 
 Para comprobar que la última copia se puede restaurar, sin tocar los datos actuales:
 
@@ -276,7 +289,7 @@ Al restaurar:
 - Las preguntas de la copia se añaden o se actualizan. Las que no estén en ella se conservan.
 - Antes se descarga una copia de lo que hay.
 
-La tarea de las copias diarias también guarda este archivo, cada hora y solo si algo ha cambiado, en la carpeta
+La tarea de las copias diarias también guarda este archivo, cada 15 minutos y solo si algo ha cambiado, en la carpeta
 *Oposita iPhone* de iCloud Drive, si existe. Es siempre el progreso de `ADMIN_EMAIL`, no el del usuario de pruebas.
 
 ## Preguntas a partir de tus temas

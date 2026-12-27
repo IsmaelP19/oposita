@@ -8,6 +8,14 @@ import {
   type Copy,
 } from '../copy/copy-format.js';
 import { AppError } from '../common/app-error.js';
+import {
+  linkProgress,
+  mergeProgress,
+  newTests,
+  resetAfterRestore,
+  sameProgress,
+  type MergeSettings,
+} from '../copy/merge.js';
 import { readCopy } from '../copy/read-copy.js';
 import {
   decode,
@@ -29,7 +37,81 @@ export class LocalCopy {
     questions: number;
     sessions: number;
   }> {
-    const { bank, progress } = readCopy(file);
+    const copy = readCopy(file);
+    const here = await this.export();
+    const now = new Date();
+    return this.replace({
+      ...copy,
+      progress: copy.progress.map((item) => {
+        const current = here.progress.find(
+          ({ oppositionId }) => oppositionId === item.oppositionId,
+        );
+        const reset = resetAfterRestore(
+          item.reset,
+          current?.reset ?? null,
+          now,
+        );
+        return { ...item, reset };
+      }),
+    });
+  }
+
+  /**
+   * Takes the bank of the Mac, and joins its progress with the one here. With
+   * `preview`, only says what it would do.
+   */
+  async merge(
+    file: unknown,
+    settings: MergeSettings,
+    preview = false,
+  ): Promise<{ changed: boolean; tests: number; questions: number }> {
+    const mac = readCopy(file);
+    const here = readCopy(await this.export());
+    const linked = here.progress.flatMap((progress) => {
+      const found = linkProgress(progress, here, mac.bank);
+      if (found) return [found];
+      if (isEmpty(progress)) return [];
+      const { name } = here.bank.find(
+        ({ id }) => id === progress.oppositionId,
+      )!;
+      throw AppError.conflict(
+        'OPPOSITION_MISSING',
+        `La copia del Mac no incluye «${name}». No se ha cambiado nada.`,
+      );
+    });
+    let tests = 0;
+    // By opposition: a copy may have one without saying anything of its progress.
+    const progress = mac.bank.map(({ id }) => {
+      const [mine, theirs] = [linked, mac.progress].map(
+        (list) =>
+          list.find(({ oppositionId }) => oppositionId === id) ??
+          emptyProgress(id),
+      );
+      const merged = mergeProgress(mine, theirs, settings);
+      tests += newTests(mine.sessions, merged.sessions);
+      return merged;
+    });
+    const before = new Set(
+      here.bank.flatMap((item) => item.questions.map((q) => q.externalId)),
+    );
+    const changed =
+      JSON.stringify(here.bank) !== JSON.stringify(mac.bank) ||
+      progress.length !== here.progress.length ||
+      progress.some((item, index) => !sameProgress(item, here.progress[index]));
+    if (changed && !preview) await this.replace({ ...mac, progress });
+    return {
+      changed,
+      tests,
+      questions: mac.bank
+        .flatMap((item) => item.questions)
+        .filter((question) => !before.has(question.externalId)).length,
+    };
+  }
+
+  private async replace({ bank, progress }: Copy): Promise<{
+    questions: number;
+    sessions: number;
+  }> {
     const questions = bank.flatMap((item) =>
       item.questions.map((question) => ({
         oppositionId: item.id,
@@ -94,6 +176,21 @@ export class LocalCopy {
         progress.flatMap(({ bookmarks }) => bookmarks.filter(inBank)),
       ),
       insert(
+        'removedBookmark',
+        progress.flatMap(({ removedBookmarks }) =>
+          removedBookmarks.filter(inBank),
+        ),
+      ),
+      insert(
+        'progressState',
+        progress.map(({ oppositionId, reset, examDateRemovedAt }) => ({
+          oppositionId,
+          resetBefore: reset?.before,
+          resetChangedAt: reset?.changedAt,
+          examDateRemovedAt,
+        })),
+      ),
+      insert(
         'examDate',
         progress.flatMap(({ oppositionId, examDate }) =>
           examDate ? [{ oppositionId, ...examDate }] : [],
@@ -101,24 +198,6 @@ export class LocalCopy {
       ),
     ]);
     return { questions: questions.length, sessions: sessions.length };
-  }
-
-  /** The bank as in the file, and the progress as it is here. */
-  async updateBank(file: unknown): Promise<{
-    questions: number;
-    added: number;
-  }> {
-    const next = readCopy(file);
-    const here = await this.export();
-    const before = new Set(
-      here.bank.flatMap((item) => item.questions.map((q) => q.externalId)),
-    );
-    await this.restore({ ...next, progress: moveProgress(here, next.bank) });
-    const questions = next.bank.flatMap((item) => item.questions);
-    return {
-      questions: questions.length,
-      added: questions.filter((q) => !before.has(q.externalId)).length,
-    };
   }
 
   async export(): Promise<Copy> {
@@ -188,6 +267,13 @@ export class LocalCopy {
       `SELECT b.* FROM bookmark b JOIN question q ON q.id = b.questionId
        WHERE q.oppositionId = ? ORDER BY b.questionId`,
     );
+    const removedBookmarks = await rows(
+      `SELECT b.* FROM removedBookmark b JOIN question q ON q.id = b.questionId
+       WHERE q.oppositionId = ? ORDER BY b.questionId`,
+    );
+    const [state] = await rows(
+      'SELECT * FROM progressState WHERE oppositionId = ?',
+    );
     const reviews = await rows(
       `SELECT r.* FROM review r JOIN question q ON q.id = r.questionId
        WHERE q.oppositionId = ? ORDER BY r.questionId`,
@@ -215,7 +301,17 @@ export class LocalCopy {
     return {
       oppositionId,
       examDate: examDate ? decode(examDate, { isEstimated: 'boolean' }) : null,
+      examDateRemovedAt: (state?.['examDateRemovedAt'] ?? null) as
+        string | null,
+      reset: state?.['resetChangedAt']
+        ? {
+            before: state['resetBefore'] as string | null,
+            changedAt: String(state['resetChangedAt']),
+          }
+        : null,
       bookmarks: bookmarks as unknown as CopiedProgress['bookmarks'],
+      removedBookmarks:
+        removedBookmarks as unknown as CopiedProgress['removedBookmarks'],
       reviews: reviews as unknown as CopiedProgress['reviews'],
       sessions: sessions.map(({ oppositionId: _, ...session }) => ({
         ...decode<Omit<CopiedSession, 'questions'>>(session, {
@@ -228,66 +324,20 @@ export class LocalCopy {
   }
 }
 
-/**
- * Links the progress to another version of the bank. A Mac installed again gives
- * new ids to the same questions, so they are also recognised by external id.
- */
-function moveProgress(
-  here: Copy,
-  bank: readonly CopiedOpposition[],
-): CopiedProgress[] {
-  return here.progress.flatMap((progress) => {
-    const from = here.bank.find(({ id }) => id === progress.oppositionId)!;
-    const to =
-      bank.find(({ id }) => id === from.id) ??
-      bank.find(({ slug }) => slug === from.slug);
-    if (!to) {
-      const { sessions, reviews, bookmarks, examDate } = progress;
-      if (!sessions.length && !reviews.length && !bookmarks.length && !examDate)
-        return [];
-      throw AppError.conflict(
-        'OPPOSITION_MISSING',
-        `La copia del Mac no incluye «${from.name}». No se ha cambiado nada.`,
-      );
-    }
-    const questions = pair(from.questions, to.questions, (q) => q.externalId);
-    const topics = pair(from.topics, to.topics, (topic) => topic.number);
-    const linked = <T extends { questionId: string }>(items: readonly T[]) =>
-      items.flatMap((item) => {
-        const questionId = questions.get(item.questionId);
-        return questionId ? [{ ...item, questionId }] : [];
-      });
-    return [
-      {
-        ...progress,
-        oppositionId: to.id,
-        reviews: linked(progress.reviews),
-        bookmarks: linked(progress.bookmarks),
-        sessions: progress.sessions.map((session) => ({
-          ...session,
-          questions: session.questions.map((asked) => ({
-            ...asked,
-            questionId: questions.get(asked.questionId ?? '') ?? null,
-            topicId: topics.get(asked.topicId ?? '') ?? null,
-          })),
-        })),
-      },
-    ];
-  });
+function emptyProgress(oppositionId: string): CopiedProgress {
+  return {
+    oppositionId,
+    examDate: null,
+    examDateRemovedAt: null,
+    reset: null,
+    bookmarks: [],
+    removedBookmarks: [],
+    reviews: [],
+    sessions: [],
+  };
 }
 
-/** The id that each thing has in the other list, if it is there. */
-function pair<T extends { id: string }>(
-  from: readonly T[],
-  to: readonly T[],
-  key: (item: T) => unknown,
-): Map<string, string> {
-  const ids = new Set(to.map(({ id }) => id));
-  const byKey = new Map(to.map((item) => [key(item), item.id]));
-  return new Map(
-    from.flatMap((item) => {
-      const id = ids.has(item.id) ? item.id : byKey.get(key(item));
-      return id ? [[item.id, id] as const] : [];
-    }),
-  );
+function isEmpty(progress: CopiedProgress): boolean {
+  const { sessions, reviews, bookmarks, examDate } = progress;
+  return !sessions.length && !reviews.length && !bookmarks.length && !examDate;
 }

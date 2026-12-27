@@ -29,7 +29,7 @@ location /api/ {
     }
 
     # A copy of the bank and the progress. Same limit as the API.
-    location = /api/copy {
+    location ~ ^/api/copy(/merge)?$ {
         client_max_body_size 64m;
         proxy_pass http://api;
     }

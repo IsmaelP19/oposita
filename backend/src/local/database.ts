@@ -152,6 +152,19 @@ const MIGRATIONS: string[][] = [
       updatedAt TEXT NOT NULL
     ) STRICT`,
   ],
+  // What was removed, so that it does not come back from the other device.
+  [
+    `CREATE TABLE progressState (
+      oppositionId TEXT PRIMARY KEY REFERENCES opposition (id) ON DELETE CASCADE,
+      resetBefore TEXT,
+      resetChangedAt TEXT,
+      examDateRemovedAt TEXT
+    ) STRICT`,
+    `CREATE TABLE removedBookmark (
+      questionId TEXT PRIMARY KEY REFERENCES question (id) ON DELETE CASCADE,
+      removedAt TEXT NOT NULL
+    ) STRICT`,
+  ],
 ];
 
 /** Creates the tables, or brings those of an older version up to date. */

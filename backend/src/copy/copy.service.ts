@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { formatDay } from '../common/calendar.js';
+import { ENV, type Env } from '../config/env.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService, type Transaction } from '../prisma/prisma.service.js';
 import { contentHash } from '../questions/content-hash.js';
@@ -14,6 +15,13 @@ import {
   type CopiedSession,
   type Copy,
 } from './copy-format.js';
+import {
+  linkProgress,
+  mergeProgress,
+  newTests,
+  resetAfterRestore,
+  sameProgress,
+} from './merge.js';
 import { readCopy } from './read-copy.js';
 
 /** Rows of one INSERT, to stay below the parameters PostgreSQL accepts. */
@@ -30,7 +38,10 @@ type Ids = Map<string, string>;
 /** The bank and the progress of one user, as a file and back. */
 @Injectable()
 export class CopyService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(ENV) private readonly env: Env,
+  ) {}
 
   /** Without email, password, study material or anything of other users. */
   export(userId: string): Promise<Copy> {
@@ -79,6 +90,46 @@ export class CopyService {
       questions: bank.reduce((sum, { questions }) => sum + questions.length, 0),
       sessions: progress.reduce((sum, item) => sum + item.sessions.length, 0),
     };
+  }
+
+  /**
+   * Joins the progress of the user with that of another device. The bank stays
+   * as it is, because it is only edited here.
+   */
+  async merge(
+    userId: string,
+    file: unknown,
+  ): Promise<{ changed: boolean; tests: number }> {
+    const theirs = readCopy(file);
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))`;
+        const here = readCopy({
+          format: COPY_FORMAT,
+          version: COPY_VERSION,
+          exportedAt: new Date().toISOString(),
+          bank: await this.exportBank(tx),
+          progress: await this.exportProgress(tx, userId),
+        });
+        let tests = 0;
+        let changed = false;
+        for (const item of theirs.progress) {
+          const linked = linkProgress(item, theirs, here.bank);
+          // An opposition that is not here has nowhere to go.
+          if (!linked) continue;
+          const mine = here.progress.find(
+            ({ oppositionId }) => oppositionId === linked.oppositionId,
+          )!;
+          const merged = mergeProgress(mine, linked, this.env);
+          if (sameProgress(mine, merged)) continue;
+          changed = true;
+          tests += newTests(mine.sessions, merged.sessions);
+          await this.applyProgress(tx, userId, mine, merged);
+        }
+        return { changed, tests };
+      },
+      { maxWait: 10_000, timeout: 120_000 },
+    );
   }
 
   private async exportBank(db: Transaction): Promise<CopiedOpposition[]> {
@@ -163,12 +214,21 @@ export class CopyService {
   ): Promise<CopiedProgress[]> {
     const oppositions = await db.opposition.findMany({
       orderBy: { createdAt: 'asc' },
-      select: { id: true, examDates: { where: { userId } } },
+      select: {
+        id: true,
+        examDates: { where: { userId } },
+        progressStates: { where: { userId } },
+      },
     });
     const progress: CopiedProgress[] = [];
-    for (const { id: oppositionId, examDates } of oppositions) {
+    for (const opposition of oppositions) {
+      const { id: oppositionId, examDates, progressStates } = opposition;
       const where = { userId, question: { oppositionId } };
       const bookmarks = await db.bookmark.findMany({
+        where,
+        orderBy: { questionId: 'asc' },
+      });
+      const removed = await db.removedBookmark.findMany({
         where,
         orderBy: { questionId: 'asc' },
       });
@@ -182,6 +242,7 @@ export class CopyService {
         include: { questions: { orderBy: { position: 'asc' } } },
       });
       const [examDate] = examDates;
+      const [state] = progressStates;
       progress.push({
         oppositionId,
         examDate: examDate
@@ -191,9 +252,20 @@ export class CopyService {
               updatedAt: examDate.updatedAt.toISOString(),
             }
           : null,
+        examDateRemovedAt: state?.examDateRemovedAt?.toISOString() ?? null,
+        reset: state?.resetChangedAt
+          ? {
+              before: state.resetBefore?.toISOString() ?? null,
+              changedAt: state.resetChangedAt.toISOString(),
+            }
+          : null,
         bookmarks: bookmarks.map(({ questionId, createdAt }) => ({
           questionId,
           createdAt: createdAt.toISOString(),
+        })),
+        removedBookmarks: removed.map(({ questionId, removedAt }) => ({
+          questionId,
+          removedAt: removedAt.toISOString(),
         })),
         reviews: reviews.map((review) => ({
           questionId: review.questionId,
@@ -373,49 +445,140 @@ export class CopyService {
   private async restoreProgress(
     tx: Transaction,
     userId: string,
-    { examDate, bookmarks, reviews, sessions, ...copied }: CopiedProgress,
+    copied: CopiedProgress,
     ids: Ids,
   ): Promise<void> {
     const oppositionId = ids.get(copied.oppositionId)!;
     const where = { userId, question: { oppositionId } };
+    const state = await tx.progressState.findUnique({
+      where: { userId_oppositionId: { userId, oppositionId } },
+    });
     await tx.testSession.deleteMany({ where: { userId, oppositionId } });
     await tx.userQuestionProgress.deleteMany({ where });
     await tx.bookmark.deleteMany({ where });
-    await tx.examDate.deleteMany({ where: { userId, oppositionId } });
+    await tx.removedBookmark.deleteMany({ where });
 
-    if (examDate) {
-      await tx.examDate.create({
-        data: {
-          userId,
-          oppositionId,
-          ...examDate,
-          examOn: new Date(examDate.examOn),
-        },
-      });
-    }
     // A question that is not in the file cannot be reviewed.
     const known = <T extends { questionId: string }>(items: readonly T[]) =>
       items.flatMap((item) => {
         const questionId = ids.get(item.questionId);
-        return questionId ? [{ ...item, questionId, userId }] : [];
+        return questionId ? [{ ...item, questionId }] : [];
       });
-    await insert(known(bookmarks), (data) => tx.bookmark.createMany({ data }));
+    await this.insertByQuestion(tx, userId, {
+      bookmarks: known(copied.bookmarks),
+      removedBookmarks: known(copied.removedBookmarks),
+      reviews: known(copied.reviews),
+    });
+    await this.saveChoices(tx, userId, {
+      ...copied,
+      oppositionId,
+      reset: resetAfterRestore(
+        copied.reset,
+        state?.resetChangedAt
+          ? {
+              before: state.resetBefore?.toISOString() ?? null,
+              changedAt: state.resetChangedAt.toISOString(),
+            }
+          : null,
+        new Date(),
+      ),
+    });
+    const owner = { userId, oppositionId };
+    await this.restoreSessions(tx, owner, copied.sessions, (id) => ids.get(id));
+  }
+
+  /** Writes only what changed, so that the rest keeps what a copy leaves out. */
+  private async applyProgress(
+    tx: Transaction,
+    userId: string,
+    before: CopiedProgress,
+    after: CopiedProgress,
+  ): Promise<void> {
+    const { oppositionId } = after;
+    const sessions = changes(before.sessions, after.sessions, ({ id }) => id);
+    await tx.testSession.deleteMany({
+      where: { userId, id: { in: sessions.removed } },
+    });
+    const owner = { userId, oppositionId };
+    await this.restoreSessions(tx, owner, sessions.added, (id) => id);
+
+    const key = ({ questionId }: { questionId: string }) => questionId;
+    const reviews = changes(before.reviews, after.reviews, key);
+    const bookmarks = changes(before.bookmarks, after.bookmarks, key);
+    const removedBookmarks = changes(
+      before.removedBookmarks,
+      after.removedBookmarks,
+      key,
+    );
+    const of = (questionIds: string[]) => ({
+      where: { userId, questionId: { in: questionIds } },
+    });
+    await tx.userQuestionProgress.deleteMany(of(reviews.removed));
+    await tx.bookmark.deleteMany(of(bookmarks.removed));
+    await tx.removedBookmark.deleteMany(of(removedBookmarks.removed));
+    await this.insertByQuestion(tx, userId, {
+      bookmarks: bookmarks.added,
+      removedBookmarks: removedBookmarks.added,
+      reviews: reviews.added,
+    });
+    await this.saveChoices(tx, userId, after);
+  }
+
+  private async insertByQuestion(
+    tx: Transaction,
+    userId: string,
+    {
+      bookmarks,
+      removedBookmarks,
+      reviews,
+    }: Pick<CopiedProgress, 'bookmarks' | 'removedBookmarks' | 'reviews'>,
+  ): Promise<void> {
+    const mine = <T>(items: readonly T[]) =>
+      items.map((item) => ({ ...item, userId }));
+    await insert(mine(bookmarks), (data) => tx.bookmark.createMany({ data }));
+    await insert(mine(removedBookmarks), (data) =>
+      tx.removedBookmark.createMany({ data }),
+    );
     await insert(
-      known(reviews).map((review) => ({
+      mine(reviews).map((review) => ({
         ...review,
         dueOn: review.dueOn && new Date(review.dueOn),
         idealDueOn: review.idealDueOn && new Date(review.idealDueOn),
       })),
       (data) => tx.userQuestionProgress.createMany({ data }),
     );
-    await this.restoreSessions(tx, { userId, oppositionId }, sessions, ids);
+  }
+
+  /** The exam date, and what was removed. */
+  private async saveChoices(
+    tx: Transaction,
+    userId: string,
+    { oppositionId, examDate, examDateRemovedAt, reset }: CopiedProgress,
+  ): Promise<void> {
+    const owner = { userId, oppositionId };
+    await tx.examDate.deleteMany({ where: owner });
+    if (examDate) {
+      await tx.examDate.create({
+        data: { ...owner, ...examDate, examOn: new Date(examDate.examOn) },
+      });
+    }
+    const state = {
+      resetBefore: reset?.before ?? null,
+      resetChangedAt: reset?.changedAt ?? null,
+      examDateRemovedAt,
+    };
+    await tx.progressState.upsert({
+      where: { userId_oppositionId: owner },
+      create: { ...owner, ...state },
+      update: state,
+    });
   }
 
   private async restoreSessions(
     tx: Transaction,
     owner: { userId: string; oppositionId: string },
     copied: readonly CopiedSession[],
-    ids: Ids,
+    linked: (id: string) => string | undefined,
   ): Promise<void> {
     // They are only taken if another user already has this same copy.
     const takenSessions = await this.taken(
@@ -444,8 +607,8 @@ export class CopyService {
           ...question,
           id: takenQuestions.has(question.id) ? randomUUID() : question.id,
           sessionId,
-          questionId: ids.get(question.questionId ?? '') ?? null,
-          topicId: ids.get(question.topicId ?? '') ?? null,
+          questionId: linked(question.questionId ?? '') || null,
+          topicId: linked(question.topicId ?? '') || null,
         })),
       ),
       (data) => tx.testSessionQuestion.createMany({ data }),
@@ -498,6 +661,21 @@ function optionRows({ options, correctOptionIndex }: CopiedQuestion) {
     position,
     isCorrect: position === correctOptionIndex,
   }));
+}
+
+/** What to delete, and what to write. Something changed is in both. */
+function changes<T>(
+  before: readonly T[],
+  after: readonly T[],
+  key: (item: T) => string,
+): { removed: string[]; added: T[] } {
+  const old = new Map(before.map((item) => [key(item), JSON.stringify(item)]));
+  const added = after.filter(
+    (item) => old.get(key(item)) !== JSON.stringify(item),
+  );
+  const same = new Set(after.map(key));
+  for (const item of added) same.delete(key(item));
+  return { removed: [...old.keys()].filter((id) => !same.has(id)), added };
 }
 
 async function insert<T>(

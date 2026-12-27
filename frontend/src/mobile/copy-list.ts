@@ -6,6 +6,7 @@ const NAMES: Record<CopyOrigin, string> = {
   phone: 'Copia del iPhone',
   mac: 'Copia del Mac',
   previous: 'Copia anterior del iPhone',
+  beforeMerge: 'Copia de antes de combinar',
 };
 
 /** The copies found in the folder, to choose one. */

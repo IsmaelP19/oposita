@@ -22,6 +22,13 @@ export class CopyController {
   restore(@CurrentUser() user: CurrentUserData, @Body() file: unknown) {
     return this.copies.restore(user.id, file);
   }
+
+  /** Joins the progress of another device with the one here. */
+  @Post('merge')
+  @HttpCode(200)
+  merge(@CurrentUser() user: CurrentUserData, @Body() file: unknown) {
+    return this.copies.merge(user.id, file);
+  }
 }
 
 @Module({

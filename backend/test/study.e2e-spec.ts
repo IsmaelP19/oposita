@@ -602,6 +602,8 @@ describe('server and iPhone with the same copy', () => {
     const prisma = app.get(PrismaService);
     await prisma.question.deleteMany();
     await prisma.opposition.deleteMany();
+    // Nor may what was deleted before be remembered.
+    await phone.ok('POST', '/api/copy', { ...copy, bank: [], progress: [] });
     await server.load(copy);
     await phone.load(copy);
     await sameEverywhere(copy);
@@ -625,6 +627,155 @@ describe('server and iPhone with the same copy', () => {
     await sameEverywhere(copy);
     await same('DELETE', `${path}/progress`);
     await sameEverywhere(copy);
+  });
+});
+
+describe('merging the server and the iPhone', () => {
+  const copyOf = (study: Study) => study.ok('GET', '/api/copy');
+  const merge = async (into: Study, from: Study) =>
+    into.ok('POST', '/api/copy/merge', await copyOf(from));
+  const finished = async (study: Study) => {
+    const { sessions, ...progress } = await study.progress();
+    return {
+      ...progress,
+      sessions: sessions.filter(({ status }) => status !== 'IN_PROGRESS'),
+    };
+  };
+
+  /** Both have the same, and nothing else changes. */
+  async function agree() {
+    expect(
+      firstDifference(await finished(server), await finished(phone)),
+    ).toBeNull();
+    expect(await merge(server, phone)).toEqual({ changed: false, tests: 0 });
+    expect(await merge(phone, server)).toMatchObject({ changed: false });
+  }
+
+  async function startEqual(copy: Copy) {
+    await app.get(PrismaService).question.deleteMany();
+    await app.get(PrismaService).opposition.deleteMany();
+    await phone.ok('POST', '/api/copy', { ...copy, bank: [], progress: [] });
+    await server.load(copy);
+    await phone.load(copy);
+  }
+
+  async function practise(study: Study, wrong: number) {
+    const test = await study.start({ mode: 'RANDOM', questionCount: 8 });
+    const key = await study.key(test.id);
+    for (const [index, right] of key.entries()) {
+      await study.answer(test, index, index < wrong ? (right + 1) % 3 : right);
+    }
+    return study.finish(test);
+  }
+
+  it.each([
+    ['the server', server, phone],
+    ['the iPhone', phone, server],
+  ])('ends the same when %s goes first', async (_name, first, second) => {
+    const history = withHistory(bank, 5);
+    const [progress] = history.progress;
+    progress.sessions = progress.sessions.filter(
+      ({ status }) => status !== 'IN_PROGRESS',
+    );
+    await startEqual(history);
+    await practise(server, 3);
+    const exam = await phone.start({ mode: 'EXAM' });
+    await phone.answer(exam, 0, 1);
+    await phone.finish(exam);
+    await practise(phone, 5);
+    const [{ id: marked }] = bank.bank[0].questions;
+    await phone.ok('PUT', `/api/bookmarks/${marked}`);
+    await server.ok(
+      'PUT',
+      `/api/oppositions/${server.oppositionId}/exam-date`,
+      { examOn: inDays(9), isEstimated: false },
+    );
+    const total = (await server.progress()).sessions.length + 2;
+
+    await merge(first, second);
+    await merge(second, first);
+    await agree();
+    expect((await server.progress()).sessions).toHaveLength(total);
+    expect((await phone.progress()).examDate).toMatchObject({
+      examOn: inDays(9),
+    });
+
+    // Deleting on one deletes on the other, even with its old copy at hand.
+    const old = await copyOf(second);
+    const path = `/api/oppositions/${first.oppositionId}/progress`;
+    await first.ok('DELETE', path);
+    await first.ok('POST', '/api/copy/merge', old);
+    expect((await finished(first)).sessions).toEqual([]);
+    await practise(first, 1);
+    await merge(second, first);
+    await merge(first, second);
+    await agree();
+    expect((await finished(second)).sessions).toHaveLength(1);
+    expect((await second.progress()).reviews).toHaveLength(8);
+  });
+
+  it('merges a bank whose questions have other identifiers', async () => {
+    await startEqual(bank);
+    const other = structuredClone(bank);
+    other.progress = [];
+    const [opposition] = other.bank;
+    opposition.id = randomUUID();
+    for (const topic of opposition.topics) {
+      const id = randomUUID();
+      for (const question of opposition.questions) {
+        if (question.topicId === topic.id) question.topicId = id;
+      }
+      topic.id = id;
+    }
+    for (const question of opposition.questions) question.id = randomUUID();
+    for (const exam of opposition.exams) exam.id = randomUUID();
+    await phone.load(other);
+    await practise(phone, 2);
+    await practise(server, 2);
+    await merge(server, phone);
+    await merge(phone, server);
+    expect((await copyOf(phone)).bank).toEqual((await copyOf(server)).bank);
+    await agree();
+    expect((await server.progress()).sessions).toHaveLength(2);
+  });
+
+  it('leaves the open test and what the copy does not have alone', async () => {
+    await startEqual(bank);
+    const prisma = app.get(PrismaService);
+    const open = await server.start({ mode: 'RANDOM', questionCount: 3 });
+    await server.answer(open, 0, 0);
+    const done = await practise(server, 1);
+    const topic = await prisma.topic.findFirstOrThrow();
+    const document = await prisma.topicDocument.create({
+      data: { topicId: topic.id, fileName: 'x', sha256: 'x', markdown: 'x' },
+    });
+    await prisma.testSessionQuestion.updateMany({
+      where: { sessionId: done.id },
+      data: { documentId: document.id },
+    });
+    await practise(phone, 4);
+    expect(await merge(server, phone)).toEqual({ changed: true, tests: 1 });
+    expect(
+      await prisma.testSessionQuestion.count({
+        where: { documentId: document.id },
+      }),
+    ).toBe(8);
+    await server.answer(open, 1, 0);
+    await merge(phone, server);
+    expect((await phone.progress()).sessions).toHaveLength(2);
+    await server.finish(open);
+    await merge(phone, server);
+    await agree();
+  });
+
+  it('changes nothing with a file that is not a copy', async () => {
+    for (const study of [server, phone]) {
+      const before = await study.progress();
+      expect(await study.fails('POST', '/api/copy/merge', 400, {})).toBe(
+        'NOT_A_COPY',
+      );
+      expect(await study.progress()).toEqual(before);
+    }
   });
 });
 

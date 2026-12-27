@@ -157,6 +157,9 @@ export function withHistory(copy: Copy, seed: number): Copy {
     progress: [
       {
         oppositionId: opposition.id,
+        examDateRemovedAt: null,
+        reset: null,
+        removedBookmarks: [],
         examDate: {
           examOn: formatDay(addDays(today, 40)),
           isEstimated: true,

@@ -73,6 +73,12 @@ export class ProgressService {
       } else {
         await tx.examDate.deleteMany({ where: { userId, oppositionId } });
       }
+      const examDateRemovedAt = exam ? null : new Date();
+      await tx.progressState.upsert({
+        where: { userId_oppositionId: { userId, oppositionId } },
+        create: { userId, oppositionId, examDateRemovedAt },
+        update: { examDateRemovedAt },
+      });
 
       const rows = await tx.userQuestionProgress.findMany({
         where: { userId, question: { oppositionId } },

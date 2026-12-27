@@ -36,6 +36,8 @@ if you touched the API.
 - **Two engines, one behaviour.** The iPhone app studies with `backend/src/local`, which imports nothing from Nest, Prisma
   or Node. If you change a study query, a validation or a response, change both and run `test:e2e`. Its migrations are not
   edited once they are published either.
+- **Removing is also a change.** What the user removes from their progress has to be noted, or it comes back when the Mac
+  and the iPhone are merged. A new field of the progress goes in `copy-format.ts`, both engines and `copy/merge.ts`.
 - **Do not trust the model.** Generated questions enter the bank only through `reviewQuestions` in
   `backend/src/generation/review.ts`. No API keys: the generator uses the subscription of the computer.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.

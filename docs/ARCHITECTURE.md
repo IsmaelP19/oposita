@@ -58,10 +58,11 @@ erDiagram
   **deletes it**.
 - Development and production use different volumes, `oposita-dev_db-data` and `oposita_db-data`. They share nothing.
 - `scripts/backup-daily.sh` runs `pg_dump`, packs it with `private/` and writes it to `backups/` and to iCloud Drive,
-  *Oposita copias*. A macOS task tries every hour, but there is one copy a day: what is done after it waits until the next
+  *Oposita copias*. A macOS task tries every 15 minutes, but there is one copy a day: what is done after it waits until the next
   day. The copies are not encrypted by Oposita.
 - The same task writes `oposita-mac.json` to *Oposita iPhone* in iCloud Drive, if that folder exists, whenever the content
-  changes. It runs `dist/copy/main.js` in the API container, always for `ADMIN_EMAIL`.
+  changes. It runs `dist/copy/main.js` in the API container, always for `ADMIN_EMAIL`. Before that, if
+  `oposita-iphone.json` changed, `main.js merge` joins it. What there was goes to `backups/merges/`, 14 at most.
 
 ## Copy as JSON
 
@@ -73,6 +74,24 @@ iPhone uses the same source. A change that an older version could not read needs
   slug, topics by number, exams by name and questions by external id, and translates the references.
 - The progress of the user is replaced, in one transaction with the user lock. The bank is only added to or updated.
 - Study material is not included, so restored questions lose the link to the document but keep its page and source.
+
+## Merging the Mac and the iPhone
+
+`copy/merge.ts` joins two progresses. Both devices run it with the file of the other, so the result cannot depend on who
+does it, in which order or how many times. `merge.spec.ts` checks it with random days of study on two engines.
+
+- **Tests** are the same if they started at the same instant with the same mode: ids may change when a copy is restored.
+  One in progress is not taken, but its answers count for the reviews.
+- **Reviews.** Each answer of the tests is an event. If one side knows all the events of a question, its review is taken.
+  If not, `recordAnswer` is run again with all of them in order.
+- **What was removed is written down**, or it would come back: `ProgressState` has the last reset and when the exam date
+  was removed, and `RemovedBookmark` the bookmarks. The last change wins. A reset discards what finished before it.
+- Restoring a copy from before a reset undoes it: it writes a later reset with the previous limit, which the other
+  device obeys.
+- `POST /api/copy/merge` does it on the server, which writes only the differences and never touches the bank, and in the
+  engine, which also takes the bank of the Mac. There, `?preview=true` says what would change without writing.
+- If nothing changes, nothing is written. So the two files stop changing once both have the same.
+- `reset`, `examDateRemovedAt` and `removedBookmarks` are optional when reading, for the copies made before they existed.
 
 ## Study engine of the iPhone
 
@@ -101,8 +120,8 @@ flowchart LR
   Each device writes only its own files. Every write of the engine also notes `changedAt`, in the same transaction, so
   what is not copied yet is known even after iOS closes the app. Before a restore, what there was goes to
   `oposita-iphone-anterior.json`; if that fails, nothing is restored.
-- Updating the bank (`PUT /api/bank`, only in the engine) replaces the questions and links the progress to them by id
-  or external id.
+- The app merges `oposita-mac.json` when it opens, once per copy. What there was goes to
+  `oposita-iphone-antes-de-combinar.json`; if that fails, nothing changes. The open page is loaded again, except a test.
 - **Publishing.** `mobile/publish.mjs` builds the app on the Mac, compares it with the bank of `oposita-mac.json`, and
   publishes the file as a release, and the icon and `source.json` in the `gh-pages` branch. The repository must be
   public. `mobile/source.mjs` has the rules, with tests.

@@ -26,8 +26,12 @@ describe('CopySection', () => {
     };
   });
 
-  async function choose(page: PageHarness<CopySection>, content: string) {
-    const input = page.element.querySelector<HTMLInputElement>('input[type=file]')!;
+  async function choose(
+    page: PageHarness<CopySection>,
+    content: string,
+    label = 'Archivo de la copia',
+  ) {
+    const input = page.element.querySelector<HTMLInputElement>(`input[aria-label='${label}']`)!;
     Object.defineProperty(input, 'files', {
       configurable: true,
       value: [{ text: () => Promise.resolve(content) }],
@@ -58,6 +62,19 @@ describe('CopySection', () => {
       .expectOne({ method: 'GET', url: '/api/copy' })
       .flush('', { status: 500, statusText: 'Error' });
     await page.settle();
+    page.http.expectNone({ method: 'POST', url: '/api/copy' });
+  });
+
+  it('saves what there is before merging, without asking', async () => {
+    const page = new PageHarness(CopySection);
+    await choose(page, JSON.stringify(COPY), 'Archivo del iPhone');
+    expect(page.element.querySelector('dialog[open]')).toBeNull();
+    page.http.expectNone({ method: 'POST', url: '/api/copy/merge' });
+    page.http.expectOne({ method: 'GET', url: '/api/copy' }).flush('{}');
+    await page.settle();
+    expect(download).toHaveBeenCalledOnce();
+    const merge = page.http.expectOne({ method: 'POST', url: '/api/copy/merge' });
+    expect(merge.request.body).toEqual(COPY);
     page.http.expectNone({ method: 'POST', url: '/api/copy' });
   });
 

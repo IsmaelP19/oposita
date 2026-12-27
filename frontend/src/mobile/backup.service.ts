@@ -1,6 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { Backup, type FoundCopy } from '../../../backend/src/local/backup';
+import { Router } from '@angular/router';
+import { Backup, type FoundCopy, type Merged } from '../../../backend/src/local/backup';
 import { LocalEngine } from '../../../backend/src/local/engine';
+import { AuthService } from '../app/core/auth.service';
 import { ToastService } from '../app/core/toast.service';
 import { database, folder } from './native';
 
@@ -8,6 +10,8 @@ import { database, folder } from './native';
 @Injectable({ providedIn: 'root' })
 export class BackupService {
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   readonly engine = new LocalEngine(database);
   private readonly backup = new Backup(this.engine, folder);
 
@@ -17,12 +21,16 @@ export class BackupService {
   readonly pending = signal(false);
   /** Why the last copy could not be saved. */
   readonly failure = signal<string | null>(null);
+  /** Why the progress of the Mac could not be merged when opening the app. */
+  readonly mergeFailure = signal<string | null>(null);
 
   constructor() {
     // iOS may close the app at any time after leaving it. What is not copied by
     // then is copied the next time it opens.
-    document.addEventListener('visibilitychange', () => void this.copyIfPending());
-    void this.refresh().then(() => this.copyIfPending());
+    document.addEventListener('visibilitychange', () => {
+      void (document.hidden ? this.copyIfPending() : this.mergeIfNew());
+    });
+    void this.refresh().then(() => this.mergeIfNew());
   }
 
   async pickFolder(): Promise<void> {
@@ -73,10 +81,42 @@ export class BackupService {
     await this.backup.keepCurrent().catch((error: unknown) => console.error(error));
   }
 
-  async updateBank(): Promise<{ questions: number; added: number }> {
-    const result = await this.backup.updateBank();
+  /** Joins the progress of the Mac with the one here, and takes its questions. */
+  async merge(): Promise<Merged> {
+    const result = await this.backup.merge();
+    this.mergeFailure.set(null);
     await this.copyIfPending();
     return result;
+  }
+
+  /** On its own, if the Mac left another copy. Without connection it can wait. */
+  private async mergeIfNew(): Promise<void> {
+    try {
+      const result = this.folderName() ? await this.backup.merge(true) : null;
+      this.mergeFailure.set(null);
+      if (result?.changed) {
+        this.toast.info(describeMerge(result));
+        await this.showChanges();
+      }
+    } catch (error) {
+      console.error(error);
+      this.mergeFailure.set(message(error));
+    }
+    await this.copyIfPending();
+  }
+
+  /** Opens the page again, with the new data. Never during a test. */
+  private async showChanges(): Promise<void> {
+    await this.auth.update({});
+    const { url, routeReuseStrategy: strategy } = this.router;
+    if (/^\/test\/[^/]+$/.test(url)) return;
+    const reuse = strategy.shouldReuseRoute;
+    strategy.shouldReuseRoute = () => false;
+    try {
+      await this.router.navigateByUrl(url, { onSameUrlNavigation: 'reload', replaceUrl: true });
+    } finally {
+      strategy.shouldReuseRoute = reuse;
+    }
   }
 
   private async refresh(): Promise<void> {
@@ -94,6 +134,15 @@ export class BackupService {
     this.copiedAt.set(copiedAt);
     this.pending.set(pending);
   }
+}
+
+export function describeMerge({ changed, tests, questions }: Merged): string {
+  if (!changed) return 'Ya tenías todo lo del Mac.';
+  const news = [
+    tests > 0 && (tests === 1 ? '1 test nuevo' : `${tests} tests nuevos`),
+    questions > 0 && (questions === 1 ? '1 pregunta nueva' : `${questions} preguntas nuevas`),
+  ].filter(Boolean);
+  return news.length > 0 ? `Combinado con el Mac: ${news.join(' y ')}.` : 'Combinado con el Mac.';
 }
 
 /** Errors of the plugins and of the engine, already in Spanish. */

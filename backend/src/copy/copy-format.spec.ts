@@ -63,6 +63,9 @@ function valid(): Copy {
         bookmarks: [],
         reviews: [],
         sessions: [],
+        examDateRemovedAt: null,
+        reset: null,
+        removedBookmarks: [],
       },
     ],
   };

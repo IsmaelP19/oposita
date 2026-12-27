@@ -63,6 +63,8 @@ model User {
   progress           UserQuestionProgress[]
   bookmarks          Bookmark[]
   examDates          ExamDate[]
+  progressStates     ProgressState[]
+  removedBookmarks   RemovedBookmark[]
 }
 
 /// Login session. Only the SHA-256 of the cookie token is stored.
@@ -98,6 +100,22 @@ model Opposition {
   testSessions       TestSession[]
   activeForUsers     User[]
   examDates          ExamDate[]
+  progressStates     ProgressState[]
+}
+
+/// What the user removed, to tell the iPhone app when both are merged.
+model ProgressState {
+  userId            String     @db.Uuid
+  user              User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  oppositionId      String     @db.Uuid
+  opposition        Opposition @relation(fields: [oppositionId], references: [id], onDelete: Cascade)
+  /// Tests finished until then do not count. Null if a copy was restored to undo it.
+  resetBefore       DateTime?  @db.Timestamptz(3)
+  resetChangedAt    DateTime?  @db.Timestamptz(3)
+  examDateRemovedAt DateTime?  @db.Timestamptz(3)
+
+  @@id([userId, oppositionId])
+  @@index([oppositionId])
 }
 
 /// Day of the exam as each user knows it. The review never goes beyond it.
@@ -228,6 +246,7 @@ model Question {
   sessionQuestions TestSessionQuestion[]
   progress         UserQuestionProgress[]
   bookmarks        Bookmark[]
+  removedBookmarks RemovedBookmark[]
 
   @@unique([oppositionId, externalId])
   @@index([oppositionId, contentHash])
@@ -379,6 +398,18 @@ model Bookmark {
   questionId String   @db.Uuid
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
   createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, questionId])
+  @@index([questionId])
+}
+
+/// A bookmark that is no longer there. Goes away if it is added again.
+model RemovedBookmark {
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionId String   @db.Uuid
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  removedAt  DateTime @db.Timestamptz(3)
 
   @@id([userId, questionId])
   @@index([questionId])

@@ -1,7 +1,8 @@
 # Plan para llevar Oposita al iPhone
 
 Escrito el 27 de diciembre de 2026. **Estado: fases 1, 2 y 3 terminadas; la 4,
-publicada, falta comprobar en el iPhone que una actualización conserva los datos.**
+publicada, falta comprobar en el iPhone que una actualización conserva los datos. La 5, programada y probada con copias
+de los datos, falta usarla con los reales.**
 
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.
@@ -17,8 +18,8 @@ aplicación desde SideStore como Finance. Uso propio.
 | 4. Publicación | Actualizar desde SideStore, como Finance | Pequeño | Sí |
 | 5. Combinar avances | Estudiar en los dos sitios sin perder nada | Medio | Fin |
 
-La fase 2 concentra la mayor parte del trabajo y del riesgo. Hasta la fase 5, restaurar una copia **sustituye** el
-progreso del dispositivo: conviene estudiar solo en uno de los dos.
+La fase 2 concentra la mayor parte del trabajo y del riesgo. Hasta usar la fase 5 en los dos sitios, restaurar
+una copia **sustituye** el progreso del dispositivo: conviene estudiar solo en uno.
 
 ## Cómo quedaría
 
@@ -139,6 +140,15 @@ instalada, con sus datos y recibiendo sus propias actualizaciones.
 - Antes de combinar se guarda una copia, y repetirlo no duplica nada.
 
 **Terminada cuando** estudiar por separado en los dos y combinar, en cualquier orden, da el mismo resultado en ambos.
+
+Hecho así: el iPhone combina al abrirse, si el Mac ha dejado una copia nueva, y con *Combinar ahora* en *Ajustes*. El Mac
+lo hace con la tarea de las copias, en cuanto cambia el archivo del iPhone o cada 15 minutos, y también a mano desde
+*Ajustes*. Hace falta que el Mac esté encendido, con Docker. Lo que había antes queda en
+`oposita-iphone-antes-de-combinar.json` y en `backups/merges/`.
+
+- Las respuestas de un test a medias ya cuentan para los repasos del otro dispositivo. El test pasa cuando se cierra.
+- Restaurar una copia no quita lo que tenga el otro: vuelve al combinar. Sí deshace un «Borrar mi progreso», en los dos.
+- El orden se decide por la hora de cada dispositivo. Con un reloj mal puesto, puede ganar el cambio equivocado.
 
 ## Riesgos
 

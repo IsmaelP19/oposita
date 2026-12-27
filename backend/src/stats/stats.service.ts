@@ -207,6 +207,13 @@ export class StatsService {
       await tx.userQuestionProgress.deleteMany({
         where: { userId: user.id, question: { oppositionId } },
       });
+      const now = new Date();
+      const reset = { resetBefore: now, resetChangedAt: now };
+      await tx.progressState.upsert({
+        where: { userId_oppositionId: { userId: user.id, oppositionId } },
+        create: { userId: user.id, oppositionId, ...reset },
+        update: reset,
+      });
     });
   }
 
@@ -289,7 +296,16 @@ export class StatsService {
   ): Promise<void> {
     const key = { userId: user.id, questionId };
     if (!bookmarked) {
-      await this.prisma.bookmark.deleteMany({ where: key });
+      await this.prisma.withUserLock(user.id, async (tx) => {
+        const { count } = await tx.bookmark.deleteMany({ where: key });
+        if (count === 0) return;
+        const removedAt = new Date();
+        await tx.removedBookmark.upsert({
+          where: { userId_questionId: key },
+          create: { ...key, removedAt },
+          update: { removedAt },
+        });
+      });
       return;
     }
     const question = await this.prisma.question.findUnique({
@@ -298,10 +314,13 @@ export class StatsService {
     });
     if (!question) throw AppError.notFound('La pregunta');
     await this.oppositions.findAccessible(user, question.oppositionId);
-    await this.prisma.bookmark.upsert({
-      where: { userId_questionId: key },
-      create: key,
-      update: {},
+    await this.prisma.withUserLock(user.id, async (tx) => {
+      await tx.bookmark.upsert({
+        where: { userId_questionId: key },
+        create: key,
+        update: {},
+      });
+      await tx.removedBookmark.deleteMany({ where: key });
     });
   }
 

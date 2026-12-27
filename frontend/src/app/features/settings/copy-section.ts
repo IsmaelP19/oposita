@@ -59,6 +59,29 @@ function summarize(file: unknown): CopySummary | null {
           (change)="pick(file)"
         />
       </div>
+
+      <h2 class="mt-8 text-xl">Combinar con el iPhone</h2>
+      <p class="mt-1.5 text-muted">
+        Suma los tests que hayas terminado en el iPhone a los de aquí, sin sustituir nada. Se hace
+        solo si tienes instalada la tarea de las copias diarias. Para hacerlo ahora, elige
+        «oposita-iphone.json» en la carpeta «Oposita iPhone» de iCloud Drive.
+      </p>
+      <button
+        type="button"
+        class="btn btn-secondary mt-3 w-full sm:w-auto"
+        [disabled]="busy()"
+        (click)="other.click()"
+      >
+        {{ busy() ? 'Un momento…' : 'Combinar una copia' }}
+      </button>
+      <input
+        #other
+        type="file"
+        class="hidden"
+        accept=".json,application/json"
+        aria-label="Archivo del iPhone"
+        (change)="merge(other)"
+      />
     </section>
 
     <app-confirm-dialog
@@ -90,10 +113,37 @@ export class CopySection {
   }
 
   protected async pick(input: HTMLInputElement): Promise<void> {
+    const copy = await this.read(input);
+    if (!copy || !(await this.confirm().ask())) return;
+    await this.run(async () => {
+      // If this fails, nothing is restored.
+      await this.save('oposita-antes-de-restaurar');
+      await firstValueFrom(this.http.post('/api/copy', copy));
+      this.toast.info('Copia restaurada.');
+      this.restored.emit();
+    });
+  }
+
+  protected async merge(input: HTMLInputElement): Promise<void> {
+    const copy = await this.read(input);
+    if (!copy) return;
+    await this.run(async () => {
+      await this.save('oposita-antes-de-combinar');
+      const { changed, tests } = await firstValueFrom(
+        this.http.post<{ changed: boolean; tests: number }>('/api/copy/merge', copy),
+      );
+      const news = tests === 1 ? '1 test nuevo' : `${tests} tests nuevos`;
+      this.toast.info(changed ? `Copia combinada: ${news}.` : 'Ya tenías todo lo de esa copia.');
+      if (changed) this.restored.emit();
+    });
+  }
+
+  /** Null, and says so, if it is not a copy. */
+  private async read(input: HTMLInputElement): Promise<unknown> {
     const text = await input.files?.[0]?.text();
     // So that the same file can be chosen again.
     input.value = '';
-    if (text === undefined) return;
+    if (text === undefined) return null;
     let copy: unknown;
     try {
       copy = JSON.parse(text);
@@ -103,16 +153,9 @@ export class CopySection {
     this.chosen.set(summarize(copy));
     if (!this.chosen()) {
       this.toast.error('Este archivo no es una copia de Oposita.');
-      return;
+      return null;
     }
-    if (!(await this.confirm().ask())) return;
-    await this.run(async () => {
-      // If this fails, nothing is restored.
-      await this.save('oposita-antes-de-restaurar');
-      await firstValueFrom(this.http.post('/api/copy', copy));
-      this.toast.info('Copia restaurada.');
-      this.restored.emit();
-    });
+    return copy;
   }
 
   private async save(name: string): Promise<void> {
