@@ -4,5 +4,5 @@
   "compilerOptions": {
     "types": []
   },
-  "files": ["src/main.ts", "src/mobile/platform.ts", "src/mobile/copy-section.ts"]
+  "files": ["src/main.ts", "src/mobile/platform.ts", "src/mobile/copy-section.ts", "src/mobile/no-admin.routes.ts"]
 }

@@ -63,6 +63,10 @@
                 {
                   "replace": "src/app/features/settings/copy-section.ts",
                   "with": "src/mobile/copy-section.ts"
+                },
+                {
+                  "replace": "src/app/features/admin/admin.routes.ts",
+                  "with": "src/mobile/no-admin.routes.ts"
                 }
               ],
               "optimization": {

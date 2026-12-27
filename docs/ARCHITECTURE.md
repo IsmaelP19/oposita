@@ -103,6 +103,10 @@ flowchart LR
   `oposita-iphone-anterior.json`; if that fails, nothing is restored.
 - Updating the bank (`PUT /api/bank`, only in the engine) replaces the questions and links the progress to them by id
   or external id.
+- **Publishing.** `mobile/publish.mjs` builds the app on the Mac, compares it with the bank of `oposita-mac.json`, and
+  publishes the file as a release, and the icon and `source.json` in the `gh-pages` branch. The repository must be
+  public. `mobile/source.mjs` has the rules, with tests.
+- `no-admin.routes.ts` replaces the admin pages, so their code is not in the app.
 - `tsconfig.mobile.json` includes the engine only in the `mobile` build. The web build does not contain it.
 - To compare with a real copy too: `OPOSITA_COPY=/path/oposita-mac.json npm run test:e2e -- study`. If it fails, it says
   where, not what.

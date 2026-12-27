@@ -1,11 +1,14 @@
 {
   "name": "oposita-mobile",
-  "version": "0.0.1",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
     "build:web": "npm --prefix ../frontend run build -- --configuration mobile",
-    "sync": "npm run build:web && cap sync ios"
+    "sync": "npm run build:web && cap sync ios",
+    "test": "node --test",
+    "check": "node publish.mjs",
+    "publish": "node publish.mjs --publish"
   },
   "engines": {
     "node": ">=24.15"

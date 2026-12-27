@@ -120,4 +120,6 @@ jobs:
         with:
           node-version: 24
       - run: npm test --prefix generator
+      - run: npm test --prefix mobile
+      - run: sh -n mobile/make-ipa.sh
       - run: for file in scripts/*.sh; do sh -n "$file"; done

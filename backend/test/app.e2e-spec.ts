@@ -686,7 +686,11 @@ describe('daily plan', () => {
       update: late,
     });
     const where = { user: ADMIN, idealDueOn: { gte: addDays(today(), 5) } };
-    const before = await prisma.userQuestionProgress.findMany({ where });
+    const orderBy = { questionId: 'asc' as const };
+    const before = await prisma.userQuestionProgress.findMany({
+      where,
+      orderBy,
+    });
     expect(before.length).toBeGreaterThan(0);
 
     await admin
@@ -708,9 +712,9 @@ describe('daily plan', () => {
 
     await admin.delete(path()).expect(204);
     expect((await plan()).exam).toBeNull();
-    expect(await prisma.userQuestionProgress.findMany({ where })).toEqual(
-      before.map((row) => ({ ...row, updatedAt: expect.any(Date) })),
-    );
+    expect(
+      await prisma.userQuestionProgress.findMany({ where, orderBy }),
+    ).toEqual(before.map((row) => ({ ...row, updatedAt: expect.any(Date) })));
   });
 
   it('rejects a day gone by and an invalid one', async () => {

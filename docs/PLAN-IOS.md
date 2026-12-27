@@ -1,7 +1,7 @@
 # Plan para llevar Oposita al iPhone
 
-Escrito el 27 de diciembre de 2026. **Estado: fases 1, 2 y 3 programadas; la aplicación,
-probada en el simulador, falta en el iPhone. Fase 0 probada en el iPhone; falta confirmar que los datos siguen tras renovar la firma.**
+Escrito el 27 de diciembre de 2026. **Estado: fases 1, 2 y 3 terminadas; la 4,
+preparada, falta publicar. Fase 0 probada en el iPhone; falta confirmar que los datos siguen tras renovar la firma.**
 
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.
@@ -42,7 +42,7 @@ peticiones con el motor local, con las mismas respuestas y los mismos errores. A
 | **SQLite** para los datos del iPhone, el que ya trae iOS | Sin complementos de terceros. Guarda cada respuesta al momento y no depende del almacenamiento del navegador, que iOS puede borrar. Casi todas las consultas de estadísticas se adaptan sin rehacerlas |
 | **No llevar PostgreSQL al iPhone** (PGlite) | Permitiría reutilizar más servidor, pero pesa mucho, Prisma no documenta su uso en el navegador y hay fallos de memoria conocidos en iOS con tecnología parecida |
 | **El banco se gestiona solo en el Mac** | Importar, generar con IA, editar, retirar y eliminar preguntas no se llevan al iPhone |
-| **La aplicación se publica sin preguntas** | El repositorio y la descarga son públicos. El banco se carga desde tu iCloud |
+| **La aplicación se publica sin preguntas** | La descarga es pública. El banco se carga desde tu iCloud |
 | **Cada dispositivo escribe solo su archivo** | Evita que iCloud cree versiones en conflicto |
 | **Finance no se toca** | Se usa a diario. Oposita copia su forma de publicar, pero es otra aplicación, con su propio identificador, repositorio, fuente de SideStore y carpeta de iCloud |
 | **Sin widget en la primera versión** | Menos piezas que firmar y renovar |
@@ -115,15 +115,14 @@ usa en vertical.
 
 ## Fase 4. Publicación
 
-- Copiar a este repositorio el flujo de GitHub, el empaquetado y el generador de la fuente de Finance, y adaptarlos. El
-  repositorio de Finance no se modifica.
-- Fuente propia en `https://ismaelp19.github.io/oposita/source.json`, que se añade en SideStore junto a la de Finance.
+- Fuente propia, que se añade en SideStore junto a la de Finance. El repositorio de Finance no se modifica.
 - Identificador propio, `com.getincouch.Oposita`, el mismo desde el prototipo de la fase 0. Así SideStore la instala al
   lado de Finance, nunca encima, y el prototipo no ocupa otro hueco.
-- Publicar solo desde ramas `release/*`, como en Finance.
-- Comprobar en cada publicación que el archivo **no contiene preguntas ni copias**.
-- Confirmar que GitHub ofrece un Mac con Xcode 27, que Capacitor 9 exige. Finance usa `macos-26`. Si no, se genera el
-  archivo en tu Mac y se sube desde ahí.
+- La fuente es `https://ismaelp19.github.io/oposita/source.json`. SideStore solo descarga de sitios públicos, así que el
+  repositorio tiene que serlo. La aplicación va en una Release, y su icono y `source.json`, en la rama `gh-pages`.
+- Se publica desde el Mac con `npm run publish --prefix mobile`, no desde GitHub como Finance. Así cada versión se compara
+  antes con tu banco, que no está en GitHub, y no se publica si contiene alguna pregunta, explicación o resumen.
+- Las pantallas para administrar el banco no van en la aplicación del iPhone.
 
 **Terminada cuando** una versión nueva aparece en SideStore, al actualizar se conserva el progreso, y Finance sigue
 instalada, con sus datos y recibiendo sus propias actualizaciones.
@@ -155,7 +154,7 @@ instalada, con sus datos y recibiendo sus propias actualizaciones.
 ## Lo que haría falta de ti
 
 - **Fase 0:** el iPhone, SideStore funcionando e instalar el prototipo.
-- **Fase 4:** activar GitHub Pages en el repositorio y añadir la fuente en SideStore.
+- **Fase 4:** hacer público el repositorio y añadir la fuente en SideStore.
 - Tu Apple ID solo lo usas tú en SideStore; no hace falta en el proyecto ni en GitHub.
 
 ## Fuera de este plan

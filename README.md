@@ -212,6 +212,24 @@ comando.
 
 La aplicación se abre sin conexión, pero para responder preguntas hace falta.
 
+### Aplicación para iPhone
+
+Funciona sin conexión y sin el Mac, con las preguntas y el progreso que cargues desde la carpeta *Oposita iPhone* de
+iCloud Drive. Se instala con SideStore. Para generar una versión hacen falta Xcode 27 y `gh` con la sesión iniciada:
+
+```bash
+npm run check --prefix mobile
+```
+
+Genera la aplicación y comprueba que no lleva ninguna de tus preguntas, sin publicar nada. Para publicarla, con todo
+subido a GitHub y el repositorio público:
+
+```bash
+npm run publish --prefix mobile
+```
+
+El número de versión sube solo. Para cambiar el primero o el segundo, edita `version` en `mobile/package.json`.
+
 ### Copias de seguridad
 
 En un Mac, instala una tarea que guarda una copia al día, aquí y en iCloud Drive:
