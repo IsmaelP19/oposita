@@ -14,11 +14,20 @@
       "subtitle": "Preguntas tipo test para tus oposiciones",
       "localizedDescription": "Prepara oposiciones con preguntas tipo test, sin conexión.\n\nESTUDIO\nTests por temas, simulacros con nota y penalización, repasos espaciados y un plan para cada día.\n\nPROGRESO\nAciertos por tema, temas flojos y resultados de los simulacros.\n\nTUS DATOS\nLa aplicación viene sin preguntas: se cargan desde tu propia copia. Todo se guarda en el iPhone, con copias en la carpeta de iCloud Drive que elijas.",
       "iconURL": "https://ismaelp19.github.io/oposita/app-icon.png",
-      "version": "1.0.2",
-      "versionDate": "2026-12-27T03:45:47Z",
-      "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.2/Oposita.ipa",
-      "size": 867338,
+      "version": "1.0.3",
+      "versionDate": "2026-12-27T04:14:46Z",
+      "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.3/Oposita.ipa",
+      "size": 896575,
       "versions": [
+        {
+          "version": "1.0.3",
+          "buildVersion": "5",
+          "date": "2026-12-27T04:14:46Z",
+          "localizedDescription": "Oposita 1.0.3.",
+          "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.3/Oposita.ipa",
+          "size": 896575,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.0.2",
           "buildVersion": "4",
