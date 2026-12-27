@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import type { ValidationError } from 'class-validator';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
+import { json } from 'express';
 import helmet from 'helmet';
 import { AppError } from './common/app-error.js';
 import { ErrorFilter } from './common/error.filter.js';
@@ -21,6 +22,9 @@ export function configureApp(app: NestExpressApplication): void {
   // Nginx decides on HSTS, because only it knows whether there is TLS.
   app.use(helmet({ strictTransportSecurity: false }));
   app.use(cookieParser());
+  // A copy has every test ever done. It goes first, so that the general limit
+  // does not see it.
+  app.use('/api/copy', json({ limit: '64mb' }));
   // Import files travel as JSON. Nginx applies the same limit.
   app.useBodyParser('json', { limit: '6mb' });
   app.useGlobalPipes(

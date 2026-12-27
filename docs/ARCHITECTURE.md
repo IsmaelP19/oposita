@@ -60,6 +60,19 @@ erDiagram
 - `scripts/backup-daily.sh` runs `pg_dump`, packs it with `private/` and writes it to `backups/` and to iCloud Drive,
   *Oposita copias*. A macOS task tries every hour, but there is one copy a day: what is done after it waits until the next
   day. The copies are not encrypted by Oposita.
+- The same task writes `oposita-mac.json` to *Oposita iPhone* in iCloud Drive, if that folder exists, whenever the content
+  changes. It runs `dist/copy/main.js` in the API container, always for `ADMIN_EMAIL`.
+
+## Copy as JSON
+
+`copy-format.ts` defines the file and checks it whole before anything is written. It has no dependencies, because the
+iPhone will use the same source. A change that an older version could not read needs a new `COPY_VERSION`.
+
+- `GET /api/copy` and `POST /api/copy` are for administrators: the file has the answer key.
+- Things keep their ids. A new installation gives other ids to the same bank, so restoring also matches oppositions by
+  slug, topics by number, exams by name and questions by external id, and translates the references.
+- The progress of the user is replaced, in one transaction with the user lock. The bank is only added to or updated.
+- Study material is not included, so restored questions lose the link to the document but keep its page and source.
 
 ## A test, from start to end
 

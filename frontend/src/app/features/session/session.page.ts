@@ -342,8 +342,13 @@ const isNew = (question: SessionQuestion) => isOpen(question) && !question.leftB
       confirmLabel="Terminar"
       cancelLabel="Volver a ellas"
     >
-      Te quedan {{ blankLabel() }} sin responder. Contarán en blanco, y las que hayas saltado irán a
-      Errores para que las repases.
+      @if (blankLabel() === '1 pregunta') {
+        Te queda 1 pregunta sin responder. Contará en blanco y, si la has saltado, irá a Errores
+        para que la repases.
+      } @else {
+        Te quedan {{ blankLabel() }} sin responder. Contarán en blanco, y las que hayas saltado irán
+        a Errores para que las repases.
+      }
     </app-confirm-dialog>
 
     <app-confirm-dialog

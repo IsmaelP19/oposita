@@ -11,10 +11,11 @@ import { ToastService } from '../../core/toast.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
 import { Icon } from '../../shared/icon';
 import { Empty, LoadError, Loading } from '../../shared/states';
+import { CopySection } from './copy-section';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ConfirmDialog, Empty, FormsModule, Icon, LoadError, Loading, RouterLink],
+  imports: [ConfirmDialog, CopySection, Empty, FormsModule, Icon, LoadError, Loading, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -101,6 +102,10 @@ import { Empty, LoadError, Loading } from '../../shared/states';
           En Android, abre el menú de Chrome y elige «Instalar aplicación».
         </p>
       </section>
+
+      @if (auth.isAdmin()) {
+        <app-copy-section class="mt-8 block" (restored)="refresh()" />
+      }
 
       @if (auth.oppositionId()) {
         <section class="mt-8" aria-labelledby="reset-title">
@@ -218,6 +223,16 @@ export class SettingsPage {
     try {
       await this.auth.update({ activeOppositionId });
       this.toast.info('Oposición activa cambiada.');
+    } catch (error) {
+      this.toast.error(toApiError(error).message);
+    }
+  }
+
+  /** A copy may bring other oppositions. */
+  protected async refresh(): Promise<void> {
+    this.oppositions.reload();
+    try {
+      await this.auth.update({});
     } catch (error) {
       this.toast.error(toApiError(error).message);
     }

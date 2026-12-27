@@ -12,6 +12,7 @@ import {
   type Env,
   type FixedUser,
 } from '../src/config/env.js';
+import type { Copy } from '../src/copy/copy-format.js';
 import { ImportService } from '../src/import/import.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { SeedService } from '../src/seed/seed.service.js';
@@ -668,6 +669,22 @@ describe('daily plan', () => {
       .body.plan;
 
   it('leaves no review for after the exam, and undoes it with the date', async () => {
+    // The questions answered so far were drawn at random: this one is certain.
+    const { id: userId } = await prisma.user.findUniqueOrThrow({
+      where: ADMIN,
+    });
+    const { id: questionId } = await prisma.question.findFirstOrThrow();
+    const late = {
+      status: 'CORRECT' as const,
+      level: 3,
+      dueOn: addDays(today(), 14),
+      idealDueOn: addDays(today(), 14),
+    };
+    await prisma.userQuestionProgress.upsert({
+      where: { userId_questionId: { userId, questionId } },
+      create: { userId, questionId, ...late },
+      update: late,
+    });
     const where = { user: ADMIN, idealDueOn: { gte: addDays(today(), 5) } };
     const before = await prisma.userQuestionProgress.findMany({ where });
     expect(before.length).toBeGreaterThan(0);
@@ -1252,5 +1269,190 @@ describe('starting again', () => {
     await student
       .delete(`/api/oppositions/${randomUUID()}/progress`)
       .expect(404);
+  });
+});
+
+describe('copy of the data', () => {
+  const upload = (copy: object, agent = admin) =>
+    agent.post('/api/copy').send(copy);
+  const download = async (): Promise<Copy> =>
+    (await admin.get('/api/copy').expect(200)).body as Copy;
+  /** What the user sees, without what changes from one request to the next. */
+  const seen = async (id: string) => {
+    const [study, dashboard, statistics, due, failed] = await Promise.all(
+      [
+        'study',
+        'dashboard',
+        'statistics',
+        'my-questions?filter=DUE',
+        'my-questions?filter=FAILED',
+      ].map((path) => admin.get(`/api/oppositions/${id}/${path}`).expect(200)),
+    );
+    return [study, dashboard, statistics, due, failed].map(({ body }) => body);
+  };
+  const seed = () =>
+    new SeedService(prisma, app.get(ImportService), app.get(AuthService));
+
+  async function wipe() {
+    await prisma.question.deleteMany();
+    await prisma.opposition.deleteMany();
+  }
+
+  /** An exam, a test with a mistake and a blank, and another one half done. */
+  async function study() {
+    await admin.delete(`/api/oppositions/${oppositionId}/progress`).expect(204);
+    const exam = await start({ mode: 'EXAM' }, admin);
+    await answer(exam, exam.questions[0].id, 1, admin).expect(200);
+    await admin.post(`/api/sessions/${exam.id}/finish`).expect(200);
+    const test = await start({ mode: 'RANDOM', questionCount: 3 }, admin);
+    const [first, second] = test.questions;
+    const right = await correctIndexOf(first.id);
+    await answer(test, first.id, (right + 1) % 3, admin).expect(200);
+    await answer(test, second.id, null, admin).expect(200);
+    await admin.post(`/api/sessions/${test.id}/finish`).expect(200);
+    const half = await start({ mode: 'RANDOM', questionCount: 2 }, admin);
+    await answer(half, half.questions[0].id, 0, admin).expect(200);
+    await admin.put(`/api/bookmarks/${first.questionId}`).expect(204);
+    await admin
+      .put(`/api/oppositions/${oppositionId}/exam-date`)
+      .send({ examOn: '2099-05-20', isEstimated: true })
+      .expect(204);
+  }
+
+  it('is only for administrators and has no personal data', async () => {
+    await student.get('/api/copy').expect(403);
+    await upload({}, student).expect(403);
+    const text = JSON.stringify(await download());
+    expect(text).not.toContain('@test.local');
+    expect(text).not.toMatch(/password|tokenHash|userId/i);
+  });
+
+  it('brings everything back to an empty database', async () => {
+    await study();
+    const copy = await download();
+    const before = await seen(oppositionId);
+    await wipe();
+    await upload(copy).expect(200);
+    expect(await download()).toEqual({
+      ...copy,
+      exportedAt: expect.any(String),
+    });
+    expect(await seen(oppositionId)).toEqual(before);
+    // The test that was half done can go on.
+    const half = copy.progress[0].sessions.at(-1)!;
+    await admin.post(`/api/sessions/${half.id}/finish`).expect(200);
+  });
+
+  it('writes nothing in the bank if it is the same', async () => {
+    const copy = await download();
+    const [{ xmin: before }] = await prisma.$queryRaw<{ xmin: string }[]>`
+      SELECT max(xmin::text::bigint)::text AS xmin FROM "Question"`;
+    await upload(copy).expect(200);
+    const [{ xmin: after }] = await prisma.$queryRaw<{ xmin: string }[]>`
+      SELECT max(xmin::text::bigint)::text AS xmin FROM "Question"`;
+    expect(after).toBe(before);
+  });
+
+  it('recognises the same bank with other identifiers', async () => {
+    const copy = await download();
+    const before = await seen(oppositionId);
+    await wipe();
+    await seed().seedMairena2026(true);
+    const { id } = await prisma.opposition.findFirstOrThrow();
+    expect(id).not.toBe(oppositionId);
+    const seeded = await prisma.question.findMany({
+      select: { externalId: true },
+    });
+    const together = new Set(
+      [...seeded, ...copy.bank[0].questions].map((q) => q.externalId),
+    );
+
+    await upload(copy).expect(200);
+    expect(await prisma.question.count()).toBe(together.size);
+    const withoutIds = (value: unknown): unknown =>
+      JSON.parse(
+        JSON.stringify(value).replace(/[\da-f]{8}-[\da-f-]{27}/g, 'id'),
+      );
+    const [study, dashboard, statistics] = await seen(id);
+    expect(withoutIds([study, dashboard, statistics])).toEqual(
+      withoutIds(before.slice(0, 3)),
+    );
+    oppositionId = id;
+  });
+
+  it('replaces the progress of one user, and keeps extra questions', async () => {
+    const copy = await download();
+    await start({ mode: 'RANDOM', questionCount: 1 });
+    const topic = await prisma.topic.findFirstOrThrow({ where: { number: 1 } });
+    await admin
+      .post('/api/admin/questions')
+      .send({
+        topicId: topic.id,
+        externalId: 'EXTRA-1',
+        type: 'THEORETICAL',
+        difficulty: 'EASY',
+        statement: 'Pregunta posterior a la copia',
+        options: ['a', 'b', 'c'],
+        correctOptionIndex: 0,
+        tags: [],
+        shuffleOptions: true,
+        isActive: true,
+      })
+      .expect(201);
+    await start({ mode: 'RANDOM', questionCount: 1 }, admin);
+    const others = { user: { email: 'student@test.local' } };
+    const before = await prisma.testSession.count({ where: others });
+    expect(before).toBeGreaterThan(0);
+
+    await upload(copy).expect(200);
+    const after = await download();
+    expect(after.progress).toEqual(copy.progress);
+    expect(after.bank[0].questions).toHaveLength(
+      copy.bank[0].questions.length + 1,
+    );
+    expect(await prisma.testSession.count({ where: others })).toBe(before);
+  });
+
+  it('can be restored by another user of the same database', async () => {
+    const copy = await download();
+    await prisma.user.update({
+      where: { email: 'student@test.local' },
+      data: { role: 'ADMIN' },
+    });
+    try {
+      await upload(copy, student).expect(200);
+      expect((await download()).progress).toEqual(copy.progress);
+      const { body } = await student.get('/api/copy').expect(200);
+      expect(body.progress[0].reviews).toHaveLength(
+        copy.progress[0].reviews.length,
+      );
+      expect(body.progress[0].sessions).toHaveLength(
+        copy.progress[0].sessions.length,
+      );
+    } finally {
+      await prisma.user.update({
+        where: { email: 'student@test.local' },
+        data: { role: 'USER' },
+      });
+    }
+  });
+
+  it('changes nothing if the file is wrong', async () => {
+    const copy = await download();
+    const damaged = structuredClone(copy);
+    damaged.progress[0].sessions[0].questions[0].correctIndex = 99;
+    const rejected = await upload(damaged).expect(400);
+    expect(rejected.body.code).toBe('INVALID_COPY');
+    expect((await upload({ a: 1 }).expect(400)).body.code).toBe('NOT_A_COPY');
+    const newer = await upload({ ...copy, version: 2 }).expect(400);
+    expect(newer.body.code).toBe('NEWER_COPY');
+    expect((await download()).progress).toEqual(copy.progress);
+  });
+
+  it('accepts files over the general size limit', async () => {
+    const copy = await download();
+    const [session] = copy.progress[0].sessions;
+    session.questions[0].explanation = 'x'.repeat(7 * 1024 * 1024);
+    await upload(copy).expect(200);
   });
 });

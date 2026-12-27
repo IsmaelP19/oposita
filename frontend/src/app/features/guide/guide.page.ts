@@ -132,6 +132,9 @@ interface Place {
           En
           <a routerLink="/ajustes" class="font-semibold text-brand-ink underline">Ajustes</a>
           puedes borrar tus tests, estadísticas y repasos. Las preguntas no se tocan.
+          @if (auth.isAdmin()) {
+            Antes puedes descargar ahí mismo una copia, por si quieres volver atrás.
+          }
         </p>
       </section>
     </div>

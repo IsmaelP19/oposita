@@ -1,8 +1,10 @@
 #!/bin/sh
 # One copy a day of the database and of private/, here and in a second folder. The task installed by
-# install-daily-backup.sh runs it every hour: it ends at once if today's copy exists, and tries again
-# later if Docker is off.
+# install-daily-backup.sh runs it every hour: it does not repeat today's copy, and tries again later if
+# Docker is off. The JSON copy for the iPhone is separate: it is updated whenever something changes.
 #   BACKUP_COPY_DIR   second folder, outside this disk or synchronised. Empty: no second copy.
+#   BACKUP_JSON_DIR   folder for the copy that the iPhone reads, written every hour if something changed.
+#                     By default, "Oposita iPhone" in iCloud Drive. Nothing is written if it does not exist.
 #   BACKUP_COMPOSE    Compose file. By default, the development one.
 set -eu
 export PATH="/usr/local/bin:/opt/homebrew/bin:$PATH"
@@ -67,4 +69,21 @@ store backups
 if [ -n "${BACKUP_COPY_DIR:-}" ] && [ ! -f "$BACKUP_COPY_DIR/daily/$name" ]; then
   store "$BACKUP_COPY_DIR"
   log "Segunda copia guardada: $BACKUP_COPY_DIR/daily/$name"
+fi
+
+# The bank and the progress as JSON. The API is only needed for this, so it may be off.
+json_dir="${BACKUP_JSON_DIR:-$HOME/Library/Mobile Documents/com~apple~CloudDocs/Oposita iPhone}"
+json="$json_dir/oposita-mac.json"
+in_api() { docker compose -f "${BACKUP_COMPOSE:-docker-compose.yml}" "$@"; }
+undated() { sed 's/"exportedAt":"[^"]*"//' "$1"; }
+if [ -d "$json_dir" ] && [ -n "$(in_api ps -q --status running api 2>/dev/null)" ]; then
+  if in_api exec -T api node --no-deprecation dist/copy/main.js > "$work/oposita-mac.json"; then
+    undated "$work/oposita-mac.json" > "$work/new"
+    if [ ! -f "$json" ] || ! undated "$json" | cmp -s - "$work/new"; then
+      put "$work/oposita-mac.json" "$json"
+      log "Copia para el iPhone guardada: $json"
+    fi
+  else
+    log "No se ha podido guardar la copia para el iPhone."
+  fi
 fi

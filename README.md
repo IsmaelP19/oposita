@@ -59,6 +59,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - Para móvil y ordenador, en claro y oscuro. La versión de [producción](#producción) se puede instalar como aplicación.
 - En tu ordenador se abre sin iniciar sesión, y tiene un [usuario de pruebas](#usuario-de-pruebas) aparte.
 - [Copias de seguridad](#copias-de-seguridad) diarias en tu Mac y en iCloud Drive.
+- **Copia en un archivo:** descarga o restaura tus preguntas y tu progreso desde *Ajustes*.
 
 ## Cómo está hecha
 
@@ -244,6 +245,19 @@ docker compose -f docker-compose.prod.yml exec -T db sh -c 'pg_restore -U "$POST
 ```
 
 Las copias diarias son archivos `.tar.gz`: extrae antes `oposita.dump` con `tar -xzf`.
+
+#### Copia en JSON
+
+*Ajustes → Copia de tus datos* descarga un archivo con el banco de preguntas y tu progreso, y lo restaura en esta u otra
+instalación. No lleva correos, contraseñas ni el material subido a los temas, así que no sustituye a la copia diaria.
+Al restaurar:
+
+- Tu progreso pasa a ser el de la copia. El de otros usuarios no cambia.
+- Las preguntas de la copia se añaden o se actualizan. Las que no estén en ella se conservan.
+- Antes se descarga una copia de lo que hay.
+
+La tarea de las copias diarias también guarda este archivo, cada hora y solo si algo ha cambiado, en la carpeta
+*Oposita iPhone* de iCloud Drive, si existe. Es siempre el progreso de `ADMIN_EMAIL`, no el del usuario de pruebas.
 
 ## Preguntas a partir de tus temas
 
