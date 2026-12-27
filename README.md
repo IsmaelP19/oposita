@@ -215,7 +215,9 @@ La aplicación se abre sin conexión, pero para responder preguntas hace falta.
 ### Aplicación para iPhone
 
 Funciona sin conexión y sin el Mac, con las preguntas y el progreso que cargues desde la carpeta *Oposita iPhone* de
-iCloud Drive. Se instala con SideStore. Para generar una versión hacen falta Xcode 27 y `gh` con la sesión iniciada:
+iCloud Drive. Se instala con SideStore: en *Sources*, añade `https://ismaelp19.github.io/oposita/source.json`.
+
+Para generar una versión hacen falta Xcode 27 y `gh` con la sesión iniciada:
 
 ```bash
 npm run check --prefix mobile

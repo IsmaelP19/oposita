@@ -1,7 +1,7 @@
 # Plan para llevar Oposita al iPhone
 
 Escrito el 27 de diciembre de 2026. **Estado: fases 1, 2 y 3 terminadas; la 4,
-preparada, falta publicar. Fase 0 probada en el iPhone; falta confirmar que los datos siguen tras renovar la firma.**
+publicada, falta comprobar en el iPhone que una actualización conserva los datos.**
 
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.
@@ -154,7 +154,7 @@ instalada, con sus datos y recibiendo sus propias actualizaciones.
 ## Lo que haría falta de ti
 
 - **Fase 0:** el iPhone, SideStore funcionando e instalar el prototipo.
-- **Fase 4:** hacer público el repositorio y añadir la fuente en SideStore.
+- **Fase 4:** añadir la fuente en SideStore.
 - Tu Apple ID solo lo usas tú en SideStore; no hace falta en el proyecto ni en GitHub.
 
 ## Fuera de este plan

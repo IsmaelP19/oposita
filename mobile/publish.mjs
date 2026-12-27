@@ -101,10 +101,12 @@ function publishSite(source, version) {
   git('add', '-A');
   git('commit', '-qm', `Publish Oposita ${version}`);
   git('push', '-q', remote, PAGES);
-  // Only the first time.
-  if (!succeeds('gh', ['api', `repos/${REPO}/pages`])) {
-    const target = ['-f', `source[branch]=${PAGES}`, '-f', 'source[path]=/'];
-    run('gh', ['api', '-X', 'POST', `repos/${REPO}/pages`, ...target]);
+  // GitHub may turn it on by itself when the branch arrives.
+  const pages = `repos/${REPO}/pages`;
+  const isOn = () => succeeds('gh', ['api', pages]);
+  const target = ['-f', `source[branch]=${PAGES}`, '-f', 'source[path]=/'];
+  if (!isOn() && !succeeds('gh', ['api', '-X', 'POST', pages, ...target]) && !isOn()) {
+    throw new Error('No se ha podido activar GitHub Pages en el repositorio.');
   }
 }
 
