@@ -1,9 +1,28 @@
-import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import type { Correction } from '../../core/models';
 import { ReportQuestion } from './report-question';
 import { RetireQuestion } from './retire-question';
+
+const WRONG_OPTIONS = /\n+Por qué no las otras:\n/;
+
+/** Separates the reasons against the wrong options, one per line: «- option: reason». */
+export function splitExplanation(text: string) {
+  const [why, wrong, ...rest] = text.split(WRONG_OPTIONS);
+  const reasons = (wrong ?? '')
+    .split('\n')
+    .filter((line) => line.trim())
+    .map((line) => /^- (?:«(.+?)»|([^:]+)): (.+)$/.exec(line));
+  // Written by hand or by the generator in another way: shown as it is.
+  if (rest.length > 0 || reasons.length === 0 || reasons.includes(null)) {
+    return { why: text, wrong: [] };
+  }
+  return {
+    why,
+    wrong: reasons.map((match) => ({ option: match![1] ?? match![2], reason: match![3] })),
+  };
+}
 
 @Component({
   selector: 'app-explanation',
@@ -12,8 +31,21 @@ import { RetireQuestion } from './retire-question';
   template: `
     @let data = correction();
     <p class="whitespace-pre-line break-words">
-      {{ data.explanation ?? 'Esta pregunta todavía no tiene explicación.' }}
+      {{ explanation().why }}
     </p>
+    @if (explanation().wrong.length > 0) {
+      <section class="mt-4" aria-label="Por qué no las otras">
+        <p class="text-sm font-semibold">Por qué no las otras</p>
+        <ul class="mt-2 grid grid-cols-1 gap-3">
+          @for (item of explanation().wrong; track $index) {
+            <li class="border-l-4 border-line pl-3 break-words">
+              <span class="block font-semibold">{{ item.option }}</span>
+              {{ item.reason }}
+            </li>
+          }
+        </ul>
+      </section>
+    }
     @if (data.isGenerated) {
       <section class="mt-4 border-t border-line pt-3" aria-label="Fuente de la respuesta">
         <p class="text-sm font-semibold">De dónde sale la respuesta</p>
@@ -70,6 +102,11 @@ export class Explanation {
   protected readonly auth = inject(AuthService);
 
   readonly correction = input.required<Correction>();
+  protected readonly explanation = computed(() =>
+    splitExplanation(
+      this.correction().explanation ?? 'Esta pregunta todavía no tiene explicación.',
+    ),
+  );
   /** Null when the question is no longer in the bank. */
   readonly questionId = input.required<string | null>();
   readonly reported = model(false);

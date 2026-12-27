@@ -141,11 +141,16 @@ type FormData = Omit<QuestionData, 'tags'> & { tags: string };
             id="explanation"
             name="explanation"
             class="field"
-            rows="4"
+            rows="7"
             maxlength="6000"
+            aria-describedby="explanation-hint"
             [ngModel]="data.explanation"
             (ngModelChange)="set({ explanation: $event })"
           ></textarea>
+          <p id="explanation-hint" class="hint">
+            Di también por qué no valen las otras opciones. Nómbralas por su texto, porque su orden
+            cambia en cada test.
+          </p>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>

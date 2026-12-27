@@ -240,7 +240,8 @@ export class ImportPage {
             statement: '¿Cuántos discos pueden fallar simultáneamente en un RAID 6?',
             options: ['Un disco', 'Dos discos', 'Tres discos'],
             correctOptionIndex: 1,
-            explanation: 'RAID 6 utiliza doble paridad y tolera el fallo de dos discos.',
+            explanation:
+              'RAID 6 guarda doble paridad y tolera el fallo de dos discos.\n\nPor qué no las otras:\n- «Un disco»: es lo que tolera RAID 5, con paridad simple.\n- «Tres discos»: la doble paridad solo permite reconstruir dos.',
             source: null,
             tags: ['RAID', 'almacenamiento'],
           },

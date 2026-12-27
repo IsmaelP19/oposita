@@ -14,7 +14,7 @@
         "La memoria de intercambio (swap)"
       ],
       "correctOptionIndex": 0,
-      "explanation": "La caché es una memoria pequeña y muy rápida que guarda copias de los datos usados con más frecuencia, de modo que la CPU no tenga que esperar a la RAM.",
+      "explanation": "La caché es una memoria pequeña y muy rápida que guarda copias de los datos usados con más frecuencia, de modo que la CPU no tenga que esperar a la RAM.\n\nPor qué no las otras:\n- «La memoria ROM»: Es memoria no volátil, normalmente de solo lectura, que guarda el firmware de arranque. No hace de intermediaria entre la CPU y la RAM ni acelera los accesos.\n- «La memoria de intercambio (swap)»: Es espacio en disco que amplía la RAM cuando esta se llena. Está por debajo de la memoria principal, no entre ella y la CPU, y es mucho más lenta.",
       "source": "Red Hat Developer, «Reducing Memory Access Times with Caches»",
       "reference": "Introducción",
       "tags": [
@@ -35,7 +35,7 @@
         "services.msc"
       ],
       "correctOptionIndex": 2,
-      "explanation": "services.msc abre la consola de servicios. eventvwr.msc es el Visor de eventos y devmgmt.msc, el Administrador de dispositivos.",
+      "explanation": "services.msc abre la consola de servicios. En ella se puede iniciar o detener cada servicio, elegir su tipo de inicio y la cuenta con la que se ejecuta.\n\nPor qué no las otras:\n- «eventvwr.msc»: Abre el Visor de eventos, donde se leen los registros del sistema. Puede mostrar que un servicio ha fallado, pero no lo inicia ni lo configura.\n- «devmgmt.msc»: Abre el Administrador de dispositivos, que gestiona el hardware y sus controladores, no los servicios.",
       "source": "Microsoft Learn, «Tutorial: Create a Windows service app»",
       "reference": "Apartado «Start and run the service»",
       "tags": [
@@ -56,7 +56,7 @@
         "diskpart /s"
       ],
       "correctOptionIndex": 1,
-      "explanation": "SFC (System File Checker) verifica los archivos protegidos y sustituye los dañados. chkdsk revisa el sistema de archivos del volumen y diskpart gestiona particiones.",
+      "explanation": "SFC (System File Checker) verifica los archivos protegidos del sistema y, con /scannow, sustituye los dañados por copias correctas.\n\nPor qué no las otras:\n- «chkdsk /f /r /x»: chkdsk revisa el volumen: corrige errores del sistema de archivos (/f) y busca sectores defectuosos (/r). No comprueba si los archivos de Windows son los originales.\n- «diskpart /s»: diskpart gestiona discos, particiones y volúmenes, y /s ejecuta un guion con sus órdenes. No verifica ni repara archivos.",
       "source": "Microsoft Learn, Windows Commands: «sfc»",
       "reference": "Parámetro /scannow",
       "tags": [
@@ -77,7 +77,7 @@
         "Enable-WindowsServerRole"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Install-WindowsFeature instala roles y características. Con -IncludeManagementTools añade también sus herramientas de administración.",
+      "explanation": "Install-WindowsFeature instala roles, servicios de rol y características. Con -IncludeManagementTools añade también sus herramientas de administración.\n\nPor qué no las otras:\n- «New-WindowsServerRole»: Ese cmdlet no existe. En PowerShell, New- se usa para crear objetos nuevos, y un rol de Windows Server no se crea: se instala.\n- «Enable-WindowsServerRole»: Ese cmdlet no existe. Se parece a Enable-WindowsOptionalFeature, que sí es real y activa características opcionales de Windows.",
       "source": "Microsoft Learn, módulo ServerManager de PowerShell: «Install-WindowsFeature»",
       "reference": "Sinopsis, descripción y parámetro -IncludeManagementTools",
       "tags": [
@@ -99,7 +99,7 @@
         "dmesg -u <unidad>"
       ],
       "correctOptionIndex": 1,
-      "explanation": "journalctl consulta el registro de systemd y la opción -u filtra por unidad. systemctl enable activa el arranque automático y dmesg muestra los mensajes del núcleo.",
+      "explanation": "journalctl consulta el registro de systemd y la opción -u filtra por unidad. Con -f se siguen los mensajes en directo.\n\nPor qué no las otras:\n- «systemctl enable <unidad>»: Hace que la unidad arranque automáticamente con el sistema. No muestra registros.\n- «dmesg -u <unidad>»: dmesg muestra los mensajes del núcleo. Su -u no filtra por unidad: limita la salida a los mensajes del espacio de usuario.",
       "source": "man7.org, páginas de manual journalctl(1), systemctl(1) y dmesg(1)",
       "reference": "journalctl(1), opción -u / --unit=",
       "tags": [
@@ -121,7 +121,7 @@
         "Local, sitio, dominio y unidad organizativa"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El orden es local, sitio, dominio y unidad organizativa (LSDOU). En caso de conflicto prevalece la última aplicada, salvo que se fuerce o se bloquee la herencia.",
+      "explanation": "El orden es local, sitio, dominio y unidad organizativa (LSDOU). En caso de conflicto prevalece la última aplicada, salvo que se fuerce una GPO o se bloquee la herencia.\n\nPor qué no las otras:\n- «Dominio, sitio, unidad organizativa y local»: Pone el dominio antes que el sitio y deja la local para el final. La local es la primera en aplicarse, así que es la que cede ante todas las demás.\n- «Unidad organizativa, dominio, sitio y local»: Es el orden inverso: así mandaría la directiva local. En realidad la unidad organizativa va al final, y por eso prevalece lo más específico.",
       "source": "Microsoft Learn, «Group Policy processing»",
       "reference": "Orden de procesamiento de los GPO; apartados «Enforced GPOs» y «Block Inheritance»",
       "tags": [
@@ -142,7 +142,7 @@
         "MX"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los registros PTR se usan en la resolución inversa. CNAME define un alias y MX indica los servidores de correo de un dominio.",
+      "explanation": "Los registros PTR se usan en la resolución inversa: a partir de una IP devuelven el nombre. En IPv4 se guardan bajo el dominio in-addr.arpa.\n\nPor qué no las otras:\n- «CNAME»: CNAME define un alias: indica que un nombre equivale a otro nombre, el canónico. No parte de una dirección IP.\n- «MX»: MX indica qué servidores reciben el correo de un dominio y con qué preferencia. No relaciona una IP con su nombre.",
       "source": "RFC 1035, Domain Names - Implementation and Specification",
       "reference": "Secciones 3.5 (IN-ADDR.ARPA), 3.3.12 (PTR), 3.3.1 (CNAME) y 3.3.9 (MX)",
       "tags": [
@@ -162,7 +162,7 @@
         "256 bits"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Una dirección IPv6 tiene 128 bits y se escribe en ocho grupos de hasta cuatro cifras hexadecimales; los ceros iniciales pueden omitirse y una secuencia de grupos a cero puede abreviarse con «::». Una dirección IPv4 tiene 32 bits.",
+      "explanation": "Una dirección IPv6 tiene 128 bits, frente a los 32 de IPv4. Se escribe en ocho grupos de hasta cuatro cifras hexadecimales; se pueden omitir los ceros iniciales y abreviar una secuencia de grupos a cero con «::».\n\nPor qué no las otras:\n- «64 bits»: 64 bits es solo la mitad: lo que ocupa normalmente el prefijo de red, o el identificador de interfaz, dentro de la dirección.\n- «256 bits»: Es el doble de lo que mide. Los 256 bits te sonarán de la criptografía, como la clave de AES-256 o el resumen de SHA-256.",
       "source": "RFC 4291, IP Version 6 Addressing Architecture",
       "reference": "Secciones 2 y 2.2 (representación textual)",
       "tags": [
@@ -182,7 +182,7 @@
         "62"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Quedan 6 bits para equipos: 2^6 = 64 direcciones, menos la de red y la de difusión, son 62.",
+      "explanation": "Un /26 deja 6 bits para equipos: 2^6 = 64 direcciones. Al quitar la de red y la de difusión quedan 62.\n\nPor qué no las otras:\n- «30»: 30 son los equipos de un /27, que deja 5 bits: 2^5 = 32, menos 2.\n- «64»: 64 es el total de direcciones del /26. Falta restar la de red y la de difusión, que no se asignan a equipos.",
       "source": "RFC 4632, Classless Inter-domain Routing (CIDR)",
       "reference": "Sección 3.1, tabla de prefijos",
       "tags": [
@@ -203,7 +203,7 @@
         "500 metros"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El canal completo, incluidos los latiguillos, no debe superar los 100 metros. Para distancias mayores se recurre a fibra o a equipos intermedios.",
+      "explanation": "El canal completo, incluidos los latiguillos, no debe superar los 100 metros. Para distancias mayores se recurre a fibra o a equipos intermedios.\n\nPor qué no las otras:\n- «55 metros»: 55 metros es el alcance que se suele dar a 10GBASE-T sobre cable de categoría 6. No es el límite de 1000BASE-T.\n- «500 metros»: 500 metros era el máximo de un segmento 10BASE5, el antiguo Ethernet de coaxial grueso. El par trenzado no llega a tanto.",
       "source": "Cisco, Catalyst 9300 Series Switches Hardware Installation Guide",
       "reference": "Capítulo «Product Overview», puertos 10/100/1000",
       "tags": [
@@ -224,7 +224,7 @@
         "IEEE 802.1D"
       ],
       "correctOptionIndex": 0,
-      "explanation": "802.1Q añade a la trama una etiqueta con el identificador de VLAN. 802.3af corresponde a PoE y 802.1D definió originalmente STP.",
+      "explanation": "802.1Q añade a la trama una etiqueta con el identificador de VLAN. Así el otro extremo del troncal sabe a qué VLAN pertenece cada trama.\n\nPor qué no las otras:\n- «IEEE 802.3af»: Es la norma de PoE: alimentar equipos, como teléfonos o puntos de acceso, a través del cable de red.\n- «IEEE 802.1D»: Es la norma de los puentes MAC, donde se definió originalmente STP para evitar bucles. No etiqueta tramas con su VLAN.",
       "source": "Cisco, «Inter-Switch Link and IEEE 802.1Q Frame Format»",
       "reference": "Apartado sobre la trama IEEE 802.1Q",
       "tags": [
@@ -245,7 +245,7 @@
         "SAE"
       ],
       "correctOptionIndex": 2,
-      "explanation": "SAE protege frente a ataques de diccionario sin conexión y aporta secreto hacia adelante. TKIP y WEP son mecanismos obsoletos e inseguros.",
+      "explanation": "SAE protege frente a ataques de diccionario sin conexión y aporta secreto hacia adelante: aunque se descubra la contraseña, no se puede descifrar el tráfico capturado antes.\n\nPor qué no las otras:\n- «TKIP»: Es un protocolo de cifrado, no de autenticación. Se creó con WPA para sustituir a WEP en equipos antiguos y hoy está obsoleto.\n- «WEP de clave abierta»: WEP es el sistema de seguridad original de la wifi, roto desde hace años. Con autenticación abierta ni siquiera se comprueba la clave al conectarse.",
       "source": "Wi-Fi Alliance, «Wi-Fi Alliance introduces Wi-Fi CERTIFIED WPA3 security»",
       "reference": "Apartado WPA3-Personal",
       "tags": [
@@ -266,7 +266,7 @@
         "Sustituye el direccionamiento IP de las sedes por direcciones públicas"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El túnel se establece entre los equipos de borde de cada sede, de forma transparente para los usuarios. La que conecta a cada teletrabajador es una VPN de acceso remoto.",
+      "explanation": "El túnel se establece entre los equipos de borde de cada sede, de forma transparente para los usuarios, que no tienen que instalar ni activar nada.\n\nPor qué no las otras:\n- «Conecta el equipo de cada teletrabajador con la red corporativa»: Eso es una VPN de acceso remoto: cada equipo lleva su propio cliente y abre su túnel hasta la red corporativa.\n- «Sustituye el direccionamiento IP de las sedes por direcciones públicas»: Las sedes conservan su direccionamiento, normalmente privado. El túnel lleva esos paquetes dentro de otros; solo los equipos de borde necesitan ser alcanzables desde fuera.",
       "source": "NIST SP 800-77 Rev. 1, Guide to IPsec VPNs",
       "reference": "Secciones 2.4.1 (Gateway-to-Gateway) y 2.4.2 (Remote Access)",
       "tags": [
@@ -287,7 +287,7 @@
         "TCP 514"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El gestor recibe las notificaciones en UDP 162. Las consultas a los agentes se dirigen a UDP 161.",
+      "explanation": "El gestor recibe las notificaciones en UDP 162. Aquí es el agente quien toma la iniciativa y avisa.\n\nPor qué no las otras:\n- «UDP 161»: Es el puerto del agente, donde recibe las consultas del gestor. Va en el sentido contrario al de los traps.\n- «TCP 514»: El 514 no es de SNMP. En UDP es el puerto de syslog, y en TCP está registrado para «shell», la ejecución remota de órdenes (rsh).",
       "source": "RFC 3417, Transport Mappings for SNMP",
       "reference": "Sección 3.2 (Well-known Values)",
       "tags": [
@@ -309,7 +309,7 @@
         "Se ejecuta directamente sobre el hardware del servidor"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Los hipervisores de tipo 1 (bare metal), como VMware ESXi, se ejecutan sobre el hardware. Los de tipo 2 funcionan sobre un sistema operativo anfitrión.",
+      "explanation": "Los hipervisores de tipo 1 (bare metal), como VMware ESXi, se ejecutan directamente sobre el hardware y controlan sus recursos, sin un sistema operativo anfitrión debajo.\n\nPor qué no las otras:\n- «Se instala como una aplicación…»: Así funciona el hipervisor de tipo 2, como VirtualBox o VMware Workstation: necesita un sistema operativo anfitrión que gestione el hardware.\n- «Solo admite una máquina virtual por servidor»: Ningún tipo de hipervisor tiene ese límite. Un servidor con hipervisor de tipo 1 suele alojar muchas máquinas virtuales: para eso se usa.",
       "source": "NIST SP 800-125, Guide to Security for Full Virtualization Technologies",
       "reference": "Sección 2.2",
       "tags": [
@@ -331,7 +331,7 @@
         "Se convierte en un escritorio dedicado al último usuario"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los escritorios no persistentes se restauran desde la imagen base. Por eso los datos y perfiles de usuario deben guardarse fuera del escritorio.",
+      "explanation": "Los escritorios no persistentes se restauran desde la imagen base al terminar. Por eso los datos y perfiles de usuario deben guardarse fuera del escritorio.\n\nPor qué no las otras:\n- «Se guarda una copia completa del disco para ese usuario»: Conservar el disco de cada usuario es propio de los escritorios persistentes. En los no persistentes, lo escrito en el disco se descarta.\n- «Se convierte en un escritorio dedicado al último usuario»: Un escritorio dedicado se asigna siempre a la misma persona y conserva sus cambios: es el modelo persistente. El no persistente vuelve al grupo común para cualquiera.",
       "source": "Citrix Virtual Apps and Desktops, «Create machine catalogs»",
       "reference": "Apartado «Desktop types»",
       "tags": [
@@ -352,7 +352,7 @@
         "Que las consultas usan siempre un índice"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La clave ajena obliga a que cada valor no nulo exista en la tabla referenciada. La unicidad la aportan las claves primarias y las restricciones UNIQUE.",
+      "explanation": "La clave ajena obliga a que cada valor no nulo exista en la tabla referenciada. Así no quedan, por ejemplo, pedidos de un cliente que no existe.\n\nPor qué no las otras:\n- «Que la columna no admite valores repetidos»: La unicidad la dan las claves primarias y las restricciones UNIQUE. Una clave ajena sí puede repetirse: muchos pedidos pueden apuntar al mismo cliente.\n- «Que las consultas usan siempre un índice»: La clave ajena es una regla sobre los datos, no sobre cómo se consultan. Usar o no un índice lo decide el planificador, y PostgreSQL ni siquiera crea uno en la columna que referencia.",
       "source": "PostgreSQL Documentation, «Constraints»",
       "reference": "Apartado 5.5.5 (Foreign Keys); unicidad en 5.5.3 y 5.5.4",
       "tags": [
@@ -373,7 +373,7 @@
         "Tres discos"
       ],
       "correctOptionIndex": 1,
-      "explanation": "RAID 6 utiliza doble paridad distribuida y tolera el fallo simultáneo de dos discos.",
+      "explanation": "RAID 6 utiliza doble paridad distribuida y tolera el fallo simultáneo de dos discos, sean los que sean.\n\nPor qué no las otras:\n- «Un disco»: Un solo disco es lo que tolera RAID 5, que guarda paridad simple. RAID 6 añade una segunda paridad para soportar otro fallo más.\n- «Tres discos»: Con dos paridades no se pueden reconstruir tres discos perdidos. Para eso hace falta triple paridad, como la de RAID-Z3 en ZFS.",
       "source": "SNIA Online Dictionary",
       "reference": "Entrada «RAID 6»",
       "tags": [
@@ -395,7 +395,7 @@
         "Los modificados desde la última copia, del tipo que sea"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La incremental parte de la última copia de cualquier tipo. La que guarda los cambios desde la última completa es la diferencial.",
+      "explanation": "La incremental parte de la última copia de cualquier tipo, sea completa o incremental. Es rápida y ocupa poco, pero para restaurar hacen falta la completa y todas las incrementales posteriores.\n\nPor qué no las otras:\n- «Todos los datos, hayan cambiado o no desde la última copia»: Eso es una copia completa: guarda todo, tarde lo que tarde. Es la base de la que parten las demás.\n- «Los modificados desde la última copia completa»: Eso es una copia diferencial: su referencia es siempre la última completa, así que cada día repite los cambios de los anteriores.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
       "reference": "Sección 5.1.2 (Full, Incremental, Differential)",
       "tags": [
@@ -416,7 +416,7 @@
         "Interactivo"
       ],
       "correctOptionIndex": 0,
-      "explanation": "En el SAI online de doble conversión, en su modo normal, la energía llega a la carga a través del rectificador y el inversor. Si falla la red, el inversor sigue alimentándola desde la batería, sin tiempo de conmutación. En los modos bypass o eco, la carga se alimenta directamente de la red.",
+      "explanation": "En su modo normal, la energía llega a la carga a través del rectificador y del inversor. Si falla la red, el inversor sigue alimentándola desde la batería, sin conmutar. En los modos bypass o eco, en cambio, la carga recibe la red directamente.\n\nPor qué no las otras:\n- «Offline, también llamado standby»: En el offline la carga se alimenta directamente de la red y el inversor solo entra cuando esta falla. Ese cambio produce un corte de unos milisegundos.\n- «Interactivo»: El interactivo regula la tensión mientras hay red, pero no hace la doble conversión. Al fallar la red pasa a batería con una breve conmutación.",
       "source": "Schneider Electric, White Paper 1 (versión 10), «The Different Types of UPS Systems»",
       "reference": "Apartado «Double conversion on-line UPS», modos on-line, bypass y eco",
       "tags": [
@@ -437,7 +437,7 @@
         "POP3"
       ],
       "correctOptionIndex": 1,
-      "explanation": "IMAP trabaja sobre el buzón del servidor y permite usar varios dispositivos. POP3 está pensado para descargar los mensajes y SMTP sirve para enviarlos.",
+      "explanation": "IMAP trabaja sobre el buzón del servidor: los mensajes, las carpetas y su estado están allí, y se ven igual desde varios dispositivos.\n\nPor qué no las otras:\n- «SMTP»: SMTP es un protocolo de envío y transporte de correo, no de lectura.\n- «POP3»: POP3 sí es de lectura, pero está pensado para descargar los mensajes al equipo. No gestiona las carpetas del servidor ni las sincroniza.",
       "source": "RFC 9051, Internet Message Access Protocol (IMAP) version 4rev2",
       "reference": "Resumen",
       "tags": [
@@ -459,7 +459,7 @@
         "Que el servidor de origen ha dado una respuesta no válida"
       ],
       "correctOptionIndex": 2,
-      "explanation": "502 Bad Gateway indica que el proxy no obtuvo una respuesta válida del servidor al que reenvía la petición. Conviene revisar ese servicio y sus registros.",
+      "explanation": "502 Bad Gateway indica que el proxy recibió una respuesta no válida del servidor al que reenvía la petición. Conviene revisar ese servicio y sus registros.\n\nPor qué no las otras:\n- «Que el cliente no está autorizado para ver ese recurso»: La falta de autenticación válida se indica con el 401 y la falta de permiso, con el 403. Son códigos 4xx, y el 502 es un error del lado del servidor.\n- «Que el recurso se ha movido de forma permanente a otra dirección»: Un recurso movido de forma permanente se indica con el 301, que es una redirección y no un error.",
       "source": "RFC 9110, HTTP Semantics",
       "reference": "Sección 15.6.3 (502 Bad Gateway); 15.4.2 (301) y 15.5.2 (401)",
       "tags": [
@@ -480,7 +480,7 @@
         "El identificador del proceso actual"
       ],
       "correctOptionIndex": 0,
-      "explanation": "$? guarda el código de salida: 0 indica éxito. El número de argumentos es $# y el identificador del proceso es $$.",
+      "explanation": "$? guarda el código de salida de la última orden: 0 indica éxito y cualquier otro valor, un error. Conviene leerlo justo después, porque cada orden lo cambia.\n\nPor qué no las otras:\n- «El número de argumentos que recibe el script»: El número de argumentos está en $#. Los argumentos en sí son $1, $2, etc., y todos juntos, $@.\n- «El identificador del proceso actual»: El identificador del proceso del script está en $$. El del último proceso lanzado en segundo plano es $!.",
       "source": "GNU Bash Reference Manual",
       "reference": "Sección 3.4.2 (Special Parameters)",
       "tags": [
@@ -502,7 +502,7 @@
         "La persona o el grupo que ejecuta un ataque"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La vulnerabilidad es la debilidad; la amenaza, la causa potencial de un incidente; y el riesgo combina la probabilidad de que ocurra con su impacto.",
+      "explanation": "La vulnerabilidad es una debilidad del sistema, de su configuración o de sus procedimientos que una amenaza puede aprovechar. Un ejemplo es un servidor sin actualizar.\n\nPor qué no las otras:\n- «Un suceso que ya ha causado daños en un sistema»: Un suceso que ya ha causado daños es un incidente. La vulnerabilidad existe antes, aunque nadie llegue a aprovecharla.\n- «La persona o el grupo que ejecuta un ataque»: Quien ejecuta el ataque es el atacante o agente de la amenaza. La vulnerabilidad está en el sistema atacado, no en la persona.",
       "source": "NIST CSRC Glossary",
       "reference": "Entrada «vulnerability»",
       "tags": [
@@ -524,7 +524,7 @@
         "Trazabilidad"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La trazabilidad permite saber quién hizo qué y cuándo. Se apoya en la identificación de los usuarios y en el registro de su actividad.",
+      "explanation": "La trazabilidad permite saber quién hizo qué y cuándo. Se apoya en la identificación de los usuarios y en el registro de su actividad.\n\nPor qué no las otras:\n- «Disponibilidad»: La disponibilidad consiste en que quien está autorizado pueda acceder cuando lo necesita. No dice quién ha hecho cada cosa.\n- «Confidencialidad»: La confidencialidad consiste en no revelar la información a quien no está autorizado. Limita quién la ve, pero no atribuye las acciones a nadie.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo IV (glosario), «Trazabilidad»",
       "tags": [
@@ -545,7 +545,7 @@
         "La pública del emisor"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Lo cifrado con la clave pública del destinatario solo se descifra con su clave privada. La clave privada del emisor se emplea para firmar.",
+      "explanation": "Lo cifrado con la clave pública del destinatario solo se descifra con su clave privada, que solo tiene él.\n\nPor qué no las otras:\n- «La privada del propio emisor»: La clave privada del emisor se emplea para firmar. Cualquiera con su clave pública podría comprobarlo, así que no mantiene el mensaje en secreto.\n- «La pública del emisor»: Lo cifrado con la clave pública del emisor solo lo descifraría el propio emisor con su clave privada. El destinatario no podría leerlo.",
       "source": "RFC 4949, Internet Security Glossary, Version 2 (IETF, 2007)",
       "reference": "Entrada «asymmetric cryptography», tutorial",
       "tags": [
@@ -567,7 +567,7 @@
         "Permitir el tráfico sin filtrar entre dos sedes"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La DMZ aísla los servicios publicados, de forma que si uno se ve comprometido el atacante no accede directamente a la red interna.",
+      "explanation": "La DMZ aísla los servicios publicados, como la web o el correo. Si uno se ve comprometido, el atacante no accede directamente a la red interna.\n\nPor qué no las otras:\n- «Almacenar las copias de seguridad fuera de línea y en otra sede»: Eso es una copia desconectada y externa, como la que pide la regla 3-2-1. Protege los datos ante un desastre o un ransomware, pero no es una zona de red.\n- «Permitir el tráfico sin filtrar entre dos sedes»: Para unir dos sedes se usa una VPN o una línea dedicada. En una DMZ el tráfico sí se filtra: el cortafuegos controla lo que entra desde Internet y lo que pasa a la red interna.",
       "source": "NIST SP 800-41 Rev. 1, Guidelines on Firewalls and Firewall Policy",
       "reference": "Texto que acompaña a la figura 3-2 (Firewall with a DMZ)",
       "tags": [
@@ -588,7 +588,7 @@
         "Que cada usuario tenga solo los permisos que necesita"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Limitar los permisos reduce el impacto de un error o de una cuenta comprometida. Por ello no se debe trabajar a diario con una cuenta de administrador.",
+      "explanation": "Limitar los permisos reduce el impacto de un error o de una cuenta comprometida. Por ello no se debe trabajar a diario con una cuenta de administrador.\n\nPor qué no las otras:\n- «Que solo puede haber un administrador en cada organización»: El principio limita los permisos de cada cuenta, no el número de administradores. Tener uno solo sería además un riesgo: si falta, nadie puede administrar.\n- «Que las contraseñas se cambien lo menos posible»: Los cambios de contraseña los marca la política de credenciales. El privilegio mínimo trata de qué puede hacer cada usuario, no de cómo se identifica.",
       "source": "Real Decreto 311/2022, de 3 de mayo (ENS), y RFC 4949",
       "reference": "RD 311/2022, anexo II, op.acc.4.2 (y art. 20); RFC 4949, «least privilege»",
       "tags": [
@@ -608,7 +608,7 @@
         "Riesgo transferido"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El riesgo inherente es el existente antes de aplicar controles. El residual es el que queda después, y debe ser aceptado formalmente por el responsable.",
+      "explanation": "El riesgo residual es el que queda después de aplicar las salvaguardas. Nunca llega a cero, y debe ser aceptado formalmente por el responsable.\n\nPor qué no las otras:\n- «Riesgo inherente»: El riesgo inherente es el que existe antes de aplicar controles; MAGERIT lo llama riesgo potencial. Es el punto de partida, no lo que queda.\n- «Riesgo transferido»: Transferir es repartir las consecuencias con un tercero, por ejemplo con un seguro. Es una forma de tratar el riesgo, no el nombre de lo que queda tras las medidas.",
       "source": "CCN-STIC-801, ENS: Responsabilidades (marzo 2019), y glosario del NIST",
       "reference": "CCN-STIC-801, apdo. 12, párr. 98; NIST, «residual risk» e «inherent risk»",
       "tags": [
@@ -629,7 +629,7 @@
         "Pública, restringida y secreta"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La categoría se determina a partir de la valoración del impacto de un incidente en las dimensiones de seguridad.",
+      "explanation": "Las categorías son tres: BÁSICA, MEDIA y ALTA. Se determinan a partir de la valoración del impacto de un incidente en las dimensiones de seguridad.\n\nPor qué no las otras:\n- «Baja, intermedia, alta y crítica»: El ENS no tiene cuatro categorías ni una «crítica». «Bajo» sí existe, pero es un nivel de las dimensiones de seguridad (BAJO, MEDIO y ALTO), no una categoría del sistema.\n- «Pública, restringida y secreta»: Esos términos recuerdan a la clasificación de la información por su reserva, como la de la Ley de Secretos Oficiales. El ENS clasifica los sistemas por el impacto de un incidente.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo I, apartados 1 y 4 (y art. 40)",
       "tags": [
@@ -650,7 +650,7 @@
         "Interoperabilidad"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Las dimensiones son confidencialidad, integridad, trazabilidad, autenticidad y disponibilidad. La interoperabilidad se regula en su propio esquema, el ENI.",
+      "explanation": "Las dimensiones son confidencialidad, integridad, trazabilidad, autenticidad y disponibilidad. La interoperabilidad se regula en su propio esquema, el ENI (Real Decreto 4/2010).\n\nPor qué no las otras:\n- «Autenticidad»: Sí es una dimensión del ENS: garantiza que una entidad es quien dice ser o de dónde proceden los datos.\n- «Trazabilidad»: Sí es una dimensión del ENS: permite saber quién hizo qué y cuándo, porque las actuaciones se pueden atribuir a una entidad.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo I, apartado 2 (Dimensiones de la seguridad)",
       "tags": [
@@ -671,7 +671,7 @@
         "Sustituye al cortafuegos en el perímetro de la red"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Un SIEM recopila y normaliza registros y los correlaciona, lo que permite detectar patrones que no se aprecian en un único sistema.",
+      "explanation": "Un SIEM recopila y normaliza registros y los correlaciona, lo que permite detectar patrones que no se aprecian en un único sistema y avisar de ellos.\n\nPor qué no las otras:\n- «Cifra los discos de los servidores que envían registros»: Cifrar discos es tarea de herramientas como BitLocker o LUKS. El SIEM recibe los registros de esos servidores, pero no toca sus discos.\n- «Sustituye al cortafuegos en el perímetro de la red»: El cortafuegos filtra el tráfico y el SIEM analiza eventos. Se complementan: los registros del cortafuegos son una de las fuentes del SIEM.",
       "source": "NIST SP 800-92, Guide to Computer Security Log Management",
       "reference": "Apartado 3.4, Security Information and Event Management Software",
       "tags": [
@@ -692,7 +692,7 @@
         "Analizar los adjuntos en busca de código malicioso"
       ],
       "correctOptionIndex": 1,
-      "explanation": "DMARC se publica en el DNS y se apoya en SPF y DKIM: basta con que uno de los dos sea válido y esté alineado con el dominio del remitente. Si ninguno lo está, la política indica la preferencia del dominio: none (no expresa ninguna), quarantine (tratarlo como sospechoso) o reject (rechazarlo). También permite recibir informes.",
+      "explanation": "DMARC se publica en el DNS y se apoya en SPF y DKIM: basta con que uno sea válido y esté alineado con el dominio del remitente. Si ninguno lo está, la política indica la preferencia del dominio: none (no expresa ninguna), quarantine (tratarlo como sospechoso) o reject (rechazarlo). También permite recibir informes.\n\nPor qué no las otras:\n- «Cifrar el contenido de los mensajes de extremo a extremo…»: DMARC no cifra nada. De extremo a extremo se cifra con S/MIME u OpenPGP, y entre servidores la conexión se protege con TLS.\n- «Analizar los adjuntos en busca de código malicioso»: Eso lo hace el antivirus o el entorno aislado (sandbox) de la pasarela de correo. DMARC solo mira si el dominio del remitente está autenticado, no los adjuntos.",
       "source": "RFC 9989, DMARC (IETF, mayo de 2026; deja obsoleta la RFC 7489)",
       "reference": "Apartado 4.7, etiqueta «p», e introducción (resultado «pass»)",
       "tags": [
@@ -714,7 +714,7 @@
         "Los datos, medidos en tiempo, que se acepta perder"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El RPO condiciona la frecuencia de las copias. El tiempo máximo para restablecer el servicio es el RTO.",
+      "explanation": "El RPO marca el momento anterior a la caída hasta el que hay que poder recuperar los datos. Lo que se haya grabado después se pierde, así que condiciona la frecuencia de las copias.\n\nPor qué no las otras:\n- «El tiempo máximo que se acepta para restablecer el servicio»: Eso es el RTO (objetivo de tiempo de recuperación). Mide la duración de la parada, no la pérdida de datos.\n- «El número de copias que deben conservarse»: Eso lo fija la política de copias y retención. El RPO influye en cada cuánto se copia, no en cuántas copias se guardan.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
       "reference": "Apartado 3.2.1, definiciones de RTO y RPO",
       "tags": [
@@ -736,7 +736,7 @@
         "El Real Decreto 1112/2018"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El ENI se regula en el Real Decreto 4/2010, de 8 de enero. El 311/2022 regula el ENS y el 1112/2018, la accesibilidad de sitios web y aplicaciones móviles.",
+      "explanation": "El Real Decreto 4/2010, de 8 de enero, regula el ENI, es decir, los criterios para que los sistemas de las Administraciones puedan intercambiar información y servicios.\n\nPor qué no las otras:\n- «El Real Decreto 311/2022»: Regula el Esquema Nacional de Seguridad (ENS), que trata de proteger la información y los servicios. Suele confundirse con el ENI porque ambos son esquemas nacionales.\n- «El Real Decreto 1112/2018»: Regula la accesibilidad de los sitios web y aplicaciones móviles del sector público, no el intercambio de datos entre Administraciones.",
       "source": "Real Decreto 4/2010, de 8 de enero, por el que se regula el Esquema Nacional de Interoperabilidad",
       "reference": "Título y artículo 1",
       "tags": [
@@ -758,7 +758,7 @@
         "En comunicarla a la dirección para que asigne más recursos"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El escalado funcional busca más conocimiento técnico. Acudir a niveles superiores de responsabilidad es un escalado jerárquico.",
+      "explanation": "El escalado funcional pasa la incidencia a quien tiene más conocimiento técnico, por ejemplo del primer nivel al equipo de redes.\n\nPor qué no las otras:\n- «En cerrarla sin haber documentado la solución»: Eso es un mal cierre: se pierde la solución para la próxima vez. Escalar es justo lo contrario de cerrar, porque la incidencia sigue abierta en otro equipo.\n- «En comunicarla a la dirección para que asigne más recursos»: Eso es el escalado jerárquico: se acude a niveles con más autoridad para decidir o conseguir recursos. El funcional busca más conocimiento, no más mando.",
       "source": "Glosario ITIL, reproducido por Octopus ITSM",
       "reference": "Entradas «Functional Escalation» y «Hierarchal Escalation»",
       "tags": [
@@ -780,7 +780,7 @@
         "Eliminar la causa raíz de las incidencias"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La gestión de incidencias restaura el servicio; la de problemas investiga su causa para evitar que se repitan.",
+      "explanation": "La gestión de problemas investiga por qué se producen las incidencias y busca eliminar esa causa para que no se repitan.\n\nPor qué no las otras:\n- «Restaurar el servicio lo antes posible tras un fallo»: Ese es el objetivo de la gestión de incidencias, que puede bastar con una solución temporal. La de problemas va después, a por el origen del fallo.\n- «Autorizar los cambios en producción»: Eso corresponde a la gestión de cambios, que valora el riesgo antes de aprobarlos. La de problemas puede proponer un cambio, pero no lo autoriza.",
       "source": "PeopleCert, ITIL 4 Practitioner: Problem Management",
       "reference": "Descripción del módulo",
       "tags": [
@@ -801,7 +801,7 @@
         "Cambiar el nombre del equipo en el inventario"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Eliminar archivos o vaciar la papelera no impide recuperarlos. Los soportes deben borrarse de forma segura o destruirse, dejando constancia de ello.",
+      "explanation": "Solo un borrado seguro o la destrucción física impiden recuperar la información. El ENS lo exige cuando el soporte se reutiliza o se entrega a otra organización, y conviene dejar constancia de ello.\n\nPor qué no las otras:\n- «Vaciar la papelera de reciclaje y formatear el disco rápidamente»: Vaciar la papelera y el formato rápido quitan las referencias a los archivos, pero los datos siguen en el disco hasta que se sobrescriben. Se pueden recuperar con herramientas corrientes.\n- «Cambiar el nombre del equipo en el inventario»: Eso solo cambia un dato del registro. El inventario debe reflejar la baja, pero la información sigue intacta en el disco.",
       "source": "Real Decreto 311/2022 (ENS) y NIST SP 800-88 Rev. 2",
       "reference": "RD 311/2022, anexo II, mp.si.5; SP 800-88r2, apdo. 4.6 (documentación)",
       "tags": [
@@ -823,7 +823,7 @@
         "El Real Decreto 203/2021"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El Real Decreto 1112/2018, de 7 de septiembre, transpone la Directiva (UE) 2016/2102 sobre accesibilidad de sitios web y aplicaciones móviles del sector público.",
+      "explanation": "El Real Decreto 1112/2018, de 7 de septiembre, incorpora la Directiva (UE) 2016/2102 sobre accesibilidad de sitios web y aplicaciones móviles del sector público.\n\nPor qué no las otras:\n- «El Real Decreto 4/2010»: Regula el Esquema Nacional de Interoperabilidad (ENI): cómo intercambian información y servicios las Administraciones.\n- «El Real Decreto 203/2021»: Aprueba el Reglamento de actuación y funcionamiento del sector público por medios electrónicos. Desarrolla aspectos como las sedes electrónicas y las notificaciones, no los requisitos de accesibilidad web.",
       "source": "Real Decreto 1112/2018, de 7 de septiembre, sobre accesibilidad de sitios web y aplicaciones móviles del sector público",
       "reference": "Artículo 1 y disposición final tercera",
       "tags": [
@@ -845,7 +845,7 @@
         "Los anonimizados dejan de ser datos personales; los seudonimizados, no"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Los datos seudonimizados pueden volver a atribuirse a una persona usando información adicional, por lo que el RGPD los considera datos personales. El TJUE (asunto C-413/23 P) ha matizado que pueden no serlo para un tercero que no disponga de medios razonables para identificar a la persona.",
+      "explanation": "El dato anonimizado ya no permite identificar a nadie y queda fuera del RGPD. El seudonimizado puede volver a atribuirse a una persona con información adicional. El TJUE (C-413/23 P) ha matizado que puede no ser personal para un tercero sin medios razonables para identificarla.\n\nPor qué no las otras:\n- «Ninguna: ambos quedan fuera del RGPD»: Solo los anonimizados quedan fuera. Los seudonimizados que cabe atribuir a una persona con información adicional siguen siendo datos personales, según el considerando 26.\n- «Los seudonimizados dejan de ser datos personales; los anonimizados, no»: Está invertido. La seudonimización conserva por separado la información para identificar a la persona; la anonimización elimina esa posibilidad.",
       "source": "Reglamento (UE) 2016/679 (RGPD) y STJUE de 4 de septiembre de 2025, SEPD/JUR, C-413/23 P",
       "reference": "RGPD, considerando 26 y art. 4.5; sentencia, apartados 82 y 86",
       "tags": [
@@ -867,7 +867,7 @@
         "192.168.10.128"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La máscara /26 divide la red en bloques de 64 direcciones: 0, 64, 128 y 192. La dirección .70 pertenece al bloque que va de .64 a .127.",
+      "explanation": "La máscara 255.255.255.192 (/26) divide la red en bloques de 64 direcciones, que empiezan en .0, .64, .128 y .192. La .70 cae en el bloque que va de .64 a .127.\n\nPor qué no las otras:\n- «192.168.10.0»: Es la red del primer bloque, que va de .0 a .63. También sería la red de .70 si la máscara fuera 255.255.255.0.\n- «192.168.10.128»: Es la red del bloque que va de .128 a .191. La .70 queda por debajo.",
       "source": "RFC 4632 (CIDR) y RFC 950 (Internet Standard Subnetting Procedure)",
       "reference": "RFC 4632, tabla de prefijos (/26); RFC 950, AND de dirección y máscara",
       "tags": [
@@ -888,7 +888,7 @@
         "8 TB"
       ],
       "correctOptionIndex": 0,
-      "explanation": "RAID 5 dedica a la paridad el equivalente a un disco: (4 - 1) x 4 TB = 12 TB. Con RAID 6 serían 8 TB.",
+      "explanation": "RAID 5 dedica a la paridad el equivalente a un disco: (4 − 1) × 4 TB = 12 TB.\n\nPor qué no las otras:\n- «16 TB»: Es la suma de los cuatro discos (4 × 4 TB), sin descontar la paridad. Solo se aprovecha entera en RAID 0, que no tiene redundancia.\n- «8 TB»: Es lo que quedaría con RAID 6, que dedica dos discos a paridad: (4 − 2) × 4 TB. También es la capacidad de un RAID 10 con esos discos.",
       "source": "IBM Documentation, Disk array capacities",
       "reference": "Fórmulas de capacidad de RAID 5 y RAID 6",
       "tags": [
@@ -910,7 +910,7 @@
         "750"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Propietario rwx = 7, grupo r-x = 5 y otros --- = 0.",
+      "explanation": "Se suma r = 4, w = 2 y x = 1 en cada bloque: propietario rwx = 7, grupo r-x = 5 y otros --- = 0.\n\nPor qué no las otras:\n- «755»: Sería -rwxr-xr-x: el último 5 daría lectura y ejecución a los demás, que aquí no tienen ningún permiso.\n- «740»: Sería -rwxr-----: el 4 da al grupo solo lectura, y aquí también tiene ejecución (r-x = 5).",
       "source": "Manual de Linux, chmod(1)",
       "reference": "Descripción del modo numérico",
       "tags": [
@@ -931,7 +931,7 @@
         "SELECT d.nombre FROM departamento d WHERE d.id NOT IN (SELECT e.id FROM empleado e)"
       ],
       "correctOptionIndex": 1,
-      "explanation": "LEFT JOIN conserva los departamentos sin coincidencias, con las columnas de empleado a NULL. Con JOIN esas filas desaparecen, y la tercera consulta compara con el identificador del empleado en lugar del de su departamento.",
+      "explanation": "LEFT JOIN conserva todos los departamentos y pone a NULL las columnas de empleado cuando no hay coincidencia. Con WHERE e.id IS NULL quedan solo los que no tienen a nadie.\n\nPor qué no las otras:\n- «…FROM departamento d JOIN empleado e…»: JOIN a secas (INNER JOIN) solo devuelve departamentos con algún empleado. Los que se buscan ya han desaparecido, así que el filtro IS NULL no encuentra nada.\n- «…WHERE d.id NOT IN (SELECT e.id…»: Compara el identificador del departamento con el del empleado, que son cosas distintas. Tendría que usar e.departamento_id, y sin valores nulos en la subconsulta.",
       "source": "Documentación de PostgreSQL, Table Expressions",
       "reference": "Apartado 7.2.1, LEFT OUTER JOIN",
       "tags": [
@@ -952,7 +952,7 @@
         "Cada día a las 2:30 durante el mes de enero"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los campos son minuto, hora, día del mes, mes y día de la semana. El último vale 1, que corresponde al lunes.",
+      "explanation": "Los campos son minuto, hora, día del mes, mes y día de la semana. El último vale 1, que corresponde al lunes, y los asteriscos significan «cualquiera».\n\nPor qué no las otras:\n- «El día 1 de cada mes a las 2:30»: Para el día 1 de cada mes, el 1 iría en el tercer campo: «30 2 1 * *». Aquí está en el quinto, el del día de la semana.\n- «Cada día a las 2:30 durante el mes de enero»: Para ejecutarla solo en enero, el 1 iría en el cuarto campo: «30 2 * 1 *». Aquí el mes es un asterisco, es decir, todos.",
       "source": "Manual de Linux, crontab(5)",
       "reference": "Tabla de campos de fecha y hora",
       "tags": [
@@ -974,7 +974,7 @@
         "El funcionamiento del DNS"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Si hay respuesta desde una dirección externa, el cableado, la dirección IP y la puerta de enlace funcionan. Lo que falla es la resolución de nombres.",
+      "explanation": "Si responde una dirección externa, el equipo llega a Internet. Lo que falla es pasar de nombre a IP, y de eso se encarga el DNS.\n\nPor qué no las otras:\n- «El cable de red del equipo»: Con el cable mal conectado no habría enlace y el ping a 8.8.8.8 tampoco respondería.\n- «La puerta de enlace predeterminada»: 8.8.8.8 está fuera de la red local, así que el ping sale por la puerta de enlace. Si responde, la puerta de enlace funciona.",
       "source": "Red Hat, DNS name resolution troubleshooting tools",
       "reference": "Comparación de ping por nombre y por dirección IP",
       "tags": [
@@ -995,7 +995,7 @@
         "La completa del domingo y la incremental del martes"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Cada incremental contiene solo los cambios desde la copia anterior, así que se necesita la cadena entera. Con copias diferenciales bastarían la del domingo y la del martes.",
+      "explanation": "Cada incremental contiene solo los cambios desde la copia anterior, así que se necesita la cadena entera y en orden: la completa, la del lunes y la del martes. La del miércoles aún no se había hecho.\n\nPor qué no las otras:\n- «Solo la del martes»: La del martes solo tiene lo cambiado desde la noche del lunes. Sin la completa del domingo falta casi toda la información.\n- «La completa del domingo y la incremental del martes»: Falta la del lunes, y con ella los cambios de ese día. Esta combinación bastaría si las copias fueran diferenciales.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
       "reference": "Apartado 5.1.2, copias incrementales y diferenciales",
       "tags": [
@@ -1017,7 +1017,7 @@
         "Activar STP en los dos puertos"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Cada VLAN es un dominio de difusión independiente. El tráfico entre ellas necesita un equipo que enrute en la capa 3.",
+      "explanation": "Cada VLAN es un dominio de difusión independiente. El tráfico entre ellas necesita un equipo que enrute en la capa 3.\n\nPor qué no las otras:\n- «Conectarlos a puertos contiguos del conmutador»: La posición física no influye: manda la VLAN asignada a cada puerto. Dos puertos contiguos en VLAN distintas siguen aislados en la capa 2.\n- «Activar STP en los dos puertos»: STP evita bucles entre switches bloqueando enlaces redundantes. No pasa tráfico de una VLAN a otra.",
       "source": "Cisco, documentación de soporte sobre enrutamiento entre VLAN (documento 41260)",
       "reference": "Introducción",
       "tags": [
@@ -1038,7 +1038,7 @@
         "Aislar el equipo de la red y notificar el incidente"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Lo primero es contener la propagación y activar el procedimiento de respuesta. Restaurar sobre un equipo comprometido puede volver a cifrar los datos.",
+      "explanation": "Lo primero es contener la propagación y activar el procedimiento de respuesta. Al aislar el equipo, el ransomware deja de alcanzar carpetas compartidas y otros equipos.\n\nPor qué no las otras:\n- «Pagar el rescate para recuperar los archivos cuanto antes»: Pagar no garantiza recuperar los archivos y financia al atacante. Tampoco frena el cifrado ni elimina el malware.\n- «Restaurar la copia de seguridad en el mismo equipo sin desconectarlo»: El equipo sigue infectado y conectado, así que los datos restaurados pueden volver a cifrarse, y la copia también. Se restaura después, en un sistema limpio.",
       "source": "INCIBE, Servicio antiransomware",
       "reference": "Pasos de respuesta y reporte del incidente",
       "tags": [
@@ -1060,7 +1060,7 @@
         "Se cumple el RTO, pero no el RPO"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Con copias cada 30 minutos la pérdida máxima es inferior a 1 hora, así que se cumple el RPO. La restauración tarda 6 horas y supera el RTO de 4.",
+      "explanation": "Con copias cada 30 minutos se pierde como mucho en torno a media hora de datos, menos que el RPO de 1 hora. Restaurar tarda 6 horas y supera el RTO de 4.\n\nPor qué no las otras:\n- «Se cumplen ambos objetivos»: Falla el RTO: la restauración completa tardó 6 horas y el máximo aceptado es de 4.\n- «Se cumple el RTO, pero no el RPO»: Es justo al revés. El RTO mide el tiempo de recuperación, que se pasa en 2 horas; el RPO mide los datos perdidos, que quedan dentro del límite.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems",
       "reference": "Apartado 3.2.1, definiciones de RTO y RPO",
       "tags": [
@@ -1081,7 +1081,7 @@
         "Ofrece volúmenes a varios servidores por una red Fibre Channel"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El DAS cuelga de un solo equipo, como un disco interno o una cabina conectada por SAS o USB. Compartir archivos por la red es propio del NAS, y dar volúmenes por una red dedicada, de la SAN.",
+      "explanation": "El DAS cuelga directamente de un equipo, como un disco interno o una cabina conectada por SAS o USB. Los demás solo llegan a sus datos si ese equipo los comparte.\n\nPor qué no las otras:\n- «Comparte carpetas con los equipos de la red mediante NFS o SMB»: Eso es un NAS: un dispositivo con su propio sistema de archivos que ofrece carpetas a toda la red. El DAS no está en la red.\n- «Ofrece volúmenes a varios servidores por una red Fibre Channel»: Eso es una SAN: una red dedicada que presenta volúmenes de bloques a varios servidores. En el DAS no hay red entre el disco y el equipo.",
       "source": "Red Hat, «¿Qué es el almacenamiento conectado a la red?»",
       "reference": "Apartado «Almacenamiento de conexión directa»",
       "tags": [
@@ -1101,7 +1101,7 @@
         "Acceso a un disco conectado por SAS a un único servidor"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El NAS tiene su propio sistema de archivos y comparte carpetas: NFS es habitual en Linux y SMB en Windows. El acceso por bloques es propio de la SAN.",
+      "explanation": "El NAS tiene su propio sistema de archivos y comparte carpetas por la red: NFS es habitual en Linux y SMB en Windows.\n\nPor qué no las otras:\n- «Acceso a bloques, con protocolos como iSCSI o Fibre Channel»: El acceso por bloques es propio de la SAN: el servidor recibe un volumen y lo formatea como si fuera un disco suyo. El NAS entrega archivos ya organizados.\n- «Acceso a un disco conectado por SAS a un único servidor»: Eso es almacenamiento de conexión directa (DAS): el disco pertenece a un solo servidor y no se ofrece a la red.",
       "source": "Red Hat, «¿Qué es el almacenamiento conectado a la red?»",
       "reference": "Apartado sobre los protocolos NFS y SMB",
       "tags": [
@@ -1121,7 +1121,7 @@
         "Transporta órdenes SCSI sobre TCP/IP"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Con iSCSI el servidor accede a los volúmenes por bloques a través de una red IP corriente. Las tramas Fibre Channel sobre Ethernet son FCoE, y las carpetas de Windows se comparten con SMB.",
+      "explanation": "iSCSI lleva las órdenes SCSI dentro de TCP/IP. Así el servidor accede a los volúmenes por bloques a través de una red IP corriente, sin una red Fibre Channel.\n\nPor qué no las otras:\n- «Comparte carpetas de Windows sobre TCP/IP»: De eso se encarga SMB, que comparte archivos y carpetas. iSCSI entrega bloques: el servidor ve un disco, no una carpeta.\n- «Encapsula tramas Fibre Channel sobre Ethernet»: Eso es FCoE (Fibre Channel over Ethernet), que además va directamente sobre Ethernet, sin TCP/IP. iSCSI no usa Fibre Channel.",
       "source": "RFC 7143, protocolo iSCSI (IETF)",
       "reference": "Introducción",
       "tags": [
@@ -1141,7 +1141,7 @@
         "RAID 6"
       ],
       "correctOptionIndex": 0,
-      "explanation": "RAID 0 reparte los datos entre todos los discos sin guardar copias ni paridad: aprovecha toda la capacidad y la velocidad, pero el fallo de un disco pierde el conjunto. RAID 1 y RAID 6 dedican discos a la redundancia.",
+      "explanation": "RAID 0 reparte los datos entre todos los discos sin copias ni paridad: aprovecha toda la velocidad y la capacidad. Si falla un disco se pierde el conjunto, pero aquí los originales están en otro sitio.\n\nPor qué no las otras:\n- «RAID 1»: RAID 1 escribe lo mismo en todos los discos: protege los datos, pero la escritura no se acelera y se pierde capacidad. Aquí esa protección no es la prioridad.\n- «RAID 6»: RAID 6 calcula y escribe dos paridades por franja, lo que frena la escritura, y dedica dos de los cuatro discos a redundancia. Es para dar seguridad, no la máxima velocidad.",
       "source": "Manual de Linux, md(4)",
       "reference": "Apartado «RAID0»",
       "tags": [
@@ -1162,7 +1162,7 @@
         "Guarda dos bloques de paridad por franja, repartidos entre los discos"
       ],
       "correctOptionIndex": 1,
-      "explanation": "RAID 10 combina el espejo de RAID 1 con el reparto de RAID 0. La paridad simple repartida es RAID 5 y la doble, RAID 6.",
+      "explanation": "RAID 10 combina el espejo de RAID 1 con el reparto de RAID 0: cada bloque está duplicado en discos distintos y los datos se reparten entre todos. No usa paridad.\n\nPor qué no las otras:\n- «Guarda un bloque de paridad por franja, repartido entre los discos»: Eso es RAID 5: con la paridad simple reconstruye los datos si falla un disco. RAID 10 no calcula paridad, guarda copias.\n- «Guarda dos bloques de paridad por franja, repartidos entre los discos»: Eso es RAID 6: con doble paridad soporta el fallo de dos discos cualesquiera. RAID 10 protege con copias, no con paridad.",
       "source": "Manual de Linux, md(4)",
       "reference": "Apartados «RAID10», «RAID5» y «RAID6»",
       "tags": [
@@ -1183,7 +1183,7 @@
         "Objetos, con sus propiedades y métodos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Por eso se puede filtrar u ordenar por una propiedad sin recortar texto, como en Get-Process | Sort-Object CPU. En Bash, en cambio, la tubería transmite texto.",
+      "explanation": "PowerShell pasa objetos completos de un cmdlet a otro. Por eso se puede filtrar u ordenar por una propiedad sin recortar texto, como en Get-Process | Sort-Object CPU.\n\nPor qué no las otras:\n- «Líneas de texto, que tiene que analizar»: Eso ocurre en Bash y otros shells de Unix, donde la tubería transmite texto y hay que trocearlo con grep, cut o awk.\n- «Un archivo temporal con la salida anterior»: La canalización pasa los datos directamente de un cmdlet a otro, sin crear un archivo. Para guardar la salida se usa Out-File o «>».",
       "source": "Microsoft Learn, about_Pipelines",
       "reference": "Descripción larga",
       "tags": [
@@ -1203,7 +1203,7 @@
         "Los que se ejecutan como administrador"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los scripts creados en el propio equipo se ejecutan sin firma. Si se exige a todos, la directiva es AllSigned. Un script descargado también funciona si se desbloquea con Unblock-File.",
+      "explanation": "RemoteSigned exige firma a los scripts que proceden de Internet, incluidos los recibidos por correo. Uno descargado sin firmar también funciona si se desbloquea con Unblock-File.\n\nPor qué no las otras:\n- «Todos, también los escritos en el equipo»: Exigir firma a todos los scripts, también a los propios, es la directiva AllSigned. Con RemoteSigned, los escritos en el equipo se ejecutan sin firma.\n- «Los que se ejecutan como administrador»: La directiva mira de dónde viene el script, no con qué privilegios se ejecuta. Ser administrador no cambia si hace falta firma.",
       "source": "Microsoft Learn, about_Execution_Policies",
       "reference": "Directiva «RemoteSigned»",
       "tags": [
@@ -1224,7 +1224,7 @@
         "Start-ScheduledTask"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Primero se definen la acción (New-ScheduledTaskAction) y el momento (New-ScheduledTaskTrigger). Register-ScheduledTask crea la tarea con ambos, y Start-ScheduledTask lanza una que ya existe.",
+      "explanation": "Register-ScheduledTask crea la tarea y la guarda en el equipo con la acción y el desencadenador ya definidos. La acción se prepara antes con New-ScheduledTaskAction.\n\nPor qué no las otras:\n- «New-ScheduledTaskTrigger»: Solo define el desencadenador, es decir, cuándo se ejecutará (por ejemplo, a diario a las 3:00). No guarda ninguna tarea en el equipo.\n- «Start-ScheduledTask»: Lanza de inmediato una tarea que ya está registrada, sin esperar a su hora. No la crea.",
       "source": "Microsoft Learn, Register-ScheduledTask",
       "reference": "Ejemplo 1",
       "tags": [
@@ -1245,7 +1245,7 @@
         "Convierte la respuesta en objetos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Así se accede a los campos como propiedades, sin llamar a ConvertFrom-Json. Invoke-WebRequest, en cambio, devuelve la respuesta HTTP con su contenido sin convertir.",
+      "explanation": "Convierte el JSON en objetos de PowerShell. Así se accede a los campos como propiedades, sin llamar a ConvertFrom-Json.\n\nPor qué no las otras:\n- «Devuelve el texto JSON sin interpretarlo»: El contenido sin convertir lo da Invoke-WebRequest, en la propiedad Content de la respuesta. Después habría que pasarlo por ConvertFrom-Json.\n- «Guarda la respuesta en un archivo .json»: Solo guarda la respuesta en un archivo si se le indica con el parámetro -OutFile. Por defecto la devuelve a la canalización.",
       "source": "Microsoft Learn, Invoke-RestMethod",
       "reference": "Descripción",
       "tags": [
@@ -1266,7 +1266,7 @@
         "PATCH"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Repetir un PUT idéntico deja el recurso igual que hacerlo una vez. Repetir un POST puede crear un duplicado, y PATCH no es idempotente por definición. También lo son GET y DELETE.",
+      "explanation": "Repetir un PUT idéntico deja el recurso igual que hacerlo una vez, así que se puede reintentar sin riesgo. También son idempotentes DELETE y los métodos seguros, como GET.\n\nPor qué no las otras:\n- «POST»: POST no es idempotente: si el primer envío llegó a procesarse, repetirlo puede crear un duplicado, por ejemplo dos solicitudes iguales.\n- «PATCH»: PATCH aplica cambios parciales y no es idempotente por definición. Puede diseñarse para que lo sea, pero el método no lo garantiza: un «suma 1» repetido suma 2.",
       "source": "RFC 9110, semántica de HTTP (IETF)",
       "reference": "Apartado 9.2.2, «Idempotent Methods»",
       "tags": [
@@ -1286,7 +1286,7 @@
         "BÁSICA"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Basta con que una dimensión alcance el nivel ALTO para que el sistema sea de categoría ALTA. No se hace la media.",
+      "explanation": "Basta con que una dimensión alcance el nivel ALTO para que el sistema sea de categoría ALTA. Manda el nivel más alto, no se hace la media.\n\nPor qué no las otras:\n- «MEDIA»: Sería MEDIA si alguna dimensión llegara a nivel MEDIO y ninguna lo superase. Aquí la disponibilidad es ALTO.\n- «BÁSICA»: Sería BÁSICA si alguna dimensión fuera de nivel BAJO y ninguna lo superase. Que la mayoría sean BAJO no compensa una ALTO.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo I, determinación de la categoría de seguridad de un sistema",
       "tags": [
@@ -1307,7 +1307,7 @@
         "Marco organizativo, marco operacional y medidas de protección"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El marco organizativo [org] trata la organización de la seguridad; el operacional [op], la operación del sistema en su conjunto; y las medidas de protección [mp], activos concretos.",
+      "explanation": "El marco organizativo [org] trata la organización de la seguridad; el operacional [op], la operación del sistema en su conjunto; y las medidas de protección [mp], activos concretos.\n\nPor qué no las otras:\n- «Medidas preventivas, medidas de detección y medidas de respuesta»: Prevención, detección y respuesta forman parte, junto con la conservación, de un principio básico del ENS (artículo 8). No son los grupos en que se ordena el anexo II.\n- «Seguridad física, seguridad lógica y seguridad de las comunicaciones»: Es una forma habitual de clasificar controles, pero no la del ENS. En el anexo II, las instalaciones y las comunicaciones son apartados dentro de las medidas de protección.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, grupos de medidas",
       "tags": [
@@ -1328,7 +1328,7 @@
         "El informe de auditoría"
       ],
       "correctOptionIndex": 0,
-      "explanation": "La firma el responsable de la seguridad e incluye también las medidas compensatorias. La política de seguridad fija las directrices generales, y el informe de auditoría valora el cumplimiento.",
+      "explanation": "La firma el responsable de la seguridad y relaciona las medidas seleccionadas, incluida la correspondencia con las compensatorias.\n\nPor qué no las otras:\n- «La política de seguridad de la información»: Es el conjunto de directrices con que la organización gestiona y protege la información y los servicios (artículo 12). Fija objetivos, roles y marco general, no la lista de medidas de cada sistema.\n- «El informe de auditoría»: Se hace después: dictamina sobre el grado de cumplimiento del ENS y señala los hallazgos (artículo 31). Revisa las medidas, no las selecciona.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Artículo 28, apartados 2 y 3",
       "tags": [
@@ -1349,7 +1349,7 @@
         "Cada cuatro años"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Si hay cambios sustanciales en el sistema, se hace además una extraordinaria, y los dos años vuelven a contar desde ella.",
+      "explanation": "El ENS exige la auditoría ordinaria al menos cada dos años. Si hay cambios sustanciales en el sistema, se hace además una extraordinaria, y los dos años vuelven a contar desde ella.\n\nPor qué no las otras:\n- «Cada año»: Se puede auditar cada año, pero es más de lo que exige el ENS. El mínimo obligatorio es cada dos años.\n- «Cada cuatro años»: Supera el máximo permitido. El plazo de dos años solo puede alargarse tres meses, y por fuerza mayor.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Artículo 31.1",
       "tags": [
@@ -1370,7 +1370,7 @@
         "Una autoevaluación"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Los sistemas de categoría MEDIA o ALTA sí necesitan una auditoría de certificación. Uno de categoría BÁSICA puede someterse a ella de forma voluntaria.",
+      "explanation": "En la categoría BÁSICA basta una autoevaluación para la declaración de conformidad. Si se quiere, también puede someterse a una auditoría de certificación de forma voluntaria.\n\nPor qué no las otras:\n- «Una auditoría de certificación»: Es obligatoria para los sistemas de categoría MEDIA o ALTA. En la BÁSICA es voluntaria, así que no es el mínimo.\n- «Una autorización del CCN»: El ENS no exige que el CCN autorice cada sistema. El CCN elabora guías y coordina cómo se responde a los incidentes; la conformidad se acredita con autoevaluación o certificación.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Artículo 38.1",
       "tags": [
@@ -1391,7 +1391,7 @@
         "Si los adjuntos contienen código malicioso"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El dominio publica en su DNS qué servidores pueden enviar en su nombre. Detectar cambios en el mensaje es tarea de la firma DKIM.",
+      "explanation": "El dominio publica en su DNS qué servidores pueden enviar en su nombre. El receptor compara esa lista con la IP que se conecta.\n\nPor qué no las otras:\n- «Si el contenido ha cambiado desde que se firmó»: Detectar cambios en el mensaje es tarea de la firma DKIM. SPF no firma ni examina el contenido, solo el servidor que lo envía.\n- «Si los adjuntos contienen código malicioso»: Analizar adjuntos corresponde al antivirus de la pasarela de correo. Un mensaje puede superar SPF y llevar malware.",
       "source": "RFC 7208, SPF (IETF)",
       "reference": "Introducción y apartado 2.6",
       "tags": [
@@ -1411,7 +1411,7 @@
         "Que el dominio no se pronuncia (neutral)"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El signo da el resultado: «-» es fail, «~» es softfail y «?» es neutral. «v=spf1 mx -all» solo autoriza a los servidores de correo del dominio.",
+      "explanation": "El signo da el resultado, y «-» es fail: el servidor no está autorizado. «v=spf1 mx -all» solo autoriza a los servidores de correo del dominio.\n\nPor qué no las otras:\n- «Que probablemente no lo están (softfail)»: Softfail se escribe «~all». Es una afirmación más débil: el servidor probablemente no está autorizado, y no se recomienda rechazar solo por eso.\n- «Que el dominio no se pronuncia (neutral)»: Neutral se escribe «?all». El dominio no afirma si la IP está autorizada o no.",
       "source": "RFC 7208, SPF (IETF)",
       "reference": "Apartados 2.6 y 4.6.2",
       "tags": [
@@ -1431,7 +1431,7 @@
         "Del DNS del dominio que firma"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Es la clave pública, publicada bajo «selector._domainkey». La cabecera del mensaje lleva la firma, el dominio y el selector, pero no la clave.",
+      "explanation": "Es la clave pública, publicada en el DNS bajo «selector._domainkey» del dominio. El receptor la consulta con el dominio y el selector que indica la firma.\n\nPor qué no las otras:\n- «De la cabecera del propio mensaje»: La cabecera DKIM-Signature lleva la firma, el dominio y el selector, pero no la clave. Si la llevara, un falsificador podría incluir la suya.\n- «De una clave acordada entre ambos servidores»: DKIM usa un par de claves: la privada firma y la pública verifica. No hay secreto compartido, así que cualquier receptor puede comprobarlo sin acuerdo previo.",
       "source": "RFC 6376, DKIM (IETF)",
       "reference": "Apartados 1 y 3.6.2.1",
       "tags": [
@@ -1451,7 +1451,7 @@
         "Un registro SPF terminado en «~all»"
       ],
       "correctOptionIndex": 0,
-      "explanation": "DMARC compara el dominio del campo «De» con los que validan SPF y DKIM, y dice qué hacer si ninguno coincide. Con p=none no se pide ninguna medida. Antes de pasar a reject conviene revisar los informes.",
+      "explanation": "DMARC compara el dominio del campo «De» con los que validan SPF y DKIM, y dice qué hacer si ninguno coincide. Con p=reject se pide rechazar esos mensajes. Antes conviene revisar los informes.\n\nPor qué no las otras:\n- «Una política DMARC con p=none»: Con p=none el dominio no pide ninguna medida. Sirve para empezar, recibiendo informes sin afectar a la entrega.\n- «Un registro SPF terminado en «~all»»: «~all» es softfail, una indicación débil sobre la IP de envío. Además, SPF comprueba el dominio del remitente del sobre, no el del campo «De» que ve el usuario.",
       "source": "RFC 9989, DMARC (IETF, mayo de 2026)",
       "reference": "Apartado 4.7, etiqueta «p»",
       "tags": [
@@ -1472,7 +1472,7 @@
         "Pide permiso y las ejecuta si se acepta"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Las macros son una vía habitual de entrada de malware y ransomware. Office las bloquea en los archivos que proceden de Internet. Desbloquear uno exige un paso aparte, fuera del aviso.",
+      "explanation": "Las macros son una vía habitual de entrada de malware y ransomware. Office las bloquea en los archivos que proceden de Internet. Desbloquear uno exige un paso aparte, en las propiedades del archivo.\n\nPor qué no las otras:\n- «Las ejecuta»: Ejecutarlas sin más infectaría el equipo con solo abrir el archivo. Office solo las ejecuta así en casos de confianza, como una ubicación de confianza.\n- «Pide permiso y las ejecuta si se acepta»: Era lo habitual antes: una barra con el botón «Habilitar contenido». En archivos de Internet se cambió por un aviso de riesgo sin ese botón, porque muchos usuarios lo pulsaban.",
       "source": "Microsoft Learn, «Las macros de Internet están bloqueadas de forma predeterminada en Office»",
       "reference": "Introducción",
       "tags": [
@@ -1492,7 +1492,7 @@
         "Documentos, índice, firma del índice y metadatos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El índice electrónico firmado garantiza la integridad del expediente y permite recuperarlo.",
+      "explanation": "El apartado III.1 de la norma enumera cuatro componentes: documentos electrónicos, índice electrónico, firma del índice y metadatos del expediente. El índice firmado garantiza la integridad y permite recuperar el expediente.\n\nPor qué no las otras:\n- «Documentos, sello de tiempo de cada uno y copia en papel»: La norma no pide un sello de tiempo para cada documento ni una copia en papel. Además, faltan el índice, su firma y los metadatos.\n- «Índice, informe de tramitación y certificado del órgano»: El índice sí es un componente, pero la norma no exige ni un informe de tramitación ni un certificado del órgano. Lo que se añade al índice es su firma, y faltan los documentos y los metadatos.",
       "source": "Norma Técnica de Interoperabilidad de Expediente electrónico (Resolución de 19 de julio de 2011)",
       "reference": "Apartado III.1",
       "tags": [
@@ -1512,7 +1512,7 @@
         "El nivel de seguridad"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los obligatorios son versión de la norma, identificador, órgano, fecha de captura, origen, estado de elaboración, nombre de formato, tipo documental y tipo de firma. Según el caso, se suman el CSV o el documento de origen.",
+      "explanation": "La fecha de captura es la de alta del documento en el sistema de gestión documental. Los otros obligatorios son versión de la norma, identificador, órgano, origen, estado de elaboración, nombre de formato, tipo documental y tipo de firma. Según el caso, se suman el CSV o el documento de origen.\n\nPor qué no las otras:\n- «El número de páginas»: No figura en el anexo I de la norma. Se puede añadir como metadato complementario si hace falta para describir el documento.\n- «El nivel de seguridad»: No figura en el anexo I de la norma. La clasificación de seguridad puede recogerse con metadatos complementarios, pero no es un mínimo obligatorio.",
       "source": "Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)",
       "reference": "Anexo I",
       "tags": [
@@ -1532,7 +1532,7 @@
         "En papel y en formato electrónico"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Se evita así obligar a usar un programa concreto. Se pueden añadir otros estándares de uso generalizado, como complemento.",
+      "explanation": "El artículo 11.1 del ENI exige que estén disponibles, como mínimo, mediante estándares abiertos. Así no se obliga a usar un programa concreto. Se pueden añadir, como complemento, otros estándares de uso generalizado.\n\nPor qué no las otras:\n- «En el formato en que se crearon»: El formato de origen puede ser propietario y obligar a tener un programa concreto. Solo vale por sí mismo si es un estándar abierto.\n- «En papel y en formato electrónico»: El ENI regula los documentos y servicios electrónicos y no exige ofrecer cada documento también en papel. Lo que pide es un formato electrónico abierto.",
       "source": "Real Decreto 4/2010, de 8 de enero, por el que se regula el Esquema Nacional de Interoperabilidad",
       "reference": "Artículo 11.1",
       "tags": [
@@ -1553,7 +1553,7 @@
         "Solo para corregir errores u omisiones"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La norma los fija para todo el procedimiento, con esa única excepción. Para otras necesidades de descripción se añaden metadatos complementarios.",
+      "explanation": "La norma impide modificar estos metadatos en las fases posteriores del procedimiento, salvo para corregir errores u omisiones del valor inicial. Para otras necesidades de descripción se añaden metadatos complementarios.\n\nPor qué no las otras:\n- «En cada trámite por el que pasa el documento»: El paso por cada trámite no autoriza a cambiarlos: la norma los mantiene fijos en las fases posteriores del procedimiento.\n- «Nunca, aunque contengan un error»: La norma sí prevé una excepción: corregir errores u omisiones en el valor asignado al principio.",
       "source": "Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)",
       "reference": "Apartado V.1.c)",
       "tags": [
@@ -1573,7 +1573,7 @@
         "Uno independiente de plataformas y sin restricciones de uso"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Un CSV o un JSON lo son; una tabla escaneada en un PDF, no. La independencia de plataformas define el formato abierto, que es otra cosa.",
+      "explanation": "La ley lo define como un formato estructurado que permite a las aplicaciones identificar, reconocer y extraer datos con facilidad. Un CSV o un JSON lo son; una tabla escaneada en un PDF, no.\n\nPor qué no las otras:\n- «Uno digital, que se puede abrir en cualquier ordenador o teléfono»: Que se abra en cualquier dispositivo solo asegura que una persona pueda verlo. Una foto de una tabla se abre en todas partes, pero un programa no extrae sus datos con facilidad.\n- «Uno independiente de plataformas y sin restricciones de uso»: Esa es la definición de formato abierto, que la ley recoge aparte. Un formato puede ser abierto y no estar estructurado para que un programa extraiga los datos.",
       "source": "Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público",
       "reference": "Anexo, definiciones 7 y 8",
       "tags": [
@@ -1593,7 +1593,7 @@
         "Solo no comerciales"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La reutilización puede ser libre, con las condiciones de una licencia tipo o previa solicitud, pero la ley no excluye el uso comercial.",
+      "explanation": "La ley permite reutilizar los documentos con fines comerciales o no comerciales. Puede hacerse sin condiciones, con las de una licencia tipo o previa solicitud.\n\nPor qué no las otras:\n- «Solo de investigación y docencia»: Investigar y enseñar son usos posibles, pero la ley no se limita a ellos. Una empresa también puede reutilizar los datos.\n- «Solo no comerciales»: La ley menciona expresamente los fines comerciales. Un ejemplo es una aplicación de pago hecha con datos públicos de transporte.",
       "source": "Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público",
       "reference": "Artículos 3.1 y 4.1",
       "tags": [
@@ -1613,7 +1613,7 @@
         "En un formato legible por máquina y mediante API"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Cuando proceda, también como descarga masiva. Son datos con grandes beneficios para la sociedad, el medio ambiente y la economía, como los geoespaciales, los meteorológicos o los de movilidad.",
+      "explanation": "El artículo 5.5 pide un formato legible por máquina, a través de API y, cuando proceda, también como descarga masiva. Son datos con grandes beneficios para la sociedad, el medio ambiente y la economía, como los geoespaciales, los meteorológicos o los de movilidad.\n\nPor qué no las otras:\n- «En PDF y mediante solicitud en el registro»: Un PDF no suele permitir extraer los datos con facilidad, y una solicitud en el registro frena el acceso. La ley quiere que un programa los obtenga directamente mediante API.\n- «En cualquier formato y mediante el pago de una tasa»: El formato no es libre: tiene que ser legible por máquina. Además, estos conjuntos son gratuitos como regla general, con excepciones limitadas.",
       "source": "Ley 37/2007, de 16 de noviembre, sobre reutilización de la información del sector público",
       "reference": "Artículo 5.5 y anexo, definición 2",
       "tags": [
@@ -1634,7 +1634,7 @@
         "El grado de cifrado de cada registro"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Mira los cuasi-identificadores: datos como la edad o el municipio, que por separado no señalan a nadie, pero juntos sí pueden hacerlo.",
+      "explanation": "Mide si cada persona se confunde con al menos otras k-1 que comparten los mismos cuasi-identificadores. Estos son datos como la edad o el municipio, que por separado no señalan a nadie, pero juntos sí pueden hacerlo.\n\nPor qué no las otras:\n- «El tiempo que se pueden conservar los datos»: Eso lo marca la finalidad del tratamiento y las normas de conservación. La k-anonimidad analiza el contenido de los datos, no su duración.\n- «El grado de cifrado de cada registro»: La k-anonimidad no usa cifrado: suele conseguirse generalizando o suprimiendo valores, como cambiar la edad exacta por un tramo. El cifrado protege con una clave, pero no mide el riesgo de identificación.",
       "source": "AEPD, «La k-anonimidad como medida de la privacidad»",
       "reference": "Apartado III",
       "tags": [
@@ -1654,7 +1654,7 @@
         "REQUEST, OFFER, DISCOVER, ACK"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El cliente busca servidores, estos ofrecen una dirección, el cliente pide una de ellas y el servidor la confirma.",
+      "explanation": "El cliente busca servidores (DISCOVER), estos ofrecen una dirección (OFFER), el cliente pide una de ellas (REQUEST) y el servidor la confirma (ACK).\n\nPor qué no las otras:\n- «DISCOVER, REQUEST, OFFER, ACK»: Pone REQUEST antes de OFFER. El cliente no puede pedir la dirección ofrecida hasta que un servidor se la ofrece.\n- «REQUEST, OFFER, DISCOVER, ACK»: Empieza por REQUEST, pero un equipo sin dirección aún no conoce ningún servidor ni ninguna oferta. Primero tiene que buscarlos con DISCOVER.",
       "source": "RFC 2131, DHCP (IETF)",
       "reference": "Apartado 3.1",
       "tags": [
@@ -1674,7 +1674,7 @@
         "A la mitad de su duración"
       ],
       "correctOptionIndex": 2,
-      "explanation": "A la mitad (T1) pregunta al servidor que se la dio. Si no responde, al 87,5 % (T2) pregunta a cualquiera. Si caduca, deja de usar la dirección.",
+      "explanation": "A la mitad de la concesión (T1), el cliente pide la renovación al servidor que se la dio. Si no lo consigue, tiene un segundo momento, T2, y si la concesión caduca deja de usar la dirección.\n\nPor qué no las otras:\n- «Al 87,5 % de su duración»: Ese es T2, el segundo momento: si el servidor original no ha contestado, el cliente pregunta por difusión a cualquier servidor DHCP.\n- «Cuando ya ha caducado del todo»: Al caducar ya no hay renovación: el cliente debe dejar de usar la dirección y empezar de nuevo. Renueva antes precisamente para no llegar a ese punto.",
       "source": "RFC 2131, DHCP (IETF)",
       "reference": "Apartado 4.4.5",
       "tags": [
@@ -1694,7 +1694,7 @@
         "Que tiene prioridad sobre los demás"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los servidores primarios son de estrato 1, y cada nivel suma uno. A mayor estrato, menor exactitud en general.",
+      "explanation": "El estrato mide la distancia al reloj de referencia. Los servidores primarios son de estrato 1 y cada nivel suma uno; a mayor estrato, menor exactitud en general.\n\nPor qué no las otras:\n- «Que tiene más clientes sincronizados con él»: El estrato no cuenta clientes. Un servidor de estrato 2 sigue siendo de estrato 2 tenga uno o miles.\n- «Que tiene prioridad sobre los demás»: Es más bien al revés: un estrato bajo está más cerca del reloj de referencia y, en general, se prefiere.",
       "source": "RFC 5905, NTP versión 4 (IETF)",
       "reference": "Apartado 2",
       "tags": [
@@ -1714,7 +1714,7 @@
         "DISM /Online /Cleanup-Image /ScanHealth"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Microsoft recomienda ejecutarla antes de sfc /scannow. CheckHealth y ScanHealth buscan daños, pero no los reparan.",
+      "explanation": "RestoreHealth busca daños en la imagen y los repara. Microsoft recomienda ejecutarla antes de sfc /scannow, para que sfc tenga una copia sana de la que restaurar.\n\nPor qué no las otras:\n- «DISM /Online /Cleanup-Image /CheckHealth»: Solo consulta si la imagen ya está marcada como dañada y si se puede reparar. Es muy rápida, pero no repara nada.\n- «DISM /Online /Cleanup-Image /ScanHealth»: Examina la imagen a fondo en busca de daños y tarda más que CheckHealth. Informa del resultado, pero no repara.",
       "source": "Microsoft Learn, «Reparación de una imagen de Windows»",
       "reference": "Argumentos de /Cleanup-Image",
       "tags": [
@@ -1734,7 +1734,7 @@
         "30 días"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Las de calidad son las mensuales e incluyen las correcciones de seguridad, así que el margen es corto. Las de características, con las funciones nuevas, se pueden aplazar hasta 365 días.",
+      "explanation": "Las actualizaciones de calidad son las mensuales e incluyen las correcciones de seguridad, así que el margen es corto: 30 días.\n\nPor qué no las otras:\n- «90 días»: No es el máximo de ninguna de las dos categorías que se aplazan: son 30 días para las de calidad y 365 para las de características.\n- «365 días»: Es el máximo de las actualizaciones de características, las que traen funciones nuevas. Las de calidad no se pueden retrasar tanto porque corrigen fallos de seguridad.",
       "source": "Microsoft Learn, «¿Qué es Windows Update para empresas?»",
       "reference": "Tabla de períodos máximos de aplazamiento",
       "tags": [
@@ -1754,7 +1754,7 @@
         "Inicia el servicio ahora y lo activa en el arranque"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Para las dos cosas a la vez se añade --now. Para iniciarlo solo en este momento se usa systemctl start.",
+      "explanation": "enable solo deja el servicio preparado para arrancar con el sistema; no lo pone en marcha en ese momento.\n\nPor qué no las otras:\n- «Inicia el servicio ahora, sin activarlo en el arranque»: Eso lo hace systemctl start nginx: lo inicia ahora, pero no volverá a arrancar solo tras un reinicio si no está activado.\n- «Inicia el servicio ahora y lo activa en el arranque»: Para las dos cosas a la vez hay que añadir --now: systemctl enable --now nginx.",
       "source": "Manual de Linux, systemctl(1)",
       "reference": "Orden «enable»",
       "tags": [
@@ -1774,7 +1774,7 @@
         "Que «consulta» pueda leerla y modificarla"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Para que pueda conceder el permiso a otros hace falta WITH GRANT OPTION. Para modificar los datos, INSERT, UPDATE o DELETE.",
+      "explanation": "GRANT concede solo los privilegios que se nombran. SELECT permite leer la tabla, nada más.\n\nPor qué no las otras:\n- «Que «consulta» pueda leerla y dar ese permiso a otros»: Para que pueda dar el permiso a otros hay que añadir WITH GRANT OPTION al final de la orden. Aquí no aparece.\n- «Que «consulta» pueda leerla y modificarla»: Modificar los datos exige conceder además INSERT, UPDATE o DELETE. SELECT solo cubre la lectura.",
       "source": "PostgreSQL, documentación de GRANT",
       "reference": "Descripción",
       "tags": [
@@ -1795,7 +1795,7 @@
         "CDC (comunicaciones)"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Windows ya trae el controlador de la clase HID, así que estos periféricos funcionan al conectarlos, sin instalar nada.",
+      "explanation": "HID es la clase de los dispositivos con los que una persona introduce datos. Windows ya trae su controlador, así que funcionan al conectarlos. Muchos lectores de códigos de barras se comportan como un teclado.\n\nPor qué no las otras:\n- «MSC (almacenamiento masivo)»: Es la clase de las memorias USB y los discos externos: el sistema los ve como unidades de almacenamiento. Un teclado o un ratón no guardan archivos.\n- «CDC (comunicaciones)»: Es la clase de los dispositivos de comunicaciones, como módems, adaptadores de red o puertos serie virtuales. No es la de los periféricos de entrada como el teclado o el ratón.",
       "source": "Microsoft Learn, «Desarrollo de controladores para dispositivos de interfaz humana (HID)»",
       "reference": "Introducción",
       "tags": [
@@ -1815,7 +1815,7 @@
         "Descartar los cambios cada vez que se cierra la sesión"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El perfil se guarda en un recurso compartido y se carga al iniciar sesión. Llevar solo algunas carpetas a la red es la redirección de carpetas.",
+      "explanation": "El perfil se guarda en un recurso compartido y se carga al iniciar sesión, así que el usuario encuentra su configuración en cualquier equipo del dominio.\n\nPor qué no las otras:\n- «Tener Documentos en la red y el resto en el equipo»: Eso es la redirección de carpetas: solo lleva a la red carpetas concretas, como Documentos. El perfil móvil lleva el perfil del usuario.\n- «Descartar los cambios cada vez que se cierra la sesión»: Eso lo hace un perfil obligatorio, que es de solo lectura para el usuario. En el móvil normal, los cambios se guardan en la red al cerrar la sesión.",
       "source": "Microsoft Learn, «Redirección de carpetas y perfiles de usuario móviles»",
       "reference": "Introducción",
       "tags": [
@@ -1835,7 +1835,7 @@
         "Con los de un usuario estándar"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Al iniciar sesión se crean dos tokens, uno estándar y otro de administrador. El segundo solo se usa cuando se acepta el aviso de elevación.",
+      "explanation": "Al iniciar sesión, un administrador recibe dos tokens: uno estándar y otro de administrador. Los programas usan el estándar, y el segundo solo se usa cuando se acepta el aviso de elevación.\n\nPor qué no las otras:\n- «Con los de administrador»: Solo se obtienen al elevar, por ejemplo con «Ejecutar como administrador» y aceptando el aviso. Evitar que se usen siempre es precisamente el objetivo de UAC.\n- «Con los de la cuenta SYSTEM»: SYSTEM es la cuenta interna que usan el propio Windows y muchos servicios. Los programas que abre una persona se ejecutan con su cuenta, no con esa.",
       "source": "Microsoft Learn, «Funcionamiento del Control de cuentas de usuario»",
       "reference": "Proceso de inicio de sesión",
       "tags": [
@@ -1855,7 +1855,7 @@
         "Los predeterminados del usuario que lo mueve"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Es la excepción a la regla: al copiarlo, o al moverlo a otro volumen, hereda los de la carpeta de destino.",
+      "explanation": "Al mover dentro del mismo volumen, el archivo conserva sus permisos. Es la excepción a la regla general.\n\nPor qué no las otras:\n- «Los de la carpeta de destino»: Es lo que ocurre al copiarlo, o al moverlo a otro volumen: ahí se crea un archivo nuevo que hereda los permisos de la carpeta de destino.\n- «Los predeterminados del usuario que lo mueve»: NTFS no asigna permisos según quién mueve el archivo. O se conservan los que tenía o se heredan los de la carpeta de destino.",
       "source": "Microsoft Learn, «Cómo se controlan los permisos al copiar y mover archivos y carpetas»",
       "reference": "Resumen",
       "tags": [
@@ -1875,7 +1875,7 @@
         "Tras un solo apagado inesperado"
       ],
       "correctOptionIndex": 1,
-      "explanation": "También se inicia tras dos apagados inesperados seguidos poco después del arranque. A mano se abre con Mayús + Reiniciar.",
+      "explanation": "WinRE se abre solo tras dos intentos fallidos seguidos de iniciar Windows. También tras dos apagados inesperados seguidos poco después del arranque. A mano se abre con Mayús + Reiniciar.\n\nPor qué no las otras:\n- «Tras instalar una actualización acumulativa»: Instalar una actualización acumulativa solo suele pedir un reinicio normal. WinRE aparecería si después Windows no lograra arrancar dos veces seguidas.\n- «Tras un solo apagado inesperado»: Con uno no basta: tienen que ser dos seguidos, y cada uno en los dos minutos siguientes a completarse el arranque.",
       "source": "Microsoft Learn, «Entorno de recuperación de Windows (Windows RE)»",
       "reference": "Puntos de entrada a WinRE",
       "tags": [
@@ -1895,7 +1895,7 @@
         "Los datos y las cuentas de usuario"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Reinstala el sistema, así que los programas que añadió el usuario hay que volver a instalarlos. «Quitar todo» borra también cuentas y datos.",
+      "explanation": "Reinstala el sistema y conserva los datos, las cuentas de usuario y los ajustes importantes. Los programas que añadió el usuario hay que volver a instalarlos. «Quitar todo» borra también cuentas y datos.\n\nPor qué no las otras:\n- «Los datos y los programas instalados»: Los datos sí se conservan, pero los programas que instaló el usuario se eliminan. Además, olvida las cuentas, que también se mantienen.\n- «Los datos, los programas y las cuentas»: Acierta en los datos y las cuentas, pero los programas instalados por el usuario no sobreviven al restablecimiento.",
       "source": "Microsoft Learn, «Introducción al restablecimiento con botón de comando»",
       "reference": "Características de restablecimiento",
       "tags": [
@@ -1915,7 +1915,7 @@
         "Todo, porque manda el permiso NTFS"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Desde la red se tienen en cuenta los dos y se aplica el más restrictivo. Si entra en el propio servidor, solo cuenta NTFS.",
+      "explanation": "Desde la red se tienen en cuenta los dos permisos y se aplica el más restrictivo: Lectura. Si entra en el propio servidor, solo cuenta NTFS.\n\nPor qué no las otras:\n- «Leer y modificar, pero no borrar»: Para modificar haría falta «Cambiar» en el recurso compartido, y ese permiso también deja borrar. Con «Lectura» no se puede escribir nada desde la red.\n- «Todo, porque manda el permiso NTFS»: NTFS no manda sobre el recurso compartido: se combinan y gana el más restrictivo. El «Control total» solo se aprovecharía entrando en el propio servidor.",
       "source": "Microsoft Learn, «Permisos de recurso compartido y NTFS en un servidor de archivos»",
       "reference": "Introducción",
       "tags": [
@@ -1935,7 +1935,7 @@
         "Ninguno: queda sin acceso hasta corregirlo"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El orden es: denegación explícita, concesión explícita, denegación heredada y concesión heredada. La denegación solo gana dentro de su mismo nivel.",
+      "explanation": "El orden es: denegación explícita, concesión explícita, denegación heredada y concesión heredada. La concesión explícita se evalúa antes que la denegación heredada.\n\nPor qué no las otras:\n- «El denegado por herencia»: La denegación solo gana dentro de su mismo nivel. Al ser heredada, queda por detrás de lo que se ha concedido directamente en el objeto.\n- «Ninguno: queda sin acceso hasta corregirlo»: No hay bloqueo ni conflicto pendiente: Windows evalúa las entradas en un orden fijo y ese orden siempre da un resultado.",
       "source": "Microsoft Learn, «icacls»",
       "reference": "Comentarios, orden canónico de las entradas",
       "tags": [
@@ -1955,7 +1955,7 @@
         "FSRM (administrador de recursos del servidor de archivos)"
       ],
       "correctOptionIndex": 2,
-      "explanation": "FSRM aplica cuotas por carpeta o volumen, bloquea tipos de archivo y genera informes de uso.",
+      "explanation": "FSRM aplica cuotas por carpeta o volumen, bloquea tipos de archivo y genera informes de uso.\n\nPor qué no las otras:\n- «DFS (sistema de archivos distribuido) con réplica entre servidores»: DFS reúne carpetas de varios servidores bajo una misma ruta y las mantiene replicadas. Reparte y duplica los datos, pero no limita cuánto ocupa una carpeta compartida.\n- «WSUS (servicio de actualizaciones de Windows Server)»: WSUS aprueba y distribuye las actualizaciones de Microsoft a los equipos. No gestiona el espacio de las carpetas.",
       "source": "Microsoft Learn, «Información general del Administrador de recursos del servidor de archivos»",
       "reference": "Características",
       "tags": [
@@ -1975,7 +1975,7 @@
         "Aplicación"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Seguridad recoge los eventos de auditoría. Sistema, los de controladores y servicios. Aplicación, los de los programas.",
+      "explanation": "Seguridad recoge los eventos de auditoría, entre ellos los inicios de sesión: 4624 si es correcto y 4625 si falla.\n\nPor qué no las otras:\n- «Sistema»: Recoge los eventos de Windows y sus componentes, como controladores y servicios. Ahí se ve, por ejemplo, que un servicio no ha arrancado.\n- «Aplicación»: Recoge los eventos que escriben los programas, como un error de una base de datos. No es donde se auditan los accesos.",
       "source": "Microsoft Learn, «Clave Eventlog»",
       "reference": "Tabla de registros",
       "tags": [
@@ -1995,7 +1995,7 @@
         "445"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Con HTTPS usa el 5986. El 3389 es el de Escritorio remoto y el 445, el de los archivos compartidos (SMB).",
+      "explanation": "WinRM escucha por defecto en el 5985 con HTTP y en el 5986 con HTTPS.\n\nPor qué no las otras:\n- «3389»: Es el puerto de Escritorio remoto (RDP), que da acceso al escritorio gráfico, no a la administración con PowerShell.\n- «445»: Es el puerto de SMB, el protocolo de las carpetas compartidas de Windows.",
       "source": "Microsoft Learn, «Instalación y configuración de Administración remota de Windows»",
       "reference": "Configuración predeterminada",
       "tags": [
@@ -2015,7 +2015,7 @@
         "usermod -aG sudo ana"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Sin -a, la opción -G deja solo los grupos indicados y quita los demás. Con -g se cambia el grupo principal.",
+      "explanation": "-G indica los grupos secundarios y -a hace que se añadan a los que ya tenía, en vez de sustituirlos.\n\nPor qué no las otras:\n- «usermod -G sudo ana»: Sin -a, la opción -G deja solo los grupos indicados: «ana» saldría de todos sus demás grupos secundarios.\n- «usermod -g sudo ana»: -g en minúscula cambia el grupo principal de la usuaria. No añade «sudo» como grupo secundario.",
       "source": "Manual de Linux, usermod(8)",
       "reference": "Opciones -a, -g y -G",
       "tags": [
@@ -2035,7 +2035,7 @@
         "Elimina los paquetes que ya no hacen falta"
       ],
       "correctOptionIndex": 0,
-      "explanation": "No cambia ningún programa instalado. Para instalar las versiones nuevas se ejecuta después apt upgrade.",
+      "explanation": "apt update descarga la información actualizada de los paquetes de los repositorios. No cambia ningún programa instalado.\n\nPor qué no las otras:\n- «Instala las versiones nuevas de los paquetes»: Eso lo hace apt upgrade, que se ejecuta después de apt update para conocer las versiones más recientes.\n- «Elimina los paquetes que ya no hacen falta»: Eso lo hace apt autoremove: quita las dependencias que se instalaron automáticamente y que ya no usa ningún paquete.",
       "source": "Manual de Debian, apt(8)",
       "reference": "Orden «update»",
       "tags": [
@@ -2055,7 +2055,7 @@
         "ls -lh"
       ],
       "correctOptionIndex": 1,
-      "explanation": "du suma lo que ocupan unos archivos o carpetas; ls muestra el tamaño de cada archivo. La opción -h usa unidades fáciles de leer.",
+      "explanation": "df muestra el tamaño, lo usado y lo libre de cada sistema de archivos montado. La opción -h usa unidades fáciles de leer.\n\nPor qué no las otras:\n- «du -sh»: du suma lo que ocupan unos archivos o carpetas, y -s da solo el total. No dice cuánto espacio queda libre.\n- «ls -lh»: Lista los archivos de una carpeta con sus permisos y tamaño. No informa del espacio libre del sistema de archivos.",
       "source": "Manual de Linux, df(1)",
       "reference": "Descripción y opción -h",
       "tags": [
@@ -2076,7 +2076,7 @@
         "Emulador de PDC"
       ],
       "correctOptionIndex": 2,
-      "explanation": "También recibe primero los cambios de contraseña. El maestro de RID reparte los números con los que se forman los SID.",
+      "explanation": "El emulador de PDC es la referencia horaria del dominio y procesa los bloqueos de cuenta. También recibe primero los cambios de contraseña.\n\nPor qué no las otras:\n- «Maestro de RID»: Reparte a los controladores de dominio bloques de RID, los números con los que se forman los SID. No interviene en la hora ni en los bloqueos.\n- «Maestro de infraestructura»: Mantiene al día las referencias a objetos de otros dominios, por ejemplo cuando cambian de nombre. No interviene en la hora ni en los bloqueos.",
       "source": "Microsoft Learn, «Roles FSMO de Active Directory en Windows»",
       "reference": "Rol FSMO del emulador de PDC",
       "tags": [
@@ -2096,7 +2096,7 @@
         "Exigirles otra contraseña para entrar en el dominio"
       ],
       "correctOptionIndex": 0,
-      "explanation": "La unidad organizativa sirve para delegar y para aplicar directivas de grupo. No da acceso a recursos: para eso están los grupos de seguridad.",
+      "explanation": "Sobre una unidad organizativa se puede delegar la administración de sus cuentas en un grupo, sin hacerlo administrador del dominio. También sirve para aplicarles directivas de grupo.\n\nPor qué no las otras:\n- «Darles acceso a la carpeta del departamento»: El acceso a carpetas se da con grupos de seguridad. Una unidad organizativa no puede figurar en los permisos de un recurso.\n- «Exigirles otra contraseña para entrar en el dominio»: Las contraseñas distintas para algunas cuentas se definen con directivas de contraseña específicas, que se aplican a usuarios o grupos globales de seguridad, no a unidades organizativas.",
       "source": "Microsoft Learn, «Delegar la administración mediante objetos de unidad organizativa»",
       "reference": "Introducción",
       "tags": [
@@ -2116,7 +2116,7 @@
         "Las de cualquier dominio de confianza"
       ],
       "correctOptionIndex": 1,
-      "explanation": "A cambio, se le pueden dar permisos en cualquier dominio del bosque. El grupo universal admite cuentas de todo el bosque.",
+      "explanation": "Un grupo global solo admite cuentas y otros grupos globales de su propio dominio. A cambio, se le pueden dar permisos en cualquier dominio del bosque.\n\nPor qué no las otras:\n- «Las de cualquier dominio del bosque»: Eso corresponde al grupo universal, que admite cuentas, grupos globales y otros universales de todo el bosque.\n- «Las de cualquier dominio de confianza»: Eso corresponde al grupo de dominio local, que admite cuentas de cualquier dominio de confianza, pero solo recibe permisos dentro de su propio dominio.",
       "source": "Microsoft Learn, «Grupos de seguridad de Active Directory»",
       "reference": "Tabla de ámbitos de grupo",
       "tags": [
@@ -2136,7 +2136,7 @@
         "5 minutos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Si el reloj se desvía más, la autenticación falla. Por eso los equipos del dominio sincronizan su hora.",
+      "explanation": "Por defecto se admiten 5 minutos. Si el reloj se desvía más, la autenticación falla. Por eso los equipos del dominio sincronizan su hora.\n\nPor qué no las otras:\n- «1 minuto»: Sería más estricto que el valor por defecto. Kerberos compara marcas de tiempo para evitar que se reutilicen mensajes capturados, pero deja un margen de 5 minutos.\n- «15 minutos»: Triplica el valor por defecto. Un margen mayor daría más tiempo para reutilizar mensajes capturados; con 15 minutos de desvío, la autenticación falla.",
       "source": "Microsoft Learn, «Maximum tolerance for computer clock synchronization»",
       "reference": "Valores predeterminados",
       "tags": [
@@ -2156,7 +2156,7 @@
         "TXT"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los controladores publican registros como _ldap._tcp.dominio. Si el equipo usa un DNS que no los tiene, no puede unirse al dominio.",
+      "explanation": "Los registros SRV indican qué equipo ofrece un servicio y en qué puerto. Los controladores publican registros como _ldap._tcp.dominio; si el equipo usa un DNS que no los tiene, no puede unirse al dominio.\n\nPor qué no las otras:\n- «MX»: MX indica los servidores que reciben el correo de un dominio. No sirve para localizar controladores de dominio.\n- «TXT»: TXT guarda texto libre. Se usa, por ejemplo, para SPF en el correo o para verificar un dominio, no para localizar servicios de Active Directory.",
       "source": "Microsoft Learn, «Ubicación de controladores de dominio»",
       "reference": "Proceso del localizador",
       "tags": [
@@ -2177,7 +2177,7 @@
         "443"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El 389 es el de LDAP sin cifrar desde el principio. El 443 corresponde a HTTPS.",
+      "explanation": "LDAPS usa el puerto TCP 636 y establece la conexión SSL/TLS desde el principio.\n\nPor qué no las otras:\n- «389»: Es el puerto de LDAP normal, que empieza sin cifrar. Puede pasar a TLS con StartTLS, pero eso no es LDAPS.\n- «443»: Es el puerto de HTTPS, la web cifrada. También usa TLS, pero para HTTP, no para consultar un directorio.",
       "source": "Microsoft Learn, «Requisitos de puertos y servicios de red para Windows»",
       "reference": "Active Directory (autoridad de seguridad local)",
       "tags": [
@@ -2197,7 +2197,7 @@
         "Averigua la MAC que corresponde a una IP"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El equipo pregunta por difusión quién tiene esa IP y guarda la respuesta. Asignar direcciones es tarea de DHCP; traducir nombres, de DNS.",
+      "explanation": "El equipo pregunta por difusión quién tiene una IP de su red local, y el que la tiene contesta con su MAC. El resultado se guarda un tiempo en la caché ARP.\n\nPor qué no las otras:\n- «Asigna una IP a cada equipo que arranca»: Eso lo hace DHCP, que entrega la IP, la máscara, la puerta de enlace y los DNS. ARP parte de una IP ya asignada.\n- «Traduce el nombre de un equipo a su IP»: Eso lo hace el DNS. ARP no trabaja con nombres, sino con direcciones IP y MAC.",
       "source": "RFC 826, ARP (IETF)",
       "reference": "Introducción y ejemplo",
       "tags": [
@@ -2217,7 +2217,7 @@
         "192.186.5.10"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los rangos privados son 10.0.0.0/8, 172.16.0.0/12 (de 172.16 a 172.31) y 192.168.0.0/16. Atención a 192.186, que no es 192.168.",
+      "explanation": "Los rangos privados son 10.0.0.0/8, 172.16.0.0/12 (de 172.16 a 172.31) y 192.168.0.0/16. 172.20.5.10 está dentro del segundo.\n\nPor qué no las otras:\n- «172.40.5.10»: El rango privado que empieza por 172 termina en 172.31. 172.40 queda fuera, así que es pública.\n- «192.186.5.10»: El rango privado es 192.168, no 192.186. Con dos cifras cambiadas de orden, la dirección es pública.",
       "source": "RFC 1918 (IETF)",
       "reference": "Apartado 3",
       "tags": [
@@ -2238,7 +2238,7 @@
         "Los equipos vecinos se quedan sin red"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Cada equipo tiene su propio enlace con el elemento central. El punto débil es ese elemento: si falla, cae toda la red.",
+      "explanation": "Cada equipo tiene su propio enlace con el elemento central, así que un cable roto solo afecta a su equipo. El punto débil es ese elemento: si falla, cae toda la red.\n\nPor qué no las otras:\n- «Toda la red deja de funcionar»: Eso pasa si falla el elemento central, o si se corta el cable común en una topología en bus. En estrella, cada cable da servicio a un solo equipo.\n- «Los equipos vecinos se quedan sin red»: En estrella los equipos no dependen de sus vecinos: cada uno va directo al centro. Un corte que afecta a otros es típico de un anillo simple, donde los datos pasan de equipo en equipo.",
       "source": "IBM, «¿Qué es la topología de red?»",
       "reference": "Topología en estrella",
       "tags": [
@@ -2258,7 +2258,7 @@
         "El que tiene la MAC más baja"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Gana el identificador más bajo, formado por la prioridad y la MAC. Para elegir tú el puente raíz, bájale la prioridad.",
+      "explanation": "Gana el identificador de puente más bajo, formado por la prioridad y la MAC. Si la prioridad empata, decide la MAC más baja. Para elegir tú el puente raíz, bájale la prioridad.\n\nPor qué no las otras:\n- «El que tiene la MAC más alta»: Es justo al revés: en STP gana siempre el valor más bajo, tanto en la prioridad como en la MAC.\n- «El que tiene más enlaces activos»: El número de enlaces no cuenta en la elección. Solo se comparan los identificadores de puente, es decir, prioridad y MAC.",
       "source": "Juniper Networks, «Spanning-Tree Protocol Overview»",
       "reference": "Prioridad del puente",
       "tags": [
@@ -2278,7 +2278,7 @@
         "A ninguna: se descartan siempre"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Debe ser la misma en los dos extremos. Si no coincide, el tráfico de una VLAN acaba en otra.",
+      "explanation": "Las tramas sin etiqueta que llegan a un troncal se asignan a la VLAN nativa. Debe ser la misma en los dos extremos: si no coincide, el tráfico de una VLAN acaba en otra.\n\nPor qué no las otras:\n- «A la VLAN de gestión»: Es la VLAN que se usa para administrar los equipos de red. Puede coincidir con la nativa, pero son conceptos distintos y no recoge por sí misma las tramas sin etiqueta.\n- «A ninguna: se descartan siempre»: El «siempre» lo hace falso: con VLAN nativa se aceptan y se asignan a ella. Algunos equipos sí las descartan si no hay VLAN nativa o si se configura así.",
       "source": "Juniper Networks, «Bridging and VLANs»",
       "reference": "Modo troncal y VLAN nativa",
       "tags": [
@@ -2299,7 +2299,7 @@
         "Un dominio de nombres"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Las difusiones de una VLAN no llegan a las demás. En un conmutador, cada puerto ya es un dominio de colisión distinto.",
+      "explanation": "Las difusiones de una VLAN solo llegan a los puertos de esa VLAN. Por eso cada una es un dominio de difusión.\n\nPor qué no las otras:\n- «Un dominio de colisión»: En un switch, cada puerto ya es un dominio de colisión distinto, haya o no VLAN. Las VLAN no cambian eso.\n- «Un dominio de nombres»: Los dominios de nombres son del DNS, como ejemplo.es. No dependen de cómo se divida un switch.",
       "source": "Juniper Networks, «Bridging and VLANs»",
       "reference": "Introducción",
       "tags": [
@@ -2320,7 +2320,7 @@
         "1, 6 y 11"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Cada canal ocupa unos 20 MHz y sus centros están separados solo 5 MHz, así que los vecinos se interfieren.",
+      "explanation": "Cada canal ocupa unos 20 MHz y sus centros están separados solo 5 MHz, así que los vecinos se interfieren. Entre el 1, el 6 y el 11 hay 25 MHz de separación.\n\nPor qué no las otras:\n- «1, 4 y 8»: Entre el 1 y el 4 solo hay 15 MHz, menos de los 20 que ocupa cada canal, así que se solapan. El 4 y el 8 quedan muy justos.\n- «2, 5 y 10»: Entre el 2 y el 5 solo hay 15 MHz, así que se solapan. El 5 y el 10 sí están bien separados, pero el reparto completo no sirve.",
       "source": "Cisco Meraki, «Channel Planning Best Practices»",
       "reference": "2,4 GHz",
       "tags": [
@@ -2340,7 +2340,7 @@
         "Con la red interna y un filtro por MAC"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Desde la red de invitados no se debe llegar a los equipos ni a los servidores internos.",
+      "explanation": "Desde la red de invitados no se debe llegar a los equipos ni a los servidores internos. Una red separada les da Internet sin abrir la red municipal.\n\nPor qué no las otras:\n- «Con la red interna y una clave temporal»: La clave temporal limita cuánto tiempo entran, no a qué llegan. Mientras vale, el visitante está dentro de la red interna.\n- «Con la red interna y un filtro por MAC»: El filtro por MAC solo controla qué aparatos se conectan, y una MAC se puede falsificar. Los admitidos seguirían dentro de la red interna.",
       "source": "NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks",
       "reference": "Resumen ejecutivo y apartado 2.1",
       "tags": [
@@ -2361,7 +2361,7 @@
         "Para recibir de él las rutas de la red"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El equipo de red pregunta y RADIUS responde si acepta o rechaza el acceso. Así no hay que crear usuarios en cada aparato.",
+      "explanation": "El equipo de red pregunta y RADIUS responde si acepta o rechaza el acceso. Así no hay que crear usuarios en cada aparato.\n\nPor qué no las otras:\n- «Para enviarle una copia de su configuración»: Las copias de configuración se guardan por otros medios, como TFTP, SCP o una herramienta de gestión. RADIUS se ocupa de autenticar, autorizar y registrar accesos.\n- «Para recibir de él las rutas de la red»: Las rutas se aprenden con protocolos de encaminamiento, como OSPF, o se escriben a mano. RADIUS no las reparte entre los equipos de red.",
       "source": "RFC 2865, RADIUS (IETF)",
       "reference": "Apartados 1 y 2",
       "tags": [
@@ -2381,7 +2381,7 @@
         "Por la marca DSCP de su cabecera IP"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Los paquetes se marcan al entrar en la red, y cada router aplica el trato que toca a esa marca. Es habitual dar prioridad a la voz.",
+      "explanation": "Los paquetes se marcan con un valor DSCP al entrar en la red, y cada router aplica el trato que toca a esa marca. Es habitual dar prioridad a la voz.\n\nPor qué no las otras:\n- «Por su tamaño en bytes»: El tamaño no indica la importancia del paquete. Los de voz suelen ser pequeños, pero DiffServ les da prioridad por su marca, no por sus bytes.\n- «Por el orden en que llegan a la cola»: Atender por orden de llegada es una cola FIFO, que trata a todos igual. Es justo lo que DiffServ quiere evitar.",
       "source": "RFC 2475, Architecture for Differentiated Services (IETF)",
       "reference": "Resumen y apartado 2",
       "tags": [
@@ -2401,7 +2401,7 @@
         "El 7"
       ],
       "correctOptionIndex": 0,
-      "explanation": "La escala va al revés de lo que parece: 0 es emergencia, 3 error, 4 aviso y 7 depuración.",
+      "explanation": "La escala va al revés de lo que parece: cuanto menor es el número, más grave. El 0 es emergencia, el sistema no se puede usar.\n\nPor qué no las otras:\n- «El 5»: El 5 es «notice»: algo normal pero digno de atención. Es menos grave que un error (3) o un aviso (4).\n- «El 7»: El 7 es depuración, el nivel menos grave. Son mensajes de detalle para quien busca un fallo.",
       "source": "RFC 5424, The Syslog Protocol (IETF)",
       "reference": "Apartado 6.2.1, tabla 2",
       "tags": [
@@ -2421,7 +2421,7 @@
         "El externo"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El interno añade la comunicación con el anfitrión. El externo usa una tarjeta física y da salida a la red.",
+      "explanation": "El conmutador privado solo conecta entre sí las máquinas virtuales de ese anfitrión. No da comunicación con el propio servidor ni con la red física.\n\nPor qué no las otras:\n- «El interno»: El conmutador interno comunica las máquinas virtuales entre sí y también con el servidor anfitrión. Falla porque se pide que el anfitrión quede fuera.\n- «El externo»: El conmutador externo se une a una tarjeta de red física y da a las máquinas virtuales acceso a la red real. Es el más abierto, no el más aislado.",
       "source": "Microsoft Learn, «Planeación de redes de Hyper-V»",
       "reference": "Tipos de conmutador virtual",
       "tags": [
@@ -2441,7 +2441,7 @@
         "Ocupa espacio según se escriben datos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Ahorra espacio, pero hay que vigilar el almacenamiento del anfitrión para que no se llene. El que guarda cambios es el de diferenciación.",
+      "explanation": "El archivo de un disco dinámico empieza pequeño y crece según se escriben datos, hasta el tamaño máximo fijado. Ahorra espacio, pero hay que vigilar el almacenamiento del anfitrión para que no se llene.\n\nPor qué no las otras:\n- «Ocupa desde el principio todo su tamaño»: Eso describe el disco de tamaño fijo, que reserva todo el espacio al crearse.\n- «Guarda solo los cambios sobre otro disco»: Eso describe el disco de diferenciación: depende de un disco principal y solo guarda lo que cambia respecto a él.",
       "source": "Microsoft Learn, «Hyper-V storage I/O performance»",
       "reference": "Virtual files",
       "tags": [
@@ -2461,7 +2461,7 @@
         "Se restaura la última copia de seguridad"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los nodos se vigilan con señales de latido. Puede haber un corte breve mientras los servicios arrancan en el otro nodo.",
+      "explanation": "Los nodos se vigilan con señales de latido. Si uno deja de responder, otro asume sus servicios. Puede haber un corte breve mientras arrancan en el nuevo nodo.\n\nPor qué no las otras:\n- «Los servicios esperan a que se repare»: Es lo que pasaría con un servidor único, sin clúster. El clúster existe para no depender de la reparación del nodo averiado.\n- «Se restaura la última copia de seguridad»: Restaurar una copia es una tarea de recuperación ante pérdida de datos, no de conmutación. Aquí el otro nodo usa los datos actuales del almacenamiento compartido.",
       "source": "Microsoft Learn, «Clústeres de conmutación por error»",
       "reference": "Introducción",
       "tags": [
@@ -2481,7 +2481,7 @@
         "Convertir un servidor físico en máquina virtual"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Los usuarios no notan el cambio. Sirve para vaciar un anfitrión antes de su mantenimiento.",
+      "explanation": "La migración en vivo traslada una máquina virtual en marcha de un anfitrión a otro sin interrupción apreciable para los usuarios. Sirve, por ejemplo, para vaciar un anfitrión antes de su mantenimiento.\n\nPor qué no las otras:\n- «Copiar una máquina apagada a otro anfitrión»: Una máquina apagada se puede llevar a otro anfitrión exportándola e importándola, pero el servicio está parado. Lo propio de «en vivo» es que siga encendida.\n- «Convertir un servidor físico en máquina virtual»: Eso es una conversión de físico a virtual (P2V), que se hace con herramientas como Disk2vhd. La migración en vivo parte de una máquina que ya es virtual.",
       "source": "Microsoft Learn, «Información general sobre la migración en vivo»",
       "reference": "Introducción",
       "tags": [
@@ -2502,7 +2502,7 @@
         "La puerta de enlace"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Cifra la conexión y evita publicar el puerto 3389. El agente de conexión reparte las sesiones entre los servidores.",
+      "explanation": "La puerta de enlace de Escritorio remoto (RD Gateway) recibe las conexiones de Internet por HTTPS, puerto 443, y las pasa a los equipos internos. Así se cifra la conexión y no hay que publicar el puerto 3389.\n\nPor qué no las otras:\n- «El agente de conexión»: El agente de conexión (RD Connection Broker) reparte las sesiones entre los servidores y reconecta a cada usuario con la suya. Trabaja dentro de la red, no es la entrada desde Internet.\n- «El host de sesión»: El host de sesión (RD Session Host) es el servidor donde se ejecutan los escritorios y aplicaciones. Recibe RDP, por defecto en el 3389, que no conviene exponer a Internet.",
       "source": "Microsoft Learn, «Roles de Servicios de Escritorio remoto»",
       "reference": "Puerta de enlace de Escritorio remoto",
       "tags": [
@@ -2522,7 +2522,7 @@
         "En el disco local de cada escritorio"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El disco se monta al entrar y Windows lo ve como un perfil local. Así se evitan las esperas de los perfiles móviles, que se copian enteros.",
+      "explanation": "FSLogix guarda el perfil en un disco virtual (VHD o VHDX) situado en la red. Se monta al iniciar sesión y Windows lo ve como un perfil local, sin tener que copiarlo.\n\nPor qué no las otras:\n- «En una copia que se descarga al iniciar sesión»: Así funcionan los perfiles móviles de Windows: se copian al entrar y al salir, con esperas si son grandes. FSLogix monta el disco en lugar de descargarlo.\n- «En el disco local de cada escritorio»: Así funciona un perfil local normal: se queda en ese equipo y no sigue al usuario. En un escritorio no persistente, además, se perdería al cerrar la sesión.",
       "source": "Microsoft Learn, «Tipos de contenedores de FSLogix»",
       "reference": "Introducción",
       "tags": [
@@ -2542,7 +2542,7 @@
         "Un disco de arranque"
       ],
       "correctOptionIndex": 1,
-      "explanation": "En ella guardan las sesiones. Si cae un agente, otro puede devolver a cada usuario a la suya.",
+      "explanation": "Los agentes guardan en una base de datos SQL común la configuración y las sesiones de los usuarios. Si cae un agente, otro puede devolver a cada usuario a la suya.\n\nPor qué no las otras:\n- «Una dirección MAC»: La MAC identifica una tarjeta en la red local y debe ser única en ella. Compartirla no permitiría a los agentes conocer las sesiones abiertas.\n- «Un disco de arranque»: Cada agente es un servidor con su propio sistema y su propio arranque. Lo que necesitan en común son los datos de las sesiones, no el sistema operativo.",
       "source": "Microsoft Learn, «Configuración del Agente de conexión a Escritorio remoto para alta disponibilidad»",
       "reference": "Requisitos previos",
       "tags": [
@@ -2562,7 +2562,7 @@
         "En que el rol creado puede iniciar sesión"
       ],
       "correctOptionIndex": 2,
-      "explanation": "CREATE USER aplica LOGIN por defecto y CREATE ROLE, NOLOGIN. Los roles sin LOGIN se usan como grupos de permisos.",
+      "explanation": "Las dos órdenes crean un rol, pero CREATE USER aplica LOGIN por defecto y CREATE ROLE, NOLOGIN. Los roles sin LOGIN se usan como grupos de permisos.\n\nPor qué no las otras:\n- «En que el rol creado es superusuario»: Ser superusuario depende del atributo SUPERUSER, que hay que pedir expresamente. Con las dos órdenes, el valor por defecto es NOSUPERUSER.\n- «En que el rol creado no admite permisos»: Cualquier rol admite permisos con GRANT, se cree con una orden o con la otra. De hecho, los roles sin inicio de sesión se usan para agruparlos.",
       "source": "PostgreSQL, documentación de CREATE ROLE",
       "reference": "Parámetros LOGIN y NOLOGIN",
       "tags": [
@@ -2582,7 +2582,7 @@
         "Una copia continua de cada cambio"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Es un volcado con las órdenes para recrear la base tal como estaba al empezar. No bloquea a quienes la están usando.",
+      "explanation": "Es un volcado con lo necesario para recrear la base tal como estaba al empezar. No bloquea a quienes la están usando, ni en lectura ni en escritura.\n\nPor qué no las otras:\n- «Una copia de los archivos de datos del servidor»: Copiar los archivos de datos es una copia física, de todo el servidor. La hace pg_basebackup, no pg_dump.\n- «Una copia continua de cada cambio»: Guardar cada cambio según ocurre es el archivado continuo del WAL. pg_dump es una foto de un momento: lo que cambie después no entra.",
       "source": "PostgreSQL, «SQL Dump»",
       "reference": "Introducción",
       "tags": [
@@ -2602,7 +2602,7 @@
         "Una réplica que copia cada cambio al momento"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Se restaura la copia base y se repiten los cambios hasta la hora elegida. El volcado deja la base como estaba anoche, y la réplica también ha borrado la tabla.",
+      "explanation": "Es la recuperación a un momento dado (PITR): se restaura la copia base y se repiten los cambios archivados del WAL hasta la hora elegida, justo antes del borrado.\n\nPor qué no las otras:\n- «El pg_dump de la noche anterior»: El volcado deja la base como estaba anoche: recupera la tabla, pero se pierde todo lo hecho desde entonces hasta las 10:59.\n- «Una réplica que copia cada cambio al momento»: La réplica también ha recibido el borrado y ya no tiene la tabla. Protege de la avería de un servidor, no de un error humano.",
       "source": "PostgreSQL, «Continuous Archiving and Point-in-Time Recovery»",
       "reference": "Introducción",
       "tags": [
@@ -2622,7 +2622,7 @@
         "El ransomware no puede llegar hasta ella"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Muchos programas de ransomware buscan las copias accesibles para borrarlas o cifrarlas antes de pedir el rescate.",
+      "explanation": "Muchos programas de ransomware buscan las copias accesibles para borrarlas o cifrarlas antes de pedir el rescate. A una copia desconectada no llegan.\n\nPor qué no las otras:\n- «Se restaura más deprisa que las demás»: Suele ser al revés: hay que ir a buscar el soporte y conectarlo antes de empezar. Se elige por seguridad, no por rapidez.\n- «Ocupa menos espacio que las demás»: El espacio depende de los datos, del tipo de copia y de la compresión. Estar conectada o no a la red no lo cambia.",
       "source": "CISA, «#StopRansomware Guide»",
       "reference": "Parte 1, preparación",
       "tags": [
@@ -2642,7 +2642,7 @@
         "Que solo un administrador puede borrarla"
       ],
       "correctOptionIndex": 0,
-      "explanation": "WORM significa escribir una vez y leer muchas. Ni siquiera un administrador puede eliminar los datos antes de que venza el plazo.",
+      "explanation": "WORM significa escribir una vez y leer muchas. Mientras dura el plazo, los datos se pueden leer, pero no modificar ni borrar. Con la política bloqueada, ni siquiera un administrador puede acortarlo.\n\nPor qué no las otras:\n- «Que la copia se actualiza con cada cambio»: Eso describe una sincronización o réplica continua. Es lo contrario de inmutable: si se cifra o se borra el original, el cambio también llegaría a la copia.\n- «Que solo un administrador puede borrarla»: La protección se aplica también a los administradores. Si alguno pudiera borrarla, bastaría con robarle la cuenta para destruir la copia.",
       "source": "Microsoft Learn, «Almacenamiento inmutable para blobs»",
       "reference": "Introducción",
       "tags": [
@@ -2663,7 +2663,7 @@
         "De los usuarios que tenga el sistema"
       ],
       "correctOptionIndex": 1,
-      "explanation": "También depende del impacto de no tener los datos disponibles. Probar la restauración es obligatorio a partir del nivel MEDIO.",
+      "explanation": "El refuerzo R1 de mp.info.6 dice que la frecuencia depende de la criticidad de los datos y del impacto que cause no tenerlos disponibles. Es exigible a partir del nivel MEDIO de disponibilidad.\n\nPor qué no las otras:\n- «De lo que ocupen las copias»: El tamaño influye en lo que se tarda en restaurar, pero el ENS no lo cita como criterio. Unos pocos datos pueden ser muy críticos.\n- «De los usuarios que tenga el sistema»: El ENS no menciona el número de usuarios. Un sistema con pocos usuarios puede manejar datos esenciales y exigir pruebas frecuentes.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.info.6, refuerzo R1",
       "tags": [
@@ -2683,7 +2683,7 @@
         "En la normativa interna de la organización"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El ENS obliga a hacer copias, pero deja a cada entidad decidir cada cuánto y durante cuánto tiempo.",
+      "explanation": "La medida mp.info.6.1 obliga a hacer copias, pero remite la periodicidad y los plazos de retención a la normativa interna de la organización sobre copias de seguridad.\n\nPor qué no las otras:\n- «En el propio real decreto»: El Real Decreto 311/2022 exige que haya copias, pero no da cifras: no dice cada cuántos días hacerlas ni cuánto guardarlas.\n- «En una guía técnica del fabricante»: La guía del fabricante explica cómo configurar su producto. No puede fijar las obligaciones de la entidad, y el ENS no remite a ella.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.info.6.1",
       "tags": [
@@ -2703,7 +2703,7 @@
         "Exigir que siempre haya un vigilante dentro"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Se registran las entradas y las salidas. Otra medida pide registrar también los equipos que entran o salen.",
+      "explanation": "La medida mp.if.2 pide identificar a las personas que acceden a los locales con equipamiento esencial y registrar sus entradas y salidas. Otra medida, mp.if.7, pide registrar también el equipamiento que entra o sale.\n\nPor qué no las otras:\n- «Grabar la sala en vídeo de forma continua»: La videovigilancia puede ser un complemento, pero mp.if.2 no la exige. Además, una grabación no identifica por sí sola a quien entra ni sustituye al registro de accesos.\n- «Exigir que siempre haya un vigilante dentro»: El ENS no obliga a tener un vigilante dentro de la sala. Lo que pide es controlar quién accede y dejar constancia de ello.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.if.2",
       "tags": [
@@ -2723,7 +2723,7 @@
         "Presión y ventilación"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Con calor los equipos fallan, y una humedad inadecuada causa condensación o descargas. Se vigilan con sensores que avisan al salirse del margen.",
+      "explanation": "La medida mp.if.3 pide asegurar las condiciones de temperatura y humedad. Con calor los equipos fallan, y una humedad inadecuada causa condensación o descargas. Se vigilan con sensores que avisan al salirse del margen.\n\nPor qué no las otras:\n- «Luz y ruido»: La luz y el ruido afectan a la comodidad de las personas, no al funcionamiento de los equipos. mp.if.3 no los menciona.\n- «Presión y ventilación»: mp.if.3 no habla de presión ni de ventilación. Ventilar es un medio para controlar la temperatura, no la condición que fija la norma.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.if.3.1",
       "tags": [
@@ -2744,7 +2744,7 @@
         "Ninguna"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Hasta 50 GB no hace falta asignarle licencia. Quienes lo abren sí necesitan la suya, y entran con su propia cuenta.",
+      "explanation": "Un buzón compartido puede ocupar hasta 50 GB sin asignarle licencia. Quienes lo abren sí necesitan un buzón con licencia, y entran con su propia cuenta.\n\nPor qué no las otras:\n- «Una de Exchange Online Plan 1»: El Plan 1 es una licencia real de Exchange Online, para buzones de usuario. Un buzón compartido de 20 GB no la necesita; sí la usaría, con un complemento de archivado, para tener archivo o retención por litigio.\n- «Una de Exchange Online Plan 2»: El Plan 2 hace falta para que el buzón compartido pase de 50 GB y llegue a 100 GB. Con 20 GB no se alcanza ese límite.",
       "source": "Microsoft Learn, «Acerca de los buzones compartidos»",
       "reference": "Límites de almacenamiento y licencias",
       "tags": [
@@ -2764,7 +2764,7 @@
         "Para pedir un certificado a una autoridad"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Responde sobre un certificado concreto, sin tener que descargar la lista completa de revocados (CRL).",
+      "explanation": "OCSP responde sobre el estado de un certificado concreto: válido, revocado o desconocido. Evita descargar la lista completa de revocados (CRL).\n\nPor qué no las otras:\n- «Para renovar un certificado antes de que caduque»: Renovar es obtener un certificado nuevo de la autoridad, a mano o con un protocolo como ACME. OCSP solo informa del estado del que ya existe.\n- «Para pedir un certificado a una autoridad»: Un certificado se pide con una solicitud de firma (CSR), que se envía a la autoridad. OCSP no emite nada, solo responde consultas de estado.",
       "source": "RFC 6960, OCSP (IETF)",
       "reference": "Resumen y apartado 1",
       "tags": [
@@ -2784,7 +2784,7 @@
         "El archivo .htaccess"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Ahí anota Apache los fallos de arranque y de funcionamiento. El de accesos solo recoge las peticiones que recibe.",
+      "explanation": "Ahí anota Apache los fallos de arranque y de funcionamiento. Si se sospecha de un error de sintaxis, «apachectl configtest» revisa la configuración y señala la línea.\n\nPor qué no las otras:\n- «El registro de accesos»: El registro de accesos anota las peticiones que atiende el servidor. Si Apache no arranca, no atiende ninguna y no habrá nada útil.\n- «El archivo .htaccess»: El .htaccess cambia la configuración de una carpeta y se lee en cada petición, no al arrancar. Un error en él suele dar un 500 en esa carpeta, pero no impide que Apache arranque.",
       "source": "Apache HTTP Server 2.4, «Log Files»",
       "reference": "Error Log",
       "tags": [
@@ -2805,7 +2805,7 @@
         "Cerrar con llave la sala de servidores"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La seguridad física protege los locales y los equipos. Las otras dos medidas son lógicas.",
+      "explanation": "La seguridad física protege los locales y los equipos. Una puerta cerrada con llave impide llegar hasta los servidores.\n\nPor qué no las otras:\n- «Pedir contraseña para entrar en un servidor»: Es una medida lógica: la contraseña la comprueba un programa y controla el acceso al sistema, no a la sala.\n- «Cerrar los puertos que no se usan»: Es una medida lógica: se refiere a los puertos de red, que se cierran en el cortafuegos o parando servicios. No protege el local ni el equipo como objeto.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Artículo 9.2 y anexo II, medida mp.if.1",
       "tags": [
@@ -2825,7 +2825,7 @@
         "Guardar un portátil en un armario cerrado"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Las medidas lógicas protegen los datos con programas y configuración. El cable y el armario protegen el aparato.",
+      "explanation": "Las medidas lógicas protegen los datos con programas y configuración. Con el disco cifrado, quien robe el portátil no podrá leer su contenido sin la clave.\n\nPor qué no las otras:\n- «Atar un portátil con un cable de seguridad»: Es una medida física: el cable dificulta que se lleven el aparato, pero no protege los datos si lo consiguen.\n- «Guardar un portátil en un armario cerrado»: Es una medida física: el armario impide llegar al aparato. No actúa sobre los datos ni sobre el acceso al sistema.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Artículo 9.2 y anexo II, medida mp.eq.3",
       "tags": [
@@ -2845,7 +2845,7 @@
         "La confidencialidad"
       ],
       "correctOptionIndex": 1,
-      "explanation": "La integridad consiste en que la información no se altere de manera no autorizada.",
+      "explanation": "La integridad consiste en que la información no se altere de manera no autorizada. Aquí alguien sin permiso ha cambiado el dato.\n\nPor qué no las otras:\n- «La disponibilidad»: La disponibilidad falla cuando no se puede acceder a la información o al servicio. Aquí la aplicación funciona, pero el importe ya no es el verdadero.\n- «La confidencialidad»: La confidencialidad falla cuando la información llega a quien no debe conocerla. Lo que describe el caso es que se modifica un dato, no que se divulga.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo IV, glosario",
       "tags": [
@@ -2865,7 +2865,7 @@
         "La disponibilidad"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La disponibilidad consiste en que quien está autorizado pueda acceder cuando lo necesita.",
+      "explanation": "La disponibilidad consiste en que quien está autorizado pueda acceder cuando lo necesita. Durante esa mañana nadie pudo usar la sede.\n\nPor qué no las otras:\n- «La integridad»: La integridad falla cuando los datos se alteran sin autorización. Aquí la sede no responde, pero no se dice que se haya cambiado nada.\n- «La autenticidad»: La autenticidad garantiza que alguien es quien dice ser o de dónde proceden los datos. Fallaría con una sede falsa o una identidad suplantada, no con una caída.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo IV, glosario",
       "tags": [
@@ -2885,7 +2885,7 @@
         "La disponibilidad"
       ],
       "correctOptionIndex": 0,
-      "explanation": "La confidencialidad consiste en no revelar la información a quien no está autorizado.",
+      "explanation": "La confidencialidad consiste en no revelar la información a quien no está autorizado. Falla aunque el envío haya sido un error y no un ataque.\n\nPor qué no las otras:\n- «La trazabilidad»: La trazabilidad permite saber quién hizo cada cosa. Fallaría si no se pudiera averiguar quién envió el listado, y eso no se plantea.\n- «La disponibilidad»: La disponibilidad falla cuando no se puede acceder a la información. Aquí el listado sigue accesible; el problema es que lo ha recibido quien no debía.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo IV, glosario",
       "tags": [
@@ -2905,7 +2905,7 @@
         "Repetir la negociación cuando el cliente cambia de red"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Cada sesión usa claves temporales que no se pueden deducir de la clave del certificado. TLS 1.3 eliminó el intercambio con RSA estático, que no lo ofrecía.",
+      "explanation": "Cada sesión usa claves temporales que no se pueden deducir de la clave del certificado. TLS 1.3 eliminó el intercambio con RSA estático, que no ofrecía esta protección.\n\nPor qué no las otras:\n- «Conectarse a un servidor cuyo certificado ya ha caducado»: La caducidad la comprueba el cliente al validar el certificado, y muestra un aviso. No depende de cómo se generan las claves de sesión.\n- «Repetir la negociación cuando el cliente cambia de red»: El secreto hacia delante no trata de cambios de red ni ahorra negociaciones. Mantener la conexión al cambiar de red es propio de QUIC, con su migración de conexión.",
       "source": "RFC 8446, TLS 1.3 (IETF)",
       "reference": "Apartado 1.2",
       "tags": [
@@ -2925,7 +2925,7 @@
         "Con una VPN y doble factor"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Un escritorio remoto expuesto es una de las vías de entrada más usadas por el ransomware. Cambiar el puerto solo lo esconde.",
+      "explanation": "Un escritorio remoto expuesto es una de las vías de entrada más usadas por el ransomware. Con la VPN el servicio no queda a la vista de Internet, y el doble factor evita que baste con robar una contraseña.\n\nPor qué no las otras:\n- «Con el puerto 3389 abierto a Internet»: El 3389 es el puerto por defecto de RDP. Abierto a Internet, cualquiera puede localizarlo y probar contraseñas o aprovechar vulnerabilidades del servicio.\n- «Con otro puerto en lugar del 3389»: Cambiar el puerto solo lo esconde: un escaneo de puertos lo encuentra igual. El servicio sigue expuesto a los mismos ataques.",
       "source": "CISA, «#StopRansomware Guide»",
       "reference": "Parte 1, vulnerabilidades expuestas a Internet",
       "tags": [
@@ -2945,7 +2945,7 @@
         "Cerrar los documentos sin guardar"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Se exige desde el nivel MEDIO de autenticidad. En el ALTO, pasado más tiempo, también se cierran las sesiones.",
+      "explanation": "El puesto se bloquea tras un tiempo prudencial y pide una nueva autenticación para seguir. Se exige desde el nivel MEDIO de autenticidad. En el ALTO, pasado más tiempo, también se cierran las sesiones.\n\nPor qué no las otras:\n- «Apagarse para ahorrar energía»: La medida protege frente a quien use un puesto desatendido, no busca ahorrar energía. Basta con bloquear: el usuario se autentica y sigue donde estaba.\n- «Cerrar los documentos sin guardar»: El ENS no pide cerrar documentos ni perder trabajo. El bloqueo conserva la actividad en curso para reanudarla tras autenticarse.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.eq.2",
       "tags": [
@@ -2965,7 +2965,7 @@
         "Esperar a que salga la versión siguiente"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Se comprueba que funciona y que no empeora la seguridad. En la categoría ALTA se prevé además cómo deshacer el cambio.",
+      "explanation": "Se comprueba, en un entorno de prueba similar al de producción, que funciona y que no empeora las funciones necesarias. En la categoría ALTA se prevé además cómo deshacer el cambio.\n\nPor qué no las otras:\n- «Instalarla antes en un puesto cualquiera»: Un puesto cualquiera está en uso y no reproduce la configuración de producción. Un fallo afectaría a su usuario y la prueba no sería fiable.\n- «Esperar a que salga la versión siguiente»: Retrasar un parche deja abierta la vulnerabilidad que corrige. El ENS pide analizar, priorizar y probar las actualizaciones, no saltárselas.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida op.exp.4, refuerzo R1",
       "tags": [
@@ -2985,7 +2985,7 @@
         "En tener a la vista solo lo necesario"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Evita que otras personas lean papeles o se lleven soportes. A partir de la categoría MEDIA, el material se guarda bajo llave.",
+      "explanation": "Sobre la mesa solo debe estar el material necesario en cada momento, para que otras personas no lean papeles ni se lleven soportes. Desde la categoría MEDIA, una vez usado, se guarda en un lugar cerrado siempre que sea factible.\n\nPor qué no las otras:\n- «En tener abierto un solo programa»: La medida trata del material que hay en el puesto, como papeles o memorias USB. El ENS no limita aquí cuántos programas se tienen abiertos.\n- «En tener el escritorio de Windows sin iconos»: El puesto despejado es la mesa física, no el escritorio de la pantalla. Quitar iconos no evita que alguien vea o se lleve un documento.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.eq.1",
       "tags": [
@@ -3005,7 +3005,7 @@
         "Mitigarlo"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Compartir, o transferir, es repartir las consecuencias con un tercero. Mitigar es reducir la probabilidad o el impacto con salvaguardas.",
+      "explanation": "Compartir, o transferir, es repartir las consecuencias con un tercero. MAGERIT pone el seguro como ejemplo: a cambio de una prima, el asegurador corre con las consecuencias.\n\nPor qué no las otras:\n- «Eliminarlo»: Eliminar el riesgo es suprimir su origen, por ejemplo prescindiendo del activo o del servicio expuesto. Con un seguro el ciberataque sigue siendo posible.\n- «Mitigarlo»: Mitigar es reducir la probabilidad o la degradación con más o mejores salvaguardas, como copias o doble factor. El seguro no mejora la protección: reparte el coste.",
       "source": "MAGERIT versión 3, Libro I: Método",
       "reference": "Apartado 4.1.9",
       "tags": [
@@ -3025,7 +3025,7 @@
         "Revisión de las lecciones aprendidas"
       ],
       "correctOptionIndex": 1,
-      "explanation": "El ciclo es preparación; detección y análisis; contención, erradicación y recuperación; y actividad posterior.",
+      "explanation": "El ciclo es preparación; detección y análisis; contención, erradicación y recuperación; y actividad posterior. Una vez confirmado el incidente, toca frenarlo, quitar la causa y volver a la normalidad. En 2025 el NIST sustituyó la Rev. 2 por la Rev. 3, que ya no usa este ciclo de cuatro fases.\n\nPor qué no las otras:\n- «Preparación del equipo de respuesta»: La preparación es la fase inicial, antes de que ocurra nada: formar al equipo, disponer de herramientas y prevenir. Precede a la detección.\n- «Revisión de las lecciones aprendidas»: Las lecciones aprendidas pertenecen a la actividad posterior al incidente, que es la última fase. Se revisan cuando ya se ha recuperado el servicio.",
       "source": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
       "reference": "Apartado 3, figura 3-1",
       "tags": [
@@ -3045,7 +3045,7 @@
         "Compara la actividad con ataques conocidos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Acierta con lo conocido, pero se le escapan los ataques nuevos. El que compara con lo habitual es el basado en anomalías.",
+      "explanation": "Busca coincidencias con patrones de ataques catalogados, las firmas. Acierta con lo conocido, pero se le escapan los ataques nuevos.\n\nPor qué no las otras:\n- «Compara la actividad con la habitual»: Eso es la detección basada en anomalías: aprende cómo es la actividad normal y avisa de las desviaciones. Puede descubrir ataques nuevos, pero da más falsas alarmas.\n- «Compara la actividad con la de otras redes»: Una firma describe un ataque concreto, no el tráfico de otra organización. El NIST distingue la detección por firmas, por anomalías y por análisis del estado de los protocolos, y ninguna se basa en comparar redes.",
       "source": "NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems",
       "reference": "Apartado 2.3",
       "tags": [
@@ -3065,7 +3065,7 @@
         "Comprobar que los servicios funcionan con normalidad"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Primero se quita la causa y después se devuelven los sistemas a su funcionamiento normal.",
+      "explanation": "Erradicar es quitar la causa: borrar el malware, inhabilitar las cuentas comprometidas y corregir las vulnerabilidades aprovechadas. Después se devuelven los sistemas a su funcionamiento normal.\n\nPor qué no las otras:\n- «Restaurar los datos desde una copia limpia»: Restaurar desde copias limpias es recuperación: devuelve los datos una vez eliminada la causa. Si se hace antes, el atacante puede volver a dañarlos.\n- «Comprobar que los servicios funcionan con normalidad»: Confirmar que todo funciona con normalidad es parte de la recuperación. Comprueba el resultado, no elimina nada del atacante.",
       "source": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
       "reference": "Apartado 3.3.4",
       "tags": [
@@ -3085,7 +3085,7 @@
         "A la Diputación Provincial"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Lo atiende su equipo CCN-CERT. El INCIBE-CERT atiende a empresas y ciudadanía. Si hay datos personales afectados, se avisa aparte a la autoridad de protección de datos.",
+      "explanation": "Las entidades del sector público notifican al CCN los incidentes con impacto significativo, y los atiende su equipo, el CCN-CERT. Si hay datos personales afectados, se avisa aparte a la autoridad de protección de datos.\n\nPor qué no las otras:\n- «Al Instituto Nacional de Ciberseguridad»: El INCIBE-CERT es la referencia para la ciudadanía y las entidades privadas. Según el ENS, a él notifican las empresas que prestan servicios al sector público, no el propio ayuntamiento.\n- «A la Diputación Provincial»: La Diputación puede dar apoyo técnico a los municipios, pero el ENS no la señala como destinataria de estas notificaciones.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Artículo 33",
       "tags": [
@@ -3105,7 +3105,7 @@
         "72 horas"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Cuenta desde que se tiene constancia de la brecha. No hace falta si es improbable que suponga un riesgo para las personas.",
+      "explanation": "El RGPD pide notificarla sin dilación indebida y, a ser posible, en 72 horas desde que se tiene constancia. No hace falta si es improbable que suponga un riesgo para las personas.\n\nPor qué no las otras:\n- «24 horas»: El RGPD no fija 24 horas para las brechas. Ese plazo aparece en la Directiva NIS2, para la alerta temprana de incidentes significativos de ciberseguridad.\n- «10 días hábiles»: El RGPD cuenta en horas, no en días hábiles. Diez días es, por ejemplo, el plazo general para subsanar una solicitud según el artículo 68 de la Ley 39/2015.",
       "source": "Reglamento (UE) 2016/679, General de Protección de Datos",
       "reference": "Artículo 33.1",
       "tags": [
@@ -3125,7 +3125,7 @@
         "El usuario, su puesto y su horario"
       ],
       "correctOptionIndex": 0,
-      "explanation": "También la información afectada y el tipo de evento. Las contraseñas no deben aparecer nunca en un registro.",
+      "explanation": "Cada anotación identifica al usuario, la fecha y hora, la información afectada, el tipo de evento y su resultado, con éxito o fallo. Así se puede reconstruir quién hizo qué.\n\nPor qué no las otras:\n- «El usuario, su contraseña y el equipo»: Las contraseñas no deben aparecer nunca en un registro: quien lo leyera podría suplantar al usuario. El ENS pide el identificador del usuario, no su clave.\n- «El usuario, su puesto y su horario»: El puesto y el horario son datos de personal que no describen lo ocurrido. Faltarían la fecha y el resultado del evento, que el ENS sí exige.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida op.exp.8.1",
       "tags": [
@@ -3145,7 +3145,7 @@
         "Para cifrar el envío al servidor central"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Si cada equipo marca una hora distinta, no se puede reconstruir en qué orden ocurrió un ataque.",
+      "explanation": "Si cada equipo marca una hora distinta, no se puede reconstruir en qué orden ocurrió un ataque. Con la misma hora, normalmente por NTP, se pueden relacionar eventos de varios equipos.\n\nPor qué no las otras:\n- «Para que los registros ocupen menos»: El tamaño depende de cuántos eventos se guardan y con qué detalle, y se reduce con compresión o rotación. Ajustar la hora no lo cambia.\n- «Para cifrar el envío al servidor central»: El envío se cifra con TLS, por ejemplo con syslog sobre TLS. Sincronizar la hora no cifra nada.",
       "source": "NIST SP 800-92, Guide to Computer Security Log Management",
       "reference": "Resumen ejecutivo y apartado 2.3",
       "tags": [
@@ -3166,7 +3166,7 @@
         "En la documentación de seguridad del sistema"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El ENS no fija un plazo: cada entidad lo decide, junto con los eventos que se auditan. El refuerzo se aplica desde el nivel MEDIO.",
+      "explanation": "El ENS no fija un plazo: cada entidad lo indica en la documentación de seguridad, junto con los eventos que se auditan. El refuerzo se aplica desde el nivel MEDIO.\n\nPor qué no las otras:\n- «En el contrato con el proveedor de red»: Ese contrato regula la conexión con el operador. La retención de los registros del sistema la decide la propia entidad y consta en su documentación.\n- «En el propio real decreto, con un plazo único»: El real decreto obliga a definir el tiempo de retención, pero no da una cifra. No existe un plazo único para todos los sistemas.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida op.exp.8, refuerzo R3",
       "tags": [
@@ -3186,7 +3186,7 @@
         "Comprimir los archivos más antiguos"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Por ejemplo, escribir todas las fechas igual. Sin eso es difícil comparar registros de fabricantes distintos.",
+      "explanation": "Cada campo se convierte a una representación común, por ejemplo escribiendo todas las fechas igual. Sin eso es difícil comparar registros de fabricantes distintos.\n\nPor qué no las otras:\n- «Borrar las anotaciones repetidas»: Quitar entradas innecesarias es la reducción de registros, y juntar las repetidas en una sola con su recuento es la agregación. Normalizar no elimina anotaciones: cambia su formato.\n- «Comprimir los archivos más antiguos»: Comprimir ahorra espacio sin alterar el contenido, y suele hacerse al rotar o archivar. Los campos siguen con el mismo formato de origen.",
       "source": "NIST SP 800-92, Guide to Computer Security Log Management",
       "reference": "Apartado 3.2",
       "tags": [
@@ -3207,7 +3207,7 @@
         "Usuarios, equipos y licencias instaladas"
       ],
       "correctOptionIndex": 1,
-      "explanation": "También prevé los medios alternativos y la formación de las personas afectadas. Se exige cuando la disponibilidad es de nivel ALTO.",
+      "explanation": "La medida op.cont.2 pide identificar funciones, responsabilidades y actividades a realizar si se interrumpe el servicio. También prevé los medios alternativos y la formación de las personas afectadas. Se exige cuando la disponibilidad es de nivel ALTO.\n\nPor qué no las otras:\n- «Proveedores, precios y plazos de entrega»: El plan sí exige acuerdos o contratos con los proveedores de los medios alternativos, pero no una relación de precios y plazos de entrega. Eso es propio de la contratación.\n- «Usuarios, equipos y licencias instaladas»: Eso corresponde al inventario de activos y al control de licencias. Dice qué hay instalado, no quién actúa ni qué se hace cuando cae el servicio.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida op.cont.2",
       "tags": [
@@ -3227,7 +3227,7 @@
         "El caliente (hot site)"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El caliente ya tiene los equipos y el personal. El frío solo ofrece el local, con electricidad y comunicaciones. Cuanto más rápido, más caro.",
+      "explanation": "El centro caliente ya tiene los equipos, la infraestructura y el personal necesarios, así que puede asumir el servicio enseguida. A cambio, cuesta más que el templado y el frío.\n\nPor qué no las otras:\n- «El templado (warm site)»: Está equipado solo en parte: tiene equipos y comunicaciones, pero hay que cargar el software y los datos antes de arrancar. Tarda más que el caliente y menos que el frío.\n- «El frío (cold site)»: Ofrece el local con infraestructura básica, como electricidad y climatización, pero sin equipos. Hay que conseguirlos, instalarlos y probarlos, por lo que es el más barato y el más lento.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide",
       "reference": "Apartado 3.4.3",
       "tags": [
@@ -3247,7 +3247,7 @@
         "En cortar la corriente para medir la reacción"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Repasa funciones y decisiones sin tocar los sistemas. En un ejercicio funcional, el personal sí ejecuta sus tareas.",
+      "explanation": "Un moderador plantea un supuesto y los participantes comentan sus funciones, la coordinación y las decisiones que tomarían. Todo se hace hablando, sin mover equipos ni tocar los sistemas.\n\nPor qué no las otras:\n- «En trasladar los sistemas al centro alternativo»: Eso es una prueba práctica de recuperación, con equipos y personal en acción. El ejercicio de mesa no despliega ningún recurso.\n- «En cortar la corriente para medir la reacción»: Eso es una prueba real sobre la instalación, con riesgo para el servicio. En el ejercicio de mesa la avería solo se plantea como supuesto.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide",
       "reference": "Apartado 3.5.3",
       "tags": [
@@ -3267,7 +3267,7 @@
         "Un fallo que el fabricante ha corregido en otra versión"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Se anota en una base de errores conocidos. Si el fallo se repite, se aplica la solución temporal sin volver a investigar.",
+      "explanation": "Es un problema ya analizado, con la causa y la solución temporal anotadas en la base de errores conocidos. Si el fallo se repite, se aplica esa solución sin volver a investigar.\n\nPor qué no las otras:\n- «Una incidencia que varios usuarios han comunicado a la vez»: Que muchos usuarios avisen de lo mismo indica el alcance de la incidencia. No significa que se conozca su causa.\n- «Un fallo que el fabricante ha corregido en otra versión»: Si ya hay una versión que lo corrige, existe una solución definitiva. El error conocido es el que sigue sin resolver y se maneja con una solución temporal.",
       "source": "Atlassian, «Gestión de problemas»",
       "reference": "Proceso de gestión de problemas",
       "tags": [
@@ -3287,7 +3287,7 @@
         "Para resolver antes los casos iguales"
       ],
       "correctOptionIndex": 2,
-      "explanation": "La pueden consultar los técnicos y también los usuarios, que a veces lo resuelven sin abrir otra incidencia.",
+      "explanation": "Si el fallo se repite, quien lo atiende encuentra la solución ya escrita y no investiga de cero. También pueden consultarla los usuarios, que a veces lo resuelven sin abrir otra incidencia.\n\nPor qué no las otras:\n- «Para poder cerrar la incidencia»: La incidencia se cierra cuando el servicio está restablecido y el usuario lo confirma. Documentar es una buena práctica, pero su fin no es permitir el cierre.\n- «Para cumplir el plazo de resolución»: El plazo lo fija el acuerdo de nivel de servicio (SLA) y se cumple al resolver. Escribir la solución de esta incidencia no la acelera: ayuda en las siguientes.",
       "source": "Atlassian, «¿Qué es una base de conocimientos?»",
       "reference": "Definición y ventajas",
       "tags": [
@@ -3307,7 +3307,7 @@
         "Como un problema"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Pide algo nuevo; no se ha interrumpido nada. Las peticiones suelen ser de poco riesgo y seguir pasos ya definidos.",
+      "explanation": "Pide algo nuevo y no se ha interrumpido ningún servicio. Las peticiones suelen ser de poco riesgo y seguir pasos ya definidos.\n\nPor qué no las otras:\n- «Como una incidencia»: Una incidencia es una interrupción no planificada de un servicio o una pérdida de su calidad. Aquí nada ha dejado de funcionar.\n- «Como un problema»: Un problema es la causa, o posible causa, de una o más incidencias. En este caso no hay ningún fallo cuya causa investigar.",
       "source": "Atlassian, «Gestión de solicitudes de servicio»",
       "reference": "Solicitudes frente a incidentes",
       "tags": [
@@ -3327,7 +3327,7 @@
         "Se hace de inmediato para resolver una caída"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Es un cambio habitual, con un procedimiento conocido, como sustituir un equipo por otro idéntico. El que resuelve una caída es urgente.",
+      "explanation": "Es un cambio habitual, con un procedimiento conocido, como sustituir un equipo por otro idéntico. Como ya está aprobado, no hay que pedir autorización cada vez.\n\nPor qué no las otras:\n- «Tiene mucho riesgo y lo aprueba un comité»: Eso describe un cambio normal de alto riesgo, que se evalúa y se aprueba caso por caso. El estándar se libra de ese trámite porque su riesgo es bajo y conocido.\n- «Se hace de inmediato para resolver una caída»: Eso es un cambio urgente o de emergencia. Se tramita por una vía rápida porque hay que actuar ya, no porque sea rutinario.",
       "source": "Atlassian, «Gestión de cambios»",
       "reference": "Tipos de cambios",
       "tags": [
@@ -3347,7 +3347,7 @@
         "Los servicios que ofrece y cómo pedirlos"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Los equipos figuran en el inventario, y los fallos conocidos, en la base de conocimientos.",
+      "explanation": "El catálogo es la carta de servicios que ve el usuario: qué ofrece informática, a quién y cómo se solicita.\n\nPor qué no las otras:\n- «Los equipos que tiene y dónde están»: Eso es el inventario de activos: recoge equipos, ubicación y responsable. No dice qué servicios puede pedir un usuario.\n- «Los fallos conocidos y cómo resolverlos»: Eso está en la base de errores conocidos o en la base de conocimientos. Sirve para resolver fallos, no para presentar la oferta de servicios.",
       "source": "Atlassian, «Catálogo de servicios de TI»",
       "reference": "Definición",
       "tags": [
@@ -3367,7 +3367,7 @@
         "Los permisos de cada usuario del servicio"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Son compromisos medibles, como un tiempo máximo de respuesta. También dice qué pasa si no se cumplen.",
+      "explanation": "El SLA recoge compromisos medibles entre quien presta el servicio y quien lo recibe, como un tiempo máximo de respuesta. También suele decir qué pasa si no se cumplen.\n\nPor qué no las otras:\n- «Los pasos para resolver cada incidencia»: Los pasos están en los procedimientos o en la base de conocimientos. El SLA dice en cuánto tiempo hay que resolver, no cómo.\n- «Los permisos de cada usuario del servicio»: Los permisos se definen en la gestión de accesos, por ejemplo con grupos y roles. El SLA trata de la calidad del servicio, no de quién puede entrar.",
       "source": "Atlassian, «¿Qué es un SLA?»",
       "reference": "Definición y componentes",
       "tags": [
@@ -3387,7 +3387,7 @@
         "Desde el pago de la factura"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Por eso conviene revisar los equipos antes de dar la conformidad y anotar esa fecha en el inventario.",
+      "explanation": "El plazo de garantía empieza en la fecha de recepción o conformidad. Por eso conviene revisar los equipos antes de dar la conformidad y anotar esa fecha en el inventario.\n\nPor qué no las otras:\n- «Desde la firma del contrato»: Con la firma, el contrato se formaliza, pero los equipos pueden llegar semanas después. Si contara desde ahí, se perdería garantía sin haberlos recibido.\n- «Desde el pago de la factura»: El pago va por su cuenta: la Administración tiene, en general, 30 días para pagar desde que aprueba los documentos de conformidad. No inicia la garantía.",
       "source": "Ley 9/2017, de 8 de noviembre, de Contratos del Sector Público",
       "reference": "Artículo 210.3",
       "tags": [
@@ -3407,7 +3407,7 @@
         "El 14 de octubre de 2025"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Sin soporte no hay parches gratuitos de seguridad, un motivo para renovar los equipos que no admiten Windows 11.",
+      "explanation": "Windows 10 Home y Pro dejaron de tener soporte el 14 de octubre de 2025, con la 22H2 como última versión. Desde entonces no hay parches de seguridad ordinarios, salvo con el programa de actualizaciones extendidas (ESU).\n\nPor qué no las otras:\n- «El 14 de enero de 2025»: En esa fecha Windows 10 todavía recibía actualizaciones mensuales. Se confunde con el fin de soporte de Windows 7, que fue el 14 de enero, pero de 2020.\n- «El 31 de diciembre de 2025»: El soporte no acabó con el año natural, sino el 14 de octubre. A finales de diciembre ya llevaba más de dos meses terminado.",
       "source": "Microsoft Learn, «Windows 10 Home y Pro, ciclo de vida»",
       "reference": "Fechas de soporte",
       "tags": [
@@ -3428,7 +3428,7 @@
         "Un número de teléfono asociado a cada uno"
       ],
       "correctOptionIndex": 0,
-      "explanation": "También un control regular de que siguen en manos de esa persona y un procedimiento para avisar si se pierden.",
+      "explanation": "La medida mp.eq.3 pide un inventario de portátiles que identifique a la persona responsable de cada uno. También exige un control regular de que siguen en sus manos y un procedimiento para avisar de pérdidas o robos.\n\nPor qué no las otras:\n- «Una revisión semanal en el taller»: El ENS habla de un control regular de que el portátil sigue bajo el control de su responsable, no de una revisión técnica en el taller ni de una frecuencia semanal.\n- «Un número de teléfono asociado a cada uno»: El ENS no lo pide. Lo que se asocia a cada portátil es una persona responsable, no una línea de teléfono.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida mp.eq.3.1",
       "tags": [
@@ -3448,7 +3448,7 @@
         "Legible, operable, compatible y rápido"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Robusto significa que el contenido funciona con distintos navegadores y con productos de apoyo, como los lectores de pantalla.",
+      "explanation": "Son los cuatro principios en los que se agrupan las pautas. Robusto significa que el contenido funciona con distintos navegadores y con productos de apoyo, como los lectores de pantalla.\n\nPor qué no las otras:\n- «Perceptible, navegable, adaptable y seguro»: Solo perceptible es un principio. Navegable y adaptable dan nombre a pautas incluidas dentro de operable y perceptible, y la seguridad no forma parte de las WCAG.\n- «Legible, operable, compatible y rápido»: Solo operable es un principio. Legible es una pauta dentro de comprensible y compatible, una pauta dentro de robusto; la rapidez de carga no es un principio de las WCAG.",
       "source": "W3C, «Principios de accesibilidad»",
       "reference": "Principios",
       "tags": [
@@ -3468,7 +3468,7 @@
         "4,5:1"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El 3:1 vale para el texto grande. El 7:1 es la exigencia del nivel AAA.",
+      "explanation": "El criterio 1.4.3, de nivel AA, pide al menos 4,5:1 entre el texto normal y su fondo.\n\nPor qué no las otras:\n- «3:1»: En el nivel AA vale para el texto grande: desde 18 puntos, o desde 14 en negrita. Para el tamaño normal se queda corto.\n- «7:1»: Es el contraste reforzado para texto normal del criterio 1.4.6, de nivel AAA. Quien lo cumple supera el AA, pero no es el mínimo que pide ese nivel.",
       "source": "W3C, Web Content Accessibility Guidelines (WCAG) 2.1",
       "reference": "Criterio 1.4.3",
       "tags": [
@@ -3488,7 +3488,7 @@
         "Cada cuatro años"
       ],
       "correctOptionIndex": 0,
-      "explanation": "También cada vez que se hace una revisión de accesibilidad. En las webs se enlaza desde todas las páginas.",
+      "explanation": "El artículo 15.1 pide actualizarla como mínimo una vez al año, o cada vez que se haga una revisión de accesibilidad. En las webs se enlaza desde todas las páginas.\n\nPor qué no las otras:\n- «Cada dos años»: Es el doble del máximo permitido. El Real Decreto 1112/2018 exige que no pase más de un año.\n- «Cada cuatro años»: Dejaría la declaración desfasada durante varios años. El Real Decreto 1112/2018 marca un mínimo anual.",
       "source": "Real Decreto 1112/2018, sobre accesibilidad de los sitios web y aplicaciones móviles del sector público",
       "reference": "Artículo 15.1",
       "tags": [
@@ -3509,7 +3509,7 @@
         "Una persona en paro"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Las personas jurídicas están obligadas. Las personas físicas eligen, en general, así que hay que mantener la atención presencial.",
+      "explanation": "Una asociación es una persona jurídica, y las personas jurídicas están obligadas a relacionarse por medios electrónicos. Las entidades sin personalidad jurídica también lo están.\n\nPor qué no las otras:\n- «Una persona jubilada»: Es una persona física y puede elegir entre el medio electrónico y el presencial. La edad o la jubilación no la obligan, y por eso hay que mantener la atención presencial.\n- «Una persona en paro»: Es una persona física y, en general, elige el medio. Estar en paro no figura entre los supuestos de obligación, como sí figura ejercer una profesión con colegiación obligatoria.",
       "source": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común",
       "reference": "Artículo 14",
       "tags": [
@@ -3529,7 +3529,7 @@
         "En el acuerdo de nivel de servicio"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El SLA fija los plazos de cada servicio. El inventario dice qué equipos hay y quién los tiene.",
+      "explanation": "El SLA fija los plazos comprometidos para cada servicio, también el de un alta. Con él se comprueba si los dos días de espera están dentro de lo acordado.\n\nPor qué no las otras:\n- «En la base de datos de errores conocidos»: Guarda problemas ya analizados y su solución temporal. Un alta no es un fallo, y esa base no fija plazos.\n- «En el inventario de equipos»: Dice qué equipos hay, dónde están y quién los tiene. Puede mostrar si queda un portátil libre, pero no el plazo comprometido.",
       "source": "Atlassian, «¿Qué es un SLA?»",
       "reference": "Definición y componentes",
       "tags": [
@@ -3553,7 +3553,7 @@
         "Sí, los cumple todos"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Windows 11 pide al menos 4 GB de memoria, 64 GB de disco, UEFI con arranque seguro y TPM 2.0, además de un procesador compatible.",
+      "explanation": "Windows 11 exige TPM 2.0 y este portátil tiene TPM 1.2. También pide al menos 4 GB de memoria, 64 GB de disco, UEFI con arranque seguro y un procesador compatible.\n\nPor qué no las otras:\n- «No, porque pide 16 GB de memoria»: El mínimo de Windows 11 son 4 GB, no 16. Con 8 GB el portátil cumple de sobra en memoria.\n- «Sí, los cumple todos»: Cumple en memoria, disco, UEFI y arranque seguro, pero falla en el TPM: tiene la versión 1.2 y se pide la 2.0.",
       "source": "Microsoft Learn, «Requisitos de Windows 11»",
       "reference": "Requisitos de hardware",
       "tags": [
@@ -3576,7 +3576,7 @@
         "sfc, con la opción scannow"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Generalizar quita lo que es propio de cada equipo, como el SID y los controladores. DISM y sfc reparan archivos del sistema.",
+      "explanation": "Sysprep con /generalize quita lo que es propio de cada equipo, como el SID y los controladores. Así la imagen se puede usar en otros equipos sin duplicar esos datos.\n\nPor qué no las otras:\n- «DISM, con la opción RestoreHealth»: Repara los archivos dañados de la instalación de Windows. DISM también puede capturar imágenes, pero RestoreHealth no quita el SID ni los datos propios del equipo.\n- «sfc, con la opción scannow»: Comprueba los archivos protegidos del sistema y sustituye los dañados. Es una reparación, no prepara el equipo para clonarlo.",
       "source": "Microsoft Learn, «Generalización de una instalación de Windows con Sysprep»",
       "reference": "Introducción",
       "tags": [
@@ -3599,7 +3599,7 @@
         "En qué unidad organizativa está su cuenta"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Las directivas se vinculan al sitio, al dominio o a la unidad organizativa. Un equipo recién unido suele quedar en el contenedor Computers.",
+      "explanation": "Las directivas se vinculan al sitio, al dominio o a la unidad organizativa. Un equipo recién unido suele quedar en el contenedor Computers, así que hay que mover su cuenta a la unidad de Urbanismo.\n\nPor qué no las otras:\n- «En qué grupo está la administrativa»: Fallan las directivas de equipo, que dependen de dónde está la cuenta del portátil. El grupo de la usuaria influye en sus permisos, como el acceso a carpetas.\n- «En qué servidor está su carpeta personal»: La carpeta personal es solo el sitio donde se guardan los archivos de la usuaria. No influye en qué directivas recibe el equipo.",
       "source": "Microsoft Learn, «Group Policy processing»",
       "reference": "Orden de procesamiento",
       "tags": [
@@ -3623,7 +3623,7 @@
         "Añadiéndola al grupo de administradores"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Los permisos se asignan una vez al grupo. Así basta con cambiar quién pertenece a él cuando alguien llega o se va.",
+      "explanation": "Los permisos se asignan una vez al grupo y ella los recibe al entrar en él. Así basta con cambiar quién pertenece al grupo cuando alguien llega o se va.\n\nPor qué no las otras:\n- «Añadiendo su cuenta a los permisos de la carpeta»: Funcionaría, pero es mala práctica: habría que repetirlo por persona y carpeta, y es fácil que queden permisos olvidados cuando alguien cambia de puesto.\n- «Añadiéndola al grupo de administradores»: Le daría mucho más de lo que necesita, como administrar el equipo o el dominio. Rompe el principio de mínimo privilegio.",
       "source": "Microsoft Learn, «Grupos de seguridad de Active Directory»",
       "reference": "Grupos de seguridad",
       "tags": [
@@ -3646,7 +3646,7 @@
         "BitLocker"
       ],
       "correctOptionIndex": 1,
-      "explanation": "LAPS la guarda en el directorio para que la consulte quien esté autorizado. AppLocker controla qué programas se ejecutan y BitLocker cifra el disco.",
+      "explanation": "Windows LAPS genera una contraseña distinta para el administrador local de cada equipo, la cambia periódicamente y la guarda en el directorio para que la consulte quien esté autorizado. Así, robar una no abre los demás portátiles.\n\nPor qué no las otras:\n- «AppLocker»: AppLocker controla qué aplicaciones y scripts se pueden ejecutar en Windows. No gestiona contraseñas.\n- «BitLocker»: BitLocker cifra las unidades para proteger los datos si se pierde el portátil. Puede guardar su clave de recuperación en el directorio, pero no cambia la contraseña del administrador local.",
       "source": "Microsoft Learn, «Resumen de Windows LAPS»",
       "reference": "Introducción",
       "tags": [
@@ -3670,7 +3670,7 @@
         "Inhabilitarlas al terminar su relación"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Si dos personas usan la misma cuenta, no se puede saber quién hizo cada cosa. La nueva administrativa recibe unas credenciales propias.",
+      "explanation": "Las credenciales se inhabilitan cuando el usuario termina su relación con el sistema. La nueva administrativa recibe unas propias.\n\nPor qué no las otras:\n- «Pasárselas a quien la sustituye»: Las credenciales son personales y están bajo el control exclusivo de su usuario. Si dos personas usan la misma cuenta, no se puede saber quién hizo cada cosa.\n- «Mantenerlas activas hasta la siguiente auditoría»: Una cuenta activa sin dueño es una puerta abierta para quien conozca o robe la contraseña. La baja se hace al terminar la relación; la auditoría puede tardar hasta dos años.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida op.acc.6.6",
       "tags": [
@@ -3694,7 +3694,7 @@
         "Reenviando a su buzón todo lo que llegue"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Entra con su propia cuenta y puede enviar como el buzón o en su nombre. Con el reenvío no contestaría desde la dirección del área.",
+      "explanation": "Con permisos sobre el buzón compartido entra con su propia cuenta y puede contestar como el buzón o en su nombre. Si cambia de puesto, basta con quitarle los permisos.\n\nPor qué no las otras:\n- «Dándole la contraseña de ese buzón»: Un buzón compartido no está pensado para iniciar sesión en él: Microsoft recomienda bloquear ese acceso. Además, compartir una contraseña impide saber quién hizo cada cosa.\n- «Reenviando a su buzón todo lo que llegue»: Así podría leer una copia, pero sus respuestas saldrían desde su dirección, no desde la del área. El resto del equipo tampoco vería lo que ya se ha contestado.",
       "source": "Microsoft Learn, «Acerca de los buzones compartidos»",
       "reference": "Introducción",
       "tags": [
@@ -3718,7 +3718,7 @@
         "Un segundo agente de conexión"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Al cerrar la sesión, ese escritorio vuelve a su imagen inicial. Con FSLogix, el perfil está en la red y se monta en cada inicio.",
+      "explanation": "Al cerrar la sesión, ese escritorio vuelve a su imagen inicial y se pierde lo guardado en él. Con FSLogix, el perfil está en la red y se monta en cada inicio, con la firma y los ajustes.\n\nPor qué no las otras:\n- «Más memoria en el escritorio virtual»: La memoria ayuda si el escritorio va lento, pero su contenido no se conserva al cerrar. Los ajustes seguirían perdiéndose cada día.\n- «Un segundo agente de conexión»: Un segundo agente da alta disponibilidad al reparto de sesiones: si falla uno, sigue el otro. No guarda la configuración personal de nadie.",
       "source": "Microsoft Learn, «¿Qué es FSLogix?»",
       "reference": "Introducción",
       "tags": [
@@ -3742,7 +3742,7 @@
         "El estado de elaboración"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Entre sus valores está «copia electrónica auténtica de documento papel». El tipo documental dice si es una solicitud, un acta, etc., y el identificador distingue cada documento.",
+      "explanation": "Este metadato indica la naturaleza del documento y, si es una copia, si se ha digitalizado o ha cambiado de formato. Uno de sus valores es «copia electrónica auténtica de documento papel».\n\nPor qué no las otras:\n- «El identificador del documento»: Es un código único que distingue cada documento, formado por el órgano, el año y un identificador específico. No informa de si procede de un papel.\n- «El tipo documental»: Dice qué clase de documento es: solicitud, acta, informe, resolución, etc. Una solicitud sigue siendo una solicitud tanto si se escaneó como si nació electrónica.",
       "source": "Norma Técnica de Interoperabilidad de Documento electrónico (Resolución de 19 de julio de 2011)",
       "reference": "Anexo I",
       "tags": [
@@ -3766,7 +3766,7 @@
         "Resolve-DnsName sede"
       ],
       "correctOptionIndex": 0,
-      "explanation": "El ping solo indica que la máquina está encendida y se llega a ella. Con -Port se intenta abrir una conexión TCP en ese puerto.",
+      "explanation": "El ping solo indica que la máquina está encendida y se llega a ella. Con -Port se intenta abrir una conexión TCP en ese puerto, y el 443 es el de HTTPS.\n\nPor qué no las otras:\n- «Test-NetConnection sede -TraceRoute»: Muestra los saltos hasta el servidor. Sirve para ver el camino, que ya sabes que funciona por el ping, pero no prueba ningún puerto.\n- «Resolve-DnsName sede»: Consulta el DNS y devuelve la IP del nombre. No se conecta al servidor, así que no dice nada de HTTPS.",
       "source": "Microsoft Learn, «Test-NetConnection»",
       "reference": "Descripción y parámetro -Port",
       "tags": [
@@ -3789,7 +3789,7 @@
         "Que el usuario no tiene permiso para abrir la página"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Apache está en marcha: es quien envía el error. El fallo está detrás, en la aplicación o en la base de datos. La falta de permiso sería un 403.",
+      "explanation": "Apache está en marcha: es quien envía el error. No ha recibido a tiempo la respuesta de la aplicación, así que el fallo está detrás, en ella o en la base de datos.\n\nPor qué no las otras:\n- «Que el navegador no encuentra la dirección IP del servidor»: Si el navegador no encontrara la IP sería un fallo de DNS. Mostraría su propio aviso y no un código HTTP, porque no habría llegado a ningún servidor.\n- «Que el usuario no tiene permiso para abrir la página»: La falta de permiso se indica con el 403 Forbidden. El 504 habla de un tiempo de espera agotado entre servidores, no de permisos.",
       "source": "RFC 9110, HTTP Semantics (IETF)",
       "reference": "Apartado 15.6.5",
       "tags": [
@@ -3813,7 +3813,7 @@
         "du -sh /var/*"
       ],
       "correctOptionIndex": 2,
-      "explanation": "df solo da el total de la partición. Con ls no se ve lo que hay dentro de cada carpeta.",
+      "explanation": "du suma lo que ocupa cada carpeta con todo su contenido. Con -s da un total por cada elemento de /var y con -h lo muestra en unidades legibles.\n\nPor qué no las otras:\n- «df -hT /var/log»: df muestra el tipo, el tamaño y el uso de todo el sistema de archivos en el que está /var/log. No desglosa lo que ocupa cada carpeta.\n- «ls -l /var»: Muestra el tamaño de la propia entrada de directorio, a menudo 4096 bytes, no la suma de lo que hay dentro.",
       "source": "Manual de Linux, du(1)",
       "reference": "Opciones -s y -h",
       "tags": [
@@ -3837,7 +3837,7 @@
         "Que no se pueden borrar en ningún caso"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Lo prudente es llevarlos antes a otro disco. El tiempo que se guardan debe constar en la documentación de seguridad.",
+      "explanation": "En el nivel MEDIO, los registros y sus copias solo pueden consultarlos o eliminarlos personas autorizadas. Lo prudente es llevarlos antes a otro disco; el tiempo que se guardan consta en la documentación de seguridad.\n\nPor qué no las otras:\n- «Que se pueden borrar si el servicio está caído»: El ENS no hace excepciones por una caída. En plena avería los registros son además necesarios para saber qué ha pasado.\n- «Que no se pueden borrar en ningún caso»: Sí se pueden eliminar, una vez cumplido el tiempo de retención fijado. Lo que se limita es quién puede hacerlo.",
       "source": "Real Decreto 311/2022, de 3 de mayo, por el que se regula el Esquema Nacional de Seguridad",
       "reference": "Anexo II, medida op.exp.8, refuerzos R3 y R4",
       "tags": [
@@ -3860,7 +3860,7 @@
         "Porque deshace los cambios de toda la mañana"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Cada cambio se anota en el WAL antes que en los archivos de datos. Al arrancar tras un corte, se repiten los posteriores al último punto de control.",
+      "explanation": "Cada cambio se anota en el WAL (registro de escritura anticipada) antes que en los archivos de datos. Al arrancar tras un corte, PostgreSQL repite los posteriores al último punto de control.\n\nPor qué no las otras:\n- «Porque restaura el último volcado de pg_dump»: PostgreSQL no restaura volcados por su cuenta: eso lo hace una persona con psql o pg_restore. Además, un volcado no tendría las operaciones posteriores a él.\n- «Porque deshace los cambios de toda la mañana»: Lo confirmado se conserva; solo quedan sin efecto las transacciones que no se habían confirmado al cortarse. El enunciado ya dice que las operaciones siguen ahí.",
       "source": "PostgreSQL, «Continuous Archiving and Point-in-Time Recovery»",
       "reference": "Introducción",
       "tags": [
@@ -3883,7 +3883,7 @@
         "Una alerta al pasar de un porcentaje de uso"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Una herramienta como Zabbix compara cada medida con un umbral y avisa. Si el registro fuera más detallado, el disco se habría llenado antes.",
+      "explanation": "Una herramienta como Zabbix compara cada medida con un umbral y avisa. Con una alerta al 80 %, por ejemplo, habría habido tiempo para liberar o ampliar espacio.\n\nPor qué no las otras:\n- «Un registro más detallado de cada petición»: Más detalle significa más datos escritos, así que el disco se habría llenado antes. Lo que faltaba era un aviso, no más información.\n- «Una copia de seguridad más frecuente»: La copia permite recuperar datos perdidos, pero no vigila el espacio ni avisa. Tampoco libera por sí misma el disco de la máquina.",
       "source": "Zabbix, documentación, «Configuring a trigger»",
       "reference": "Expresión del disparador",
       "tags": [
@@ -3906,7 +3906,7 @@
         "Restaurar en el otro la copia de anoche"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Es la conmutación por error. La migración en vivo necesita que el servidor de origen siga funcionando.",
+      "explanation": "Es la conmutación por error: el clúster detecta que el nodo ha caído y arranca la máquina virtual en el que sigue en pie. Hay un corte breve mientras se inicia.\n\nPor qué no las otras:\n- «Mover la máquina con una migración en vivo»: La migración en vivo copia la memoria de una máquina en marcha y necesita que el servidor de origen funcione. Aquí está averiado; sirve para paradas planificadas.\n- «Restaurar en el otro la copia de anoche»: Se perderían los cambios hechos desde anoche y se tardaría más. Restaurar es el recurso cuando se pierden los datos, y aquí solo ha fallado el servidor.",
       "source": "Microsoft Learn, «Clústeres de conmutación por error»",
       "reference": "Introducción",
       "tags": [
@@ -3929,7 +3929,7 @@
         "Hacer una instantánea de la máquina cada noche"
       ],
       "correctOptionIndex": 1,
-      "explanation": "En Hyper-V se usan volúmenes compartidos de clúster (CSV), a los que acceden varios nodos a la vez.",
+      "explanation": "Para que otro nodo pueda arrancar la máquina, tiene que llegar a su disco virtual. En Hyper-V se usan volúmenes compartidos de clúster (CSV), a los que acceden varios nodos a la vez.\n\nPor qué no las otras:\n- «Dar más memoria al servidor que queda»: La memoria permite que quepan más máquinas en el servidor que queda, pero el fallo no es de recursos: el disco virtual sigue encerrado en el equipo averiado.\n- «Hacer una instantánea de la máquina cada noche»: La instantánea se guarda junto al disco virtual, así que también quedaría en el servidor averiado. Además, solo devuelve a un estado pasado, no da acceso al disco.",
       "source": "Microsoft Learn, «Clústeres de conmutación por error»",
       "reference": "Volumen compartido de clúster",
       "tags": [
@@ -3953,7 +3953,7 @@
         "Ampliar el plazo y publicarlo en la sede"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Puede ampliar los plazos que aún no han vencido. En la sede publica tanto la incidencia como la ampliación concreta.",
+      "explanation": "Si una incidencia técnica impide el funcionamiento ordinario del sistema, la Administración puede ampliar los plazos que aún no han vencido. Debe publicar en la sede tanto la incidencia como la ampliación concreta.\n\nPor qué no las otras:\n- «Dar por presentadas todas las solicitudes»: La ley no prevé dar por presentado algo que no se ha presentado. Lo que permite es dar más tiempo para hacerlo.\n- «Exigir que se presenten en papel»: La ley no contempla esa salida. Además, las personas jurídicas y otros obligados deben relacionarse por medios electrónicos, así que no se les puede imponer el papel.",
       "source": "Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común",
       "reference": "Artículo 32.4",
       "tags": [
@@ -3976,7 +3976,7 @@
         "Urgente"
       ],
       "correctOptionIndex": 0,
-      "explanation": "No está aprobado de antemano, como los estándar, ni hay que hacerlo de inmediato, como los urgentes.",
+      "explanation": "El cambio está planificado y necesita valorar el riesgo y pedir aprobación antes de hacerse. Ese es el recorrido de un cambio normal.\n\nPor qué no las otras:\n- «Estándar»: Un cambio estándar es rutinario, de poco riesgo y aprobado de antemano. Este necesita su propia valoración y aprobación.\n- «Urgente»: Un cambio urgente se hace cuanto antes, por ejemplo para resolver una caída. Este puede esperar al sábado y seguir el trámite habitual.",
       "source": "Atlassian, «Gestión de cambios»",
       "reference": "Tipos de cambios",
       "tags": [
@@ -3999,7 +3999,7 @@
         "Cambiando la contraseña a cada usuario"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Con varios equipos o redes afectados, se corta en el conmutador. Apagar los equipos es la última opción, porque se pierden las pruebas de la memoria.",
+      "explanation": "Con varios equipos o redes afectados, se corta en el conmutador: una sola acción aísla a todos a la vez. Apagar los equipos se deja para el final, porque se pierden las pruebas de la memoria.\n\nPor qué no las otras:\n- «Pasando el antivirus en los equipos, uno por uno»: Ir equipo por equipo es lento, y mientras tanto el ransomware sigue cifrando por la red. Además, el antivirus puede no reconocerlo.\n- «Cambiando la contraseña a cada usuario»: Habrá que cambiar las contraseñas, pero después de contener. No detiene el programa que ya se está ejecutando en los equipos infectados.",
       "source": "CISA, «#StopRansomware Guide»",
       "reference": "Parte 2, detección y análisis",
       "tags": [
@@ -4022,7 +4022,7 @@
         "Phishing dirigido"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El phishing dirigido (spear phishing) se prepara para una persona o entidad concreta, y por eso convence más. El vishing se hace por teléfono.",
+      "explanation": "El phishing dirigido (spear phishing) se prepara para una persona o entidad concreta, y por eso convence más. Aquí usa el nombre del empleado y finge ser Alcaldía.\n\nPor qué no las otras:\n- «Phishing por voz (vishing)»: El vishing se hace por teléfono, con una llamada o un mensaje de voz. Aquí el engaño llegó por correo.\n- «Redirección de DNS (pharming)»: El pharming manipula la resolución de nombres, en el DNS o en el archivo hosts, para llevar a la víctima a una web falsa aunque escriba bien la dirección. Aquí hubo un correo con adjunto.",
       "source": "MITRE ATT&CK, técnica T1566, «Phishing»",
       "reference": "Descripción",
       "tags": [
@@ -4047,7 +4047,7 @@
         "En la caché DNS de los equipos"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Si cada equipo envía sus registros a otro servidor, borrar los locales no elimina la copia. Es una de las razones para centralizarlos.",
+      "explanation": "Si cada equipo envía sus registros a otro servidor, borrar los locales no elimina la copia. Es una de las razones para centralizarlos.\n\nPor qué no las otras:\n- «En la papelera del propio servidor»: Los registros borrados con órdenes o por un programa no suelen pasar por la papelera. Además, ese servidor está comprometido y no es una fuente fiable.\n- «En la caché DNS de los equipos»: Solo guarda durante un tiempo breve los nombres resueltos y sus IP. Puede dar una pista de conexiones, pero no cuenta qué pasó en el servidor de archivos.",
       "source": "NIST SP 800-92, Guide to Computer Security Log Management",
       "reference": "Apartados 2.3.2 y 3.1",
       "tags": [
@@ -4071,7 +4071,7 @@
         "A todos los vecinos del municipio"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Con alto riesgo se les comunica sin dilación y en lenguaje sencillo. No hace falta si los datos estaban cifrados de forma que nadie pueda leerlos.",
+      "explanation": "Con alto riesgo, el artículo 34 obliga a comunicarlo a los afectados sin dilación indebida y en lenguaje claro y sencillo. No hace falta si los datos estaban cifrados de forma que nadie pueda leerlos.\n\nPor qué no las otras:\n- «A la empresa que mantiene el servidor»: Puede hacer falta avisarla para resolver el incidente, pero no es la comunicación que exige el RGPD. Esa va dirigida a las personas cuyos datos se han robado.\n- «A todos los vecinos del municipio»: Solo se informa a las personas afectadas. La comunicación pública queda como alternativa cuando avisar a cada una supone un esfuerzo desproporcionado.",
       "source": "Reglamento (UE) 2016/679, General de Protección de Datos",
       "reference": "Artículo 34",
       "tags": [
@@ -4094,7 +4094,7 @@
         "Desde la completa del domingo"
       ],
       "correctOptionIndex": 2,
-      "explanation": "Es anterior a la entrada del malware y estaba desconectada. Se pierden los cambios desde el domingo: ese es el precio de una copia semanal.",
+      "explanation": "Es la única copia que estaba desconectada, así que el ransomware no pudo cifrarla. Se pierden los cambios hechos desde el domingo, y antes de restaurar conviene comprobar que está limpia.\n\nPor qué no las otras:\n- «Desde la del jueves, tras pagar el rescate»: La copia del jueves está en el NAS y también está cifrada. Pagar no garantiza que entreguen una clave que funcione, y financia a los atacantes.\n- «Desde la carpeta de archivos temporales»: Los archivos temporales son restos de trabajo de los programas, no una copia de seguridad: están incompletos y pueden borrarse o estar cifrados también.",
       "source": "CISA, «#StopRansomware Guide»",
       "reference": "Partes 1 y 2",
       "tags": [
@@ -4117,7 +4117,7 @@
         "Hacer más de una al día"
       ],
       "correctOptionIndex": 0,
-      "explanation": "Una instantánea no sustituye a una copia de seguridad: depende del disco original y cae con él. Al menos una copia debe estar en otro lugar.",
+      "explanation": "Una instantánea depende del disco original y cae con él: quien cifra ese almacenamiento cifra las dos cosas. No sustituye a una copia de seguridad, y al menos una copia debe estar en otro lugar.\n\nPor qué no las otras:\n- «Hacerlas mientras la máquina está encendida»: Hacer instantáneas con la máquina encendida es normal e Hyper-V lo admite. No influye en que el ransomware pueda llegar a ellas.\n- «Hacer más de una al día»: Hacer varias al día gasta más espacio, pero da más puntos a los que volver. El problema es dónde estaban, no cuántas había.",
       "source": "Microsoft Learn, «Uso de puntos de control de Hyper-V»",
       "reference": "Tipos de puntos de control",
       "tags": [
@@ -4140,7 +4140,7 @@
         "Conectarlo a la red para que se actualice"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Puede quedar una puerta trasera aunque se borren los archivos. También se corrige el fallo por el que entraron y se cambian las contraseñas.",
+      "explanation": "Aunque se borren los archivos, puede quedar una puerta trasera, así que se parte de un sistema limpio. También se corrige el fallo por el que entraron y se cambian las contraseñas.\n\nPor qué no las otras:\n- «Borrar los archivos cifrados y reiniciarlo»: Los archivos cifrados son el efecto, no la causa. El malware o el acceso del atacante pueden seguir en el sistema y arrancar otra vez con él.\n- «Conectarlo a la red para que se actualice»: Un servidor comprometido en la red puede propagar el ataque o volver a hablar con el atacante. Las actualizaciones corrigen fallos, pero no garantizan eliminar lo que ya se instaló.",
       "source": "NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide",
       "reference": "Apartado 3.3.4",
       "tags": [
@@ -4163,7 +4163,7 @@
         "Según lo críticos que sean"
       ],
       "correctOptionIndex": 2,
-      "explanation": "El orden se decide antes, con el análisis de impacto. Se cuentan también los sistemas de los que dependen, como el directorio o el DNS.",
+      "explanation": "Primero va lo que más daño causa si sigue parado. Ese orden se decide antes, con el análisis de impacto, y cuenta también los sistemas de los que dependen los demás, como el directorio o el DNS.\n\nPor qué no las otras:\n- «Según el tamaño de cada copia»: El tamaño influye en lo que tarda cada restauración, no en su prioridad. Una copia pequeña puede ser de un sistema prescindible y una grande, del más urgente.\n- «Según el orden en que se cifraron»: El orden de cifrado ayuda a investigar cómo avanzó el ataque. No dice qué servicio necesita antes el ayuntamiento.",
       "source": "NIST SP 800-34 Rev. 1, Contingency Planning Guide",
       "reference": "Apartado 3.2.3",
       "tags": [
@@ -4187,7 +4187,7 @@
         "/E"
       ],
       "correctOptionIndex": 0,
-      "explanation": "/SEC equivale a /COPY:DATS: datos, atributos, fechas y seguridad. /MIR deja el destino igual que el origen, borrando lo que sobre, y /E incluye las subcarpetas vacías.",
+      "explanation": "/SEC equivale a /COPY:DATS: datos, atributos, fechas y seguridad (los permisos NTFS). Sin ella, robocopy solo copia datos, atributos y fechas de los archivos.\n\nPor qué no las otras:\n- «/MIR»: Deja el destino igual que el origen: copia las subcarpetas y borra lo que sobre. Se refiere a qué archivos hay, no a copiar sus permisos.\n- «/E»: Copia las subcarpetas, incluidas las vacías. Decide qué carpetas se copian, pero no añade los permisos de los archivos.",
       "source": "Microsoft Learn, «robocopy»",
       "reference": "Opciones de copia",
       "tags": [
@@ -4211,7 +4211,7 @@
         "Cifrados: nadie puede leerlos"
       ],
       "correctOptionIndex": 1,
-      "explanation": "Con la lista se puede volver a identificar a cada persona. Anonimizar exige que ya no sea posible.",
+      "explanation": "El ayuntamiento guarda la lista que une cada código con su persona, así que puede volver a identificarla. Mientras exista esa información adicional, los datos siguen siendo personales para él.\n\nPor qué no las otras:\n- «Anonimizados: dejan de ser personales»: Anonimizar exige que ya no sea posible identificar a la persona. Aquí basta con consultar la lista que conserva el ayuntamiento.\n- «Cifrados: nadie puede leerlos»: Cambiar el nombre por un código no cifra el resto: la empresa puede leer los informes. Cifrar haría ilegible el contenido para quien no tenga la clave.",
       "source": "Reglamento (UE) 2016/679, General de Protección de Datos",
       "reference": "Artículo 4.5 y considerando 26",
       "tags": [

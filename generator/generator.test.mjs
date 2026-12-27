@@ -27,6 +27,10 @@ test('the topic cannot close its label', () => {
   assert.match(writePrompt(JOB), /- ¿Qué es un recurso\?/);
 });
 
+test('the explanation also says why the other options are wrong', () => {
+  assert.match(writePrompt(JOB), /Por qué no las otras:/);
+});
+
 test('the second pass does not see the answer', () => {
   const prompt = solvePrompt(JOB, [QUESTION]);
   assert.doesNotMatch(prompt, /Lo dice la ley|correctIndex/);

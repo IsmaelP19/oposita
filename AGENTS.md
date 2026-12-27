@@ -43,6 +43,8 @@ if you touched the API.
   resolved, so that the iPhone does not send them again.
 - **Do not trust the model.** Generated questions enter the bank only through `reviewQuestions` in
   `backend/src/generation/review.ts`. No API keys: the generator uses the subscription of the computer.
+- **An explanation covers every option:** why the right one is right and, under «Por qué no las otras:», one line for each
+  wrong one. It names them by their text, never by letter or position, because the options are shuffled.
 - **`externalId` is identity.** Imports update by it. Do not regenerate or reuse it.
 - **No opposition in the code.** Numbers such as 40, 10, 3 or 1/3 are data. Mairena appears only in `seed` and
   `seed-data`.

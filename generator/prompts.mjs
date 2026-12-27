@@ -47,7 +47,7 @@ Reglas:
 - Distractores creíbles, de longitud parecida a la correcta: plazos, órganos o condiciones que se confunden con facilidad, pero claramente falsos según el texto.
 - Las opciones no se refieren a otras: nada de «todas las anteriores» ni «A y B son correctas».
 - Reparte las preguntas por todo el texto y pregunta por lo importante, no por números de página, índices, ejemplos ni datos de la editorial.
-- explanation: una o dos frases en español que expliquen por qué es correcta.
+- explanation: en español. Primero, una o dos frases con el motivo de la correcta. Después, una línea en blanco, la línea «Por qué no las otras:» y una línea por cada opción incorrecta, con la forma «- «texto de la opción»: motivo». El motivo dice en una frase qué es esa opción o qué dato del texto la contradice, sin limitarse a que es falsa. No nombres las opciones por su letra ni por su posición, porque se barajan.
 ${existing.length > 0 ? `\nEstas preguntas ya existen. No las repitas ni preguntes lo mismo con otras palabras:\n${existing.map((statement) => `- ${statement.replace(/\s+/g, ' ')}`).join('\n')}\n` : ''}
 ${material(job.text)}
 `;

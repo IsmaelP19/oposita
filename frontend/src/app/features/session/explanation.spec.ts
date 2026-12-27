@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { Correction } from '../../core/models';
 import { provideRouter } from '@angular/router';
-import { Explanation } from './explanation';
+import { Explanation, splitExplanation } from './explanation';
 
 const CORRECTION: Correction = {
   isCorrect: false,
@@ -40,6 +40,21 @@ describe('Explanation', () => {
 
   it('has no link when the document was deleted', () => {
     expect(open({ ...CORRECTION, documentId: null }).querySelector('a')).toBeNull();
+  });
+
+  it('lists why each wrong option is wrong', () => {
+    const explanation =
+      'Reparte la paridad.\n\nPor qué no las otras:\n- «RAID 0: rápido»: no guarda paridad.\n- RAID 1: duplica los datos.';
+    const items = open({ ...CORRECTION, explanation }).querySelectorAll('li');
+    expect([...items].map((item) => item.textContent?.trim().replace(/\s+/g, ' '))).toEqual([
+      'RAID 0: rápido no guarda paridad.',
+      'RAID 1 duplica los datos.',
+    ]);
+  });
+
+  it('keeps the text as it is when the reasons have another format', () => {
+    const text = 'Sí.\n\nPor qué no las otras:\nPorque no.';
+    expect(splitExplanation(text)).toEqual({ why: text, wrong: [] });
   });
 
   it('does not attribute the other questions to an AI', () => {

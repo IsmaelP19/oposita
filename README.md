@@ -32,7 +32,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 
 - **Por temas o todo el temario**, con el número de preguntas que quieras, en orden o al azar, o solo las nuevas.
 - **Supuestos prácticos**, completos y en su orden.
-- **La solución al momento**, con su explicación, su fuente y su referencia.
+- **La solución al momento**, con el motivo de la correcta, por qué no valen las otras, su fuente y su referencia.
 - **Dejar preguntas para el final**: las saltas sin ver la solución y vuelves a ellas antes de terminar. Las que sigan en
   blanco no restan, pero se repasan como un error.
 - **Simulacros** con el formato, la penalización y la nota mínima oficiales. La parte teórica abarca todos los temas, y
@@ -369,7 +369,7 @@ Más información en [docs/GENERATION.md](docs/GENERATION.md).
       "statement": "¿Qué nivel RAID utiliza paridad distribuida?",
       "options": ["RAID 0", "RAID 1", "RAID 5"],
       "correctOptionIndex": 2,
-      "explanation": "RAID 5 distribuye la información y la paridad entre los discos.",
+      "explanation": "RAID 5 reparte los datos y la paridad entre los discos.\n\nPor qué no las otras:\n- «RAID 0»: reparte los datos, sin paridad.\n- «RAID 1»: duplica los datos en espejo, sin paridad.",
       "source": null,
       "reference": null,
       "tags": ["RAID", "almacenamiento"],

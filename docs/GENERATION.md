@@ -89,8 +89,8 @@ the same model, which can repeat its own mistakes.
 ## Generating questions
 
 1. The topic is split by headings, and the questions are shared among the parts so that all of it is covered.
-2. The model returns, with a fixed structure: statement, options, right answer, explanation, difficulty and the **literal
-   quote** that supports the answer.
+2. The model returns, with a fixed structure: statement, options, right answer, explanation (with the reason against each
+   wrong option), difficulty and the **literal quote** that supports the answer.
 3. The code looks for the quote in the text. If it is not there, the question is discarded.
 4. A second pass solves the question with the topic in front, without being told the answer. If it disagrees, or sees more
    than one valid option, the question is discarded. So is one whose right option is much longer than
