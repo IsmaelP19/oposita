@@ -7,6 +7,9 @@ de los datos, ya está activa en el Mac, y falta comprobarla en el iPhone.**
 Objetivo: estudiar en el iPhone sin conexión y sin depender del Mac, con las pantallas actuales, instalando la
 aplicación desde SideStore como Finance. Uso propio.
 
+**Desde el 30 de diciembre de 2026 se instala con SideInstaller**, que lee la misma fuente. Donde este plan dice SideStore,
+vale para los dos.
+
 ## Resumen
 
 | Fase | Qué consigue | Tamaño | Se puede parar aquí |

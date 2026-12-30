@@ -1,16 +1,51 @@
-/** What SideStore reads to install and update the app. No dependencies. */
+/**
+ * What SideInstaller reads to install and update the app. The format is the one of AltStore, so SideStore and
+ * AltStore read it too. No dependencies.
+ */
+import { notesOf } from './notes.mjs';
 
 export const APP_ID = 'com.getincouch.Oposita';
+/** It never changes, or the source would be taken for another one. */
 const SOURCE_ID = 'com.getincouch.Oposita.sidestore';
 /** 1.0 (1) and 1.0 (2) were installed by hand. */
 const FIRST_BUILD = 3;
+/** `--brand` in `styles.css`. */
+const TINT = '#5b3fd9';
 
-const DESCRIPTION = [
-  'Prepara oposiciones con preguntas tipo test, sin conexión.',
-  'ESTUDIO\nTests por temas, simulacros con nota y penalización, repasos espaciados y un plan para cada día.',
-  'PROGRESO\nAciertos por tema, temas flojos y resultados de los simulacros.',
-  'TUS DATOS\nLa aplicación viene sin preguntas: se cargan desde tu propia copia. Todo se guarda en el iPhone o el iPad, con copias en la carpeta de iCloud Drive que elijas.',
-].join('\n\n');
+/** Markdown headings and lists, which SideInstaller draws. */
+const DESCRIPTION = `
+Prepara tu oposición con preguntas tipo test, en el iPhone y en el iPad, sin conexión.
+
+## Estudia cada día
+- Un plan con lo que toca hoy: repasos, tarjetas, un tema y un simulacro a la semana.
+- Repasos espaciados: cada pregunta vuelve cuando estás a punto de olvidarla.
+- Tarjetas para memorizar puertos, plazos y artículos.
+
+## Practica como en el examen
+- Tests por temas, supuestos prácticos y simulacros con la penalización y la nota de corte.
+- La explicación de cada respuesta, y por qué no valen las otras.
+- Responde de memoria, y di si estás seguro, dudas o vas al azar.
+
+## Mira cómo avanzas
+- Aciertos por día y por tema, temas flojos y notas de los simulacros.
+- Por qué fallas y qué hacer para evitarlo.
+
+## Tus datos
+- La aplicación viene sin preguntas: las carga de tu copia, en la carpeta de iCloud Drive que elijas.
+- Todo se guarda en tu dispositivo, sin cuentas ni anuncios, y se combina con el Mac y tus otros dispositivos.
+`.trim();
+
+/** In this order. SideInstaller shows six at most, the ones of the iPhone first. */
+export const SCREENSHOTS = {
+  iphone: ['today.png', 'question.png', 'exam.png', 'card.png'],
+  ipad: ['ipad-today.png', 'ipad-progress.png'],
+};
+
+/** Width and height, from the header of a PNG. */
+export function sizeOf(png) {
+  if (png.toString('latin1', 1, 4) !== 'PNG') throw new Error('Una captura no es un PNG.');
+  return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
+}
 
 const parts = (version) => {
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`Versión no válida: ${version}`);
@@ -35,7 +70,10 @@ export function nextVersion(base, previous) {
   };
 }
 
-/** The source with a new version on top of the ones already published. */
+/**
+ * The source with a new version on top of the ones already published.
+ * `readScreenshot` gives the content of each file of `SCREENSHOTS`.
+ */
 export function buildSource({
   previous,
   siteUrl,
@@ -46,31 +84,48 @@ export function buildSource({
   downloadUrl,
   size,
   date,
+  readScreenshot,
 }) {
   if (previous && previous.identifier !== SOURCE_ID) {
     throw new Error('La fuente publicada es de otra aplicación.');
   }
-  const older = previous?.apps[0].versions ?? [];
+  const older = (previous?.apps[0].versions ?? []).map((item) => ({
+    ...item,
+    localizedDescription: notesOf(item.version),
+  }));
   if (older[0] && compare(version, older[0].version) <= 0) {
     throw new Error(`La versión ${version} no es posterior a la ${older[0].version} publicada.`);
   }
   const iconURL = `${siteUrl}/app-icon.png`;
+  const screenshots = Object.fromEntries(
+    Object.entries(SCREENSHOTS).map(([device, files]) => [
+      device,
+      files.map((file) => ({
+        imageURL: `${siteUrl}/screenshots/${file}`,
+        ...sizeOf(readScreenshot(file)),
+      })),
+    ]),
+  );
   return {
     name: 'Oposita',
     identifier: SOURCE_ID,
     sourceURL: `${siteUrl}/source.json`,
     subtitle: 'Prepara tus oposiciones',
-    description: 'Fuente de Oposita para SideStore.',
+    description:
+      'Oposita para iPhone y iPad: tests, simulacros, repasos y tarjetas para tu oposición, sin conexión.',
     website,
     iconURL,
+    tintColor: TINT,
     apps: [
       {
         name: 'Oposita',
         bundleIdentifier: APP_ID,
         developerName: 'IsmaelP19',
-        subtitle: 'Preguntas tipo test para tus oposiciones',
+        subtitle: 'Tests, simulacros y repasos para tu oposición',
         localizedDescription: DESCRIPTION,
         iconURL,
+        tintColor: TINT,
+        screenshots,
         version,
         versionDate: date,
         downloadURL: downloadUrl,
@@ -80,7 +135,7 @@ export function buildSource({
             version,
             buildVersion: String(build),
             date,
-            localizedDescription: `Oposita ${version}.`,
+            localizedDescription: notesOf(version),
             downloadURL: downloadUrl,
             size,
             minOSVersion: minOS,

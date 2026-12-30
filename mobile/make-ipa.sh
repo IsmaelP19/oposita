@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the app for iPhone without signing it: SideStore signs it when installing.
+# Builds the app for iPhone without signing it: SideInstaller signs it when installing.
 #   mobile/make-ipa.sh Oposita.ipa [version build]
 set -eu
 [ $# -eq 1 ] || [ $# -eq 3 ] || { echo "Uso: $0 Oposita.ipa [versión compilación]" >&2; exit 2; }

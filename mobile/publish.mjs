@@ -1,13 +1,14 @@
 /**
- * Publishes a version of the iPhone app for SideStore, from this Mac.
+ * Publishes a version of the iPhone and iPad app for SideInstaller, from this Mac.
  *   npm run check     builds and checks it, and publishes nothing
  *   npm run publish   also publishes it
  * It needs Xcode 27 and `gh` signed in. The app goes to a release of REPO, and
- * its icon and `source.json` to the branch that GitHub Pages serves.
+ * its icon, its screenshots and `source.json` to the branch that GitHub Pages serves.
  */
 import { execFileSync } from 'node:child_process';
 import {
   copyFileSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -18,7 +19,8 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { APP_ID, buildSource, countLeaks, nextVersion } from './source.mjs';
+import { notesOf } from './notes.mjs';
+import { APP_ID, buildSource, countLeaks, nextVersion, SCREENSHOTS } from './source.mjs';
 
 const REPO = 'IsmaelP19/oposita';
 const PAGES = 'gh-pages';
@@ -30,6 +32,7 @@ const copyPath =
   join(homedir(), 'Library/Mobile Documents/com~apple~CloudDocs/Oposita iPhone/oposita-mac.json');
 
 const here = import.meta.dirname;
+const screenshots = join(here, 'screenshots');
 const publishing = process.argv.includes('--publish');
 const work = mkdtempSync(join(tmpdir(), 'oposita-'));
 
@@ -95,6 +98,12 @@ function publishSite(source, version) {
     join(here, 'ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png'),
     join(site, 'app-icon.png'),
   );
+  // Only the current ones.
+  rmSync(join(site, 'screenshots'), { recursive: true, force: true });
+  mkdirSync(join(site, 'screenshots'));
+  for (const file of Object.values(SCREENSHOTS).flat()) {
+    copyFileSync(join(screenshots, file), join(site, 'screenshots', file));
+  }
   // The author of this repository, which may not be the one of the computer.
   for (const key of ['user.name', 'user.email'])
     git('config', key, run('git', ['-C', here, 'config', key]));
@@ -119,6 +128,10 @@ async function verify(version, size) {
       const ipa = await fetch(app.downloadURL);
       const bytes = (await ipa.arrayBuffer()).byteLength;
       if (!ipa.ok || bytes !== size) throw new Error('El archivo publicado no se descarga bien.');
+      for (const { imageURL } of Object.values(app.screenshots).flat()) {
+        const image = await fetch(imageURL);
+        if (!image.ok) throw new Error(`No se descarga la captura ${imageURL}.`);
+      }
       return;
     }
     await sleep(10_000);
@@ -135,7 +148,7 @@ try {
   // The release points to the code it was made from.
   const commit = run('git', ['-C', here, 'rev-parse', 'HEAD']);
   if (publishing) {
-    // SideStore cannot sign in to GitHub, so it would download nothing.
+    // SideInstaller cannot sign in to GitHub, so it would download nothing.
     const visibility = run('gh', ['api', `repos/${REPO}`, '--jq', '.visibility']);
     if (visibility !== 'public') throw new Error(`${REPO} no es público.`);
     if (!succeeds('gh', ['api', `repos/${REPO}/commits/${commit}`])) {
@@ -145,6 +158,8 @@ try {
   const previous = publishedSource();
   const { version: base } = JSON.parse(readFileSync(join(here, 'package.json'), 'utf8'));
   const { version, build } = nextVersion(base, previous);
+  // Before building, which takes longer.
+  const notes = notesOf(version);
 
   console.log(`Preparando Oposita ${version} (${build})…`);
   const ipa = join(work, 'Oposita.ipa');
@@ -162,6 +177,7 @@ try {
     downloadUrl: `${website}/releases/download/${tag}/Oposita.ipa`,
     size,
     date: new Date().toISOString().replace(/\.\d+/, ''),
+    readScreenshot: (file) => readFileSync(join(screenshots, file)),
   });
   console.log(
     `Comprobado: ${Math.round(size / 1000)} kB, iOS ${minOS} o posterior, sin preguntas.`,
@@ -184,7 +200,7 @@ try {
         '--title',
         `Oposita ${version}`,
         '--notes',
-        'Para instalar con SideStore.',
+        `${notes}\n\nSe instala con SideInstaller, añadiendo la fuente ${siteUrl}/source.json.`,
       ]);
     }
     publishSite(source, version);
