@@ -3,27 +3,74 @@
   "identifier": "com.getincouch.Oposita.sidestore",
   "sourceURL": "https://ismaelp19.github.io/oposita/source.json",
   "subtitle": "Prepara tus oposiciones",
-  "description": "Fuente de Oposita para SideStore.",
+  "description": "Oposita para iPhone y iPad: tests, simulacros, repasos y tarjetas para tu oposición, sin conexión.",
   "website": "https://github.com/IsmaelP19/oposita",
   "iconURL": "https://ismaelp19.github.io/oposita/app-icon.png",
+  "tintColor": "#5b3fd9",
   "apps": [
     {
       "name": "Oposita",
       "bundleIdentifier": "com.getincouch.Oposita",
       "developerName": "IsmaelP19",
-      "subtitle": "Preguntas tipo test para tus oposiciones",
-      "localizedDescription": "Prepara oposiciones con preguntas tipo test, sin conexión.\n\nESTUDIO\nTests por temas, simulacros con nota y penalización, repasos espaciados y un plan para cada día.\n\nPROGRESO\nAciertos por tema, temas flojos y resultados de los simulacros.\n\nTUS DATOS\nLa aplicación viene sin preguntas: se cargan desde tu propia copia. Todo se guarda en el iPhone o el iPad, con copias en la carpeta de iCloud Drive que elijas.",
+      "subtitle": "Tests, simulacros y repasos para tu oposición",
+      "localizedDescription": "Prepara tu oposición con preguntas tipo test, en el iPhone y en el iPad, sin conexión.\n\n## Estudia cada día\n- Un plan con lo que toca hoy: repasos, tarjetas, un tema y un simulacro a la semana.\n- Repasos espaciados: cada pregunta vuelve cuando estás a punto de olvidarla.\n- Tarjetas para memorizar puertos, plazos y artículos.\n\n## Practica como en el examen\n- Tests por temas, supuestos prácticos y simulacros con la penalización y la nota de corte.\n- La explicación de cada respuesta, y por qué no valen las otras.\n- Responde de memoria, y di si estás seguro, dudas o vas al azar.\n\n## Mira cómo avanzas\n- Aciertos por día y por tema, temas flojos y notas de los simulacros.\n- Por qué fallas y qué hacer para evitarlo.\n\n## Tus datos\n- La aplicación viene sin preguntas: las carga de tu copia, en la carpeta de iCloud Drive que elijas.\n- Todo se guarda en tu dispositivo, sin cuentas ni anuncios, y se combina con el Mac y tus otros dispositivos.",
       "iconURL": "https://ismaelp19.github.io/oposita/app-icon.png",
-      "version": "1.1.2",
-      "versionDate": "2026-12-27T06:17:09Z",
-      "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.1.2/Oposita.ipa",
-      "size": 915995,
+      "tintColor": "#5b3fd9",
+      "screenshots": {
+        "iphone": [
+          {
+            "imageURL": "https://ismaelp19.github.io/oposita/screenshots/today.png",
+            "width": 1320,
+            "height": 2868
+          },
+          {
+            "imageURL": "https://ismaelp19.github.io/oposita/screenshots/question.png",
+            "width": 1320,
+            "height": 2868
+          },
+          {
+            "imageURL": "https://ismaelp19.github.io/oposita/screenshots/exam.png",
+            "width": 1320,
+            "height": 2868
+          },
+          {
+            "imageURL": "https://ismaelp19.github.io/oposita/screenshots/card.png",
+            "width": 1320,
+            "height": 2868
+          }
+        ],
+        "ipad": [
+          {
+            "imageURL": "https://ismaelp19.github.io/oposita/screenshots/ipad-today.png",
+            "width": 1640,
+            "height": 2360
+          },
+          {
+            "imageURL": "https://ismaelp19.github.io/oposita/screenshots/ipad-progress.png",
+            "width": 1640,
+            "height": 2360
+          }
+        ]
+      },
+      "version": "1.1.3",
+      "versionDate": "2026-12-30T02:44:04Z",
+      "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.1.3/Oposita.ipa",
+      "size": 920851,
       "versions": [
+        {
+          "version": "1.1.3",
+          "buildVersion": "10",
+          "date": "2026-12-30T02:44:04Z",
+          "localizedDescription": "## Forma de responder\n- **Seguro, dudo o al azar:** dilo antes de responder. Lo que aciertas al azar vuelve al día siguiente.\n- **Simulacros:** el resultado muestra cuántos puntos has ganado o perdido por arriesgar.\n- **Responder de memoria:** las opciones salen tapadas hasta que las pides, en Practicar y en Repaso.\n- **Motivo del fallo:** no lo sabías, leíste mal o confundiste conceptos. Progreso muestra cuál se repite más.",
+          "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.1.3/Oposita.ipa",
+          "size": 920851,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "1.1.2",
           "buildVersion": "9",
           "date": "2026-12-27T06:17:09Z",
-          "localizedDescription": "Oposita 1.1.2.",
+          "localizedDescription": "- Pantalla con todos los temas, con buscador.\n- Pantalla con todas las tarjetas, también con buscador.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.1.2/Oposita.ipa",
           "size": 915995,
           "minOSVersion": "16.0"
@@ -32,7 +79,7 @@
           "version": "1.1.1",
           "buildVersion": "8",
           "date": "2026-12-27T06:02:29Z",
-          "localizedDescription": "Oposita 1.1.1.",
+          "localizedDescription": "- Las tarjetas del Mac llegan también a los dispositivos que ya tenían su copia.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.1.1/Oposita.ipa",
           "size": 907933,
           "minOSVersion": "16.0"
@@ -41,7 +88,7 @@
           "version": "1.1.0",
           "buildVersion": "7",
           "date": "2026-12-27T05:46:04Z",
-          "localizedDescription": "Oposita 1.1.0.",
+          "localizedDescription": "- **Tarjetas:** puertos, plazos y artículos para repasar en ratos cortos.\n- **iPad:** pantallas adaptadas, en vertical y en horizontal, y avances en común con el iPhone y el Mac.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.1.0/Oposita.ipa",
           "size": 907965,
           "minOSVersion": "16.0"
@@ -50,7 +97,7 @@
           "version": "1.0.4",
           "buildVersion": "6",
           "date": "2026-12-27T05:04:18Z",
-          "localizedDescription": "Oposita 1.0.4.",
+          "localizedDescription": "- Cada pregunta explica también por qué no valen las otras opciones.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.4/Oposita.ipa",
           "size": 896953,
           "minOSVersion": "16.0"
@@ -59,7 +106,7 @@
           "version": "1.0.3",
           "buildVersion": "5",
           "date": "2026-12-27T04:14:46Z",
-          "localizedDescription": "Oposita 1.0.3.",
+          "localizedDescription": "- Consulta del banco de preguntas, con buscador y filtros.\n- Aviso «Está mal» para corregir una pregunta en el Mac.\n- Icono nuevo.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.3/Oposita.ipa",
           "size": 896575,
           "minOSVersion": "16.0"
@@ -68,7 +115,7 @@
           "version": "1.0.2",
           "buildVersion": "4",
           "date": "2026-12-27T03:45:47Z",
-          "localizedDescription": "Oposita 1.0.2.",
+          "localizedDescription": "- El iPhone y el Mac combinan sus avances.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.2/Oposita.ipa",
           "size": 867338,
           "minOSVersion": "16.0"
@@ -77,7 +124,7 @@
           "version": "1.0.1",
           "buildVersion": "3",
           "date": "2026-12-27T02:38:47Z",
-          "localizedDescription": "Oposita 1.0.1.",
+          "localizedDescription": "- Primera versión publicada.",
           "downloadURL": "https://github.com/IsmaelP19/oposita/releases/download/v1.0.1/Oposita.ipa",
           "size": 864134,
           "minOSVersion": "16.0"
