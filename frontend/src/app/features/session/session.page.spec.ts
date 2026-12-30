@@ -19,7 +19,10 @@ function question(position: number): SessionQuestion {
     difficulty: 'EASY',
     statement: `Enunciado ${position + 1}`,
     options: ['Uno', 'Dos', 'Tres'],
+    hideOptions: false,
     selectedIndex: null,
+    confidence: null,
+    mistakeReason: null,
     seenBefore: false,
     leftBlank: false,
     bookmarked: false,
@@ -57,6 +60,7 @@ function session(mode: 'RANDOM' | 'EXAM'): Session {
           sections: [{ name: 'Parte teórica', questionCount: 2 }],
         }
       : null,
+    risk: null,
     serverTime: new Date().toISOString(),
     questions: [question(0), question(1)],
   };
@@ -137,7 +141,7 @@ describe('SessionPage', () => {
     await open('RANDOM');
     await press('2');
     const request = answerRequest('q0');
-    expect(request.request.body).toEqual({ selectedIndex: 1 });
+    expect(request.request.body).toEqual({ selectedIndex: 1, confidence: 'SURE' });
     request.flush({ selectedIndex: 1, correction: correction(false) });
     await settle();
     expect(page().textContent).toContain('Incorrecta');
@@ -260,10 +264,74 @@ describe('SessionPage', () => {
     window.dispatchEvent(new Event('online'));
     await settle();
     const retry = answerRequest('q0');
-    expect(retry.request.body).toEqual({ selectedIndex: 2 });
+    expect(retry.request.body).toEqual({ selectedIndex: 2, confidence: 'SURE' });
     retry.flush({ selectedIndex: 2, correction: null });
     await settle();
     expect(page().textContent).not.toContain('Hay respuestas sin guardar');
+  });
+
+  it('sends how sure the user is, and starts again as sure in the next one', async () => {
+    await open('RANDOM');
+    expect(button('Seguro').getAttribute('aria-pressed')).toBe('true');
+    await click('Al azar');
+    http.expectNone(`${URL}/questions/q0/answer`);
+    await press('1');
+    const request = answerRequest('q0');
+    expect(request.request.body).toEqual({ selectedIndex: 0, confidence: 'GUESS' });
+    request.flush({ selectedIndex: 0, confidence: 'GUESS', correction: correction(true) });
+    await settle();
+    expect(page().textContent).toContain('Has acertado al azar');
+    await click('Siguiente');
+    expect(button('Seguro').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('changes how sure an exam answer is without choosing it again', async () => {
+    await open('EXAM');
+    await press('2');
+    answerRequest('q0').flush({ selectedIndex: 1, confidence: 'SURE', correction: null });
+    await settle();
+    await click('Dudo');
+    const changed = answerRequest('q0');
+    expect(changed.request.body).toEqual({ selectedIndex: 1, confidence: 'UNSURE' });
+    changed.flush({ selectedIndex: 1, confidence: 'UNSURE', correction: null });
+    await settle();
+  });
+
+  it('hides the options until they are asked for', async () => {
+    const test = session('RANDOM');
+    test.questions[0] = { ...question(0), hideOptions: true };
+    await open('RANDOM', test);
+    expect(page().textContent).not.toContain('Tres');
+    await press('1');
+    http.expectNone(`${URL}/questions/q0/answer`);
+    await click('Ver opciones');
+    expect(page().textContent).toContain('Tres');
+    await press('1');
+    answerRequest('q0').flush({
+      selectedIndex: 0,
+      confidence: 'SURE',
+      correction: correction(true),
+    });
+    await settle();
+  });
+
+  it('notes why a question was failed, and removes it', async () => {
+    await open('RANDOM');
+    await press('2');
+    answerRequest('q0').flush({
+      selectedIndex: 1,
+      confidence: 'SURE',
+      correction: correction(false),
+    });
+    await settle();
+    for (const reason of ['MISREAD', null]) {
+      await click('Leí mal');
+      const request = http.expectOne(`${URL}/questions/q0/mistake-reason`);
+      expect(request.request.body).toEqual({ reason });
+      request.flush(null);
+      await settle();
+      expect(button('Leí mal').getAttribute('aria-pressed')).toBe(String(reason !== null));
+    }
   });
 
   it('abandons only after confirming', async () => {

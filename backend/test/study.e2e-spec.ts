@@ -101,14 +101,17 @@ class Study {
       .questions.map(({ correctIndex }) => correctIndex);
   }
 
-  answer(session: SessionView, index: number, selectedIndex: number | null) {
+  answer(
+    session: SessionView,
+    index: number,
+    selectedIndex: number | null,
+    confidence?: string,
+  ) {
     const { id } = session.questions[index];
     return this.ok(
       'PUT',
       `/api/sessions/${session.id}/questions/${id}/answer`,
-      {
-        selectedIndex,
-      },
+      { selectedIndex, confidence },
     );
   }
 
@@ -230,6 +233,7 @@ describe.each([
     for (const index of [0, 1]) {
       expect(await study.answer(session, index, null)).toEqual({
         selectedIndex: null,
+        confidence: null,
         correction: null,
       });
     }
@@ -261,6 +265,96 @@ describe.each([
       lastAnsweredAt: null,
     });
     expect(await study.review(unreached.questionId!)).toBeUndefined();
+  });
+
+  it('asks sooner what was right without being sure', async () => {
+    const session = await study.start({ mode: 'RANDOM', questionCount: 3 });
+    const key = await study.key(session.id);
+    const given = ['SURE', 'UNSURE', 'GUESS'];
+    for (const [index, confidence] of given.entries()) {
+      expect(
+        await study.answer(session, index, key[index], confidence),
+      ).toMatchObject({ confidence, correction: { isCorrect: true } });
+    }
+    const levels = await Promise.all(
+      session.questions.map(async ({ questionId }) => {
+        const review = await study.review(questionId!);
+        return [review!.level, review!.dueOn];
+      }),
+    );
+    expect(levels).toEqual([
+      [1, inDays(1)],
+      [1, inDays(1)],
+      [0, inDays(1)],
+    ]);
+    const { questions, risk } = await study.finish(session);
+    expect(questions.map(({ confidence }) => confidence)).toEqual(given);
+    expect(risk).toBeNull();
+  });
+
+  it('notes why a question was failed, only once it is corrected', async () => {
+    const session = await study.start({ mode: 'RANDOM', questionCount: 3 });
+    const key = await study.key(session.id);
+    const reason = (index: number) =>
+      `/api/sessions/${session.id}/questions/${session.questions[index].id}/mistake-reason`;
+    const body = { reason: 'MISREAD' };
+    await study.answer(session, 0, (key[0] + 1) % 3);
+    await study.answer(session, 1, key[1]);
+    await study.ok('PUT', reason(0), body);
+    for (const index of [1, 2]) {
+      expect(await study.fails('PUT', reason(index), 409, body)).toBe(
+        'NOT_A_MISTAKE',
+      );
+    }
+    await study.fails('PUT', reason(0), 400, { reason: 'OTHER' });
+    await study.fails('PUT', reason(0), 400, {});
+    await study.fails(
+      'PUT',
+      `/api/sessions/${session.id}/questions/${randomUUID()}/mistake-reason`,
+      404,
+      body,
+    );
+    expect((await study.finish(session)).questions[0].mistakeReason).toBe(
+      'MISREAD',
+    );
+    expect((await study.opposition('statistics')).mistakes).toEqual({
+      UNKNOWN: 0,
+      MISREAD: 1,
+      CONFUSED: 0,
+    });
+    await study.ok('PUT', reason(0), { reason: null });
+    expect((await study.opposition('statistics')).mistakes.MISREAD).toBe(0);
+  });
+
+  it('hides the options if asked to, but never in an exam', async () => {
+    const plain = await study.start({ mode: 'RANDOM', questionCount: 30 });
+    expect(plain.questions.some((q) => q.hideOptions)).toBe(false);
+    const test = await study.start({
+      mode: 'RANDOM',
+      questionCount: 30,
+      fromMemory: true,
+    });
+    expect(test.questions.some((q) => q.hideOptions)).toBe(true);
+    const exam = await study.start({ mode: 'EXAM', fromMemory: true });
+    expect(exam.questions.some((q) => q.hideOptions)).toBe(false);
+  });
+
+  it('tells what the risks of an exam were worth', async () => {
+    const exam = await study.start({ mode: 'EXAM' });
+    const key = await study.key(exam.id);
+    await study.answer(exam, 0, key[0], 'SURE');
+    await study.answer(exam, 1, key[1], 'SURE');
+    await study.answer(exam, 2, key[2], 'UNSURE');
+    const wrong = (key[3] + 1) % 3;
+    await study.answer(exam, 3, wrong, 'SURE');
+    // Changed later without choosing another option.
+    await study.answer(exam, 3, wrong, 'GUESS');
+    const open = await study.ok('GET', `/api/sessions/${exam.id}`);
+    expect(open.risk).toBeNull();
+    expect(open.questions[3].confidence).toBe('GUESS');
+    const { risk } = await study.finish(exam);
+    expect(risk!.UNSURE).toBeGreaterThan(0);
+    expect(risk!.GUESS).toBeLessThan(0);
   });
 
   it('counts simultaneous taps on the same question once', async () => {
@@ -791,6 +885,7 @@ describe('server and iPhone with the same copy', () => {
       for (const [index, { id }] of open.questions.entries()) {
         await same('PUT', `/api/sessions/${open.id}/questions/${id}/answer`, {
           selectedIndex: index % 4 === 3 ? null : index % 3,
+          confidence: ['SURE', 'UNSURE', 'GUESS'][index % 5],
         });
       }
       await same('POST', `/api/sessions/${open.id}/finish`);
@@ -888,6 +983,43 @@ describe('merging the server and the iPhone', () => {
     await agree();
     expect((await finished(second)).sessions).toHaveLength(1);
     expect((await second.progress()).reviews).toHaveLength(8);
+  });
+
+  it('brings the reasons of the iPhone without losing the material', async () => {
+    await startEqual(bank);
+    const { id, questions } = await practise(server, 2);
+    const prisma = app.get(PrismaService);
+    const { topicId } = bank.bank[0].questions[0];
+    const document = await prisma.topicDocument.create({
+      data: {
+        topicId,
+        fileName: 'tema.pdf',
+        sha256: randomUUID(),
+        markdown: 'Texto',
+        pageCount: 1,
+      },
+    });
+    const [failed, , right] = questions;
+    await prisma.testSessionQuestion.update({
+      where: { id: right.id },
+      data: { documentId: document.id },
+    });
+    await merge(phone, server);
+    const [test] = (await phone.progress()).sessions;
+    await phone.ok(
+      'PUT',
+      `/api/sessions/${test.id}/questions/${test.questions[0].id}/mistake-reason`,
+      { reason: 'CONFUSED' },
+    );
+    await merge(server, phone);
+    await agree();
+    const seen = await server.ok('GET', `/api/sessions/${id}`);
+    expect(seen.questions[0]).toMatchObject({
+      id: failed.id,
+      mistakeReason: 'CONFUSED',
+    });
+    expect(seen.questions[2].correction.documentId).toBe(document.id);
+    await prisma.topicDocument.delete({ where: { id: document.id } });
   });
 
   it('reviews on the server what was reported on the iPhone', async () => {

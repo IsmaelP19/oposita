@@ -58,6 +58,8 @@ if you touched the API.
   ports outside `127.0.0.1`.
 - **Do not edit an applied migration.** Add another one.
 - **Do not run `prisma migrate reset`** or delete volumes without the owner's explicit consent.
+- **Pictures of the store are public.** Take `mobile/screenshots` with the sample questions and made-up cards, never with
+  the owner's bank. Each version needs its notes in `mobile/notes.mjs`.
 - **Do not commit `.env`**, certificates or dumps.
 
 ## Backend conventions

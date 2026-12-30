@@ -1,6 +1,8 @@
 import { daysBetween, formatDay } from '../common/calendar.js';
 import {
+  MISTAKE_REASONS,
   toNumber,
+  type MistakeReason,
   type Numeric,
   type ProgressStatus,
   type QuestionType,
@@ -173,6 +175,8 @@ export function toStatisticsView(data: {
   results: readonly RecentResult[];
   daily: DailyResult[];
   blankAnswers: number;
+  /** Failed answers with each reason. Those without any are left out. */
+  mistakes: readonly { reason: MistakeReason; count: number }[];
   /** Latest first. */
   exams: readonly SessionRecord[];
 }) {
@@ -181,6 +185,12 @@ export function toStatisticsView(data: {
     topics: data.topics,
     weakTopics: findWeakTopics(data.results),
     daily: data.daily,
+    mistakes: Object.fromEntries(
+      MISTAKE_REASONS.map((reason) => [
+        reason,
+        data.mistakes.find((item) => item.reason === reason)?.count ?? 0,
+      ]),
+    ) as Record<MistakeReason, number>,
     exams: [...data.exams].reverse().map((exam) => ({
       ...toSessionSummary(exam),
       passScore: (exam.examRules as ExamRules | null)?.passScore,

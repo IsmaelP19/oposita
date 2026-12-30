@@ -1,4 +1,10 @@
-import { scoreExam, type ScoredAnswer, type ScoringRules } from './scoring.js';
+import type { Confidence } from '../common/domain.js';
+import {
+  riskBalance,
+  scoreExam,
+  type ScoredAnswer,
+  type ScoringRules,
+} from './scoring.js';
 
 const MAIRENA: ScoringRules = {
   maxScore: 10,
@@ -90,5 +96,31 @@ describe('scoreExam', () => {
 
   it('returns zero for an empty exam', () => {
     expect(scoreExam([], MAIRENA)).toMatchObject({ score: 0, passed: false });
+  });
+});
+
+describe('riskBalance', () => {
+  const given = (confidence: Confidence, list: ScoredAnswer[]) =>
+    list.map((answer) => ({ ...answer, confidence }));
+
+  it('compares each kind of risk with leaving it blank', () => {
+    const exam = [
+      ...given('SURE', answers(6, 0, 0)),
+      ...given('UNSURE', answers(2, 0, 0)),
+      ...given('GUESS', answers(0, 2, 0)),
+    ];
+    expect(riskBalance(exam, MAIRENA)).toEqual({ UNSURE: 2, GUESS: -0.67 });
+  });
+
+  it('says nothing without risks, and takes no more than there was', () => {
+    expect(riskBalance(given('SURE', answers(1, 1, 0)), MAIRENA)).toEqual({
+      UNSURE: null,
+      GUESS: null,
+    });
+    const lost = [
+      ...given('SURE', answers(0, 5, 0)),
+      ...given('GUESS', answers(0, 5, 0)),
+    ];
+    expect(riskBalance(lost, MAIRENA).GUESS).toBe(0);
   });
 });

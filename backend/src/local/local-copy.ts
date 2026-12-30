@@ -364,6 +364,7 @@ export class LocalCopy {
       reviews: reviews as unknown as CopiedProgress['reviews'],
       sessions: sessions.map(({ oppositionId: _, ...session }) => ({
         ...decode<Omit<CopiedSession, 'questions'>>(session, {
+          fromMemory: 'boolean',
           examRules: 'json',
           passed: 'boolean',
         }),

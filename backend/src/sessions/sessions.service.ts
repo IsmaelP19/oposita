@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { CurrentUserData } from '../auth/auth.decorators.js';
 import { AppError } from '../common/app-error.js';
+import type { MistakeReason } from '../common/domain.js';
 import { pageArgs, type Page } from '../common/pagination.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { OppositionsService } from '../oppositions/oppositions.service.js';
@@ -13,9 +14,11 @@ import type {
   ListSessionsQuery,
 } from './sessions.dto.js';
 import {
+  checkMistake,
   DEADLINE_GRACE_MS,
   decideAnswer,
   gradeSession,
+  hidesOptions,
   isExpired,
   sessionDeadline,
   sessionTitle,
@@ -87,6 +90,7 @@ export class SessionsService {
         oppositionId: dto.oppositionId,
         mode: dto.mode,
         title: sessionTitle(dto, rules, questions),
+        fromMemory: hidesOptions(dto),
         examRules: (rules as unknown as Prisma.InputJsonObject) ?? undefined,
         totalQuestions: questions.length,
         startedAt,
@@ -143,7 +147,7 @@ export class SessionsService {
     userId: string,
     id: string,
     sessionQuestionId: string,
-    { selectedIndex }: AnswerDto,
+    { selectedIndex, confidence = null }: AnswerDto,
   ) {
     return this.prisma.withUserLock(userId, async (tx) => {
       const session = await tx.testSession.findFirst({
@@ -156,7 +160,7 @@ export class SessionsService {
       const { changes, outcome, reveals } = decideAnswer(
         session,
         question,
-        selectedIndex,
+        { selectedIndex, confidence },
         new Date(),
       );
       const saved = changes
@@ -172,8 +176,28 @@ export class SessionsService {
       }
       return {
         selectedIndex: saved.selectedIndex,
+        confidence: saved.confidence,
         correction: reveals ? toCorrection(saved) : null,
       };
+    });
+  }
+
+  async setMistakeReason(
+    userId: string,
+    id: string,
+    sessionQuestionId: string,
+    mistakeReason: MistakeReason | null,
+  ): Promise<void> {
+    await this.prisma.withUserLock(userId, async (tx) => {
+      const question = await tx.testSessionQuestion.findFirst({
+        where: { id: sessionQuestionId, session: { id, userId } },
+      });
+      if (!question) throw AppError.notFound('La pregunta');
+      checkMistake(question);
+      await tx.testSessionQuestion.update({
+        where: { id: question.id },
+        data: { mistakeReason, mistakeReasonAt: new Date() },
+      });
     });
   }
 

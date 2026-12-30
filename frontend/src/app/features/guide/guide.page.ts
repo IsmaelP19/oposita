@@ -67,6 +67,17 @@ interface Place {
             Al practicar ves la solución en cuanto respondes. En un simulacro, solo al entregarlo.
           </li>
           <li>
+            Antes de responder, di si lo haces «Seguro», si «Dudo» o «Al azar». Si no tocas nada,
+            cuenta como «Seguro».
+          </li>
+          <li>
+            Si fallas, puedes indicar el motivo. En Progreso verás cuál se repite más y qué hacer.
+          </li>
+          <li>
+            Con «Responder de memoria», en Practicar y en Repaso, las opciones salen tapadas. No se
+            tapan en las preguntas que no se entienden sin ellas.
+          </li>
+          <li>
             Si dudas, pasa a la siguiente: la pregunta queda pendiente y puedes volver antes de
             terminar.
           </li>
@@ -85,6 +96,9 @@ interface Place {
           <li>Cada pregunta que aciertas vuelve a los 1, 3, 7, 16 y 35 días.</li>
           <li>
             Si la fallas o la dejas en blanco, pasa a «Errores» y empieza de nuevo ese mismo día.
+          </li>
+          <li>
+            Si la aciertas al azar, vuelve al día siguiente. Si dudabas, se repite el mismo plazo.
           </li>
           <li>
             Queda consolidada cuando la aciertas en varios repasos seguidos, cada uno en su día.
@@ -116,6 +130,10 @@ interface Place {
           Los simulacros usan las reglas de tu oposición, que puedes ver antes de empezar. Las
           respuestas en blanco no suman ni restan. Las prácticas no tienen nota, solo porcentaje de
           aciertos.
+        </p>
+        <p class="mt-3">
+          Al entregar un simulacro verás cuántos puntos has ganado o perdido en las que respondiste
+          con dudas o al azar.
         </p>
       </section>
 

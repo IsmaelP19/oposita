@@ -205,8 +205,14 @@ export interface Statistics {
   topics: TopicProgress[];
   weakTopics: WeakTopic[];
   daily: DailyResult[];
+  /** Failed answers whose reason was given. */
+  mistakes: Record<MistakeReason, number>;
   exams: (SessionSummary & { passScore?: number })[];
 }
+
+/** How sure the user was when answering. */
+export type Confidence = 'SURE' | 'UNSURE' | 'GUESS';
+export type MistakeReason = 'UNKNOWN' | 'MISREAD' | 'CONFUSED';
 
 export interface Correction {
   isCorrect: boolean | null;
@@ -234,7 +240,12 @@ export interface SessionQuestion {
   difficulty: Difficulty;
   statement: string;
   options: string[];
+  /** Asked to answer from memory, before seeing the options. */
+  hideOptions: boolean;
   selectedIndex: number | null;
+  /** Null for blanks, and for the answers from before it was asked. */
+  confidence: Confidence | null;
+  mistakeReason: MistakeReason | null;
   /** Skipped while practising, or without an answer in a submitted exam. */
   leftBlank: boolean;
   /** The user already knew the question when the test started. */
@@ -256,6 +267,11 @@ export interface Session extends SessionSummary {
     durationMinutes: number | null;
     sections: { name: string; questionCount: number }[];
   } | null;
+  /**
+   * Points of an exam won or lost by answering with doubts and at random,
+   * instead of leaving it blank. Null if there were none.
+   */
+  risk: Record<Exclude<Confidence, 'SURE'>, number | null> | null;
   serverTime: string;
   questions: SessionQuestion[];
 }
@@ -268,6 +284,7 @@ export interface CreateSession {
   questionCount?: number;
   randomOrder?: boolean;
   onlyNew?: boolean;
+  fromMemory?: boolean;
   examConfigurationId?: string;
 }
 

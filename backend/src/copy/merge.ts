@@ -3,6 +3,7 @@ import {
   fitToExam,
   recordAnswer,
   spreadOf,
+  toOutcome,
   type AnswerOutcome,
   type QuestionProgress,
 } from '../progress/progress.js';
@@ -55,7 +56,7 @@ export function mergeProgress(
     if (!counts(session.finishedAt)) continue;
     const key = sessionKey(session);
     const other = sessions.get(key);
-    sessions.set(key, other ? furthest(other, session) : session);
+    sessions.set(key, other ? joinTest(other, session) : session);
   }
 
   return tidy({
@@ -215,6 +216,49 @@ function furthest(a: CopiedSession, b: CopiedSession): CopiedSession {
   return compare(order(a), order(b)) >= 0 ? a : b;
 }
 
+type Asked = CopiedSession['questions'][number];
+
+/**
+ * The same test on both. What was noted about each answer may have changed
+ * later on either, and a device that was not updated does not have it.
+ */
+function joinTest(a: CopiedSession, b: CopiedSession): CopiedSession {
+  const kept = furthest(a, b);
+  const others = new Map(
+    (kept === a ? b : a).questions.map((asked) => [asked.position, asked]),
+  );
+  return {
+    ...kept,
+    fromMemory: a.fromMemory || b.fromMemory,
+    questions: kept.questions.map((asked) => {
+      const other = others.get(asked.position);
+      return other && other.selectedIndex === asked.selectedIndex
+        ? joinNotes(asked, other)
+        : asked;
+    }),
+  };
+}
+
+function joinNotes(asked: Asked, other: Asked): Asked {
+  const change = ({ mistakeReason, mistakeReasonAt }: Asked) => [
+    mistakeReasonAt ?? '',
+    mistakeReason ?? '',
+  ];
+  const { mistakeReason, mistakeReasonAt } =
+    compare(change(asked), change(other)) >= 0 ? asked : other;
+  return {
+    ...asked,
+    // It does not change once corrected. If it did, any fixed choice is good.
+    confidence:
+      [asked.confidence, other.confidence]
+        .filter((value) => value !== null)
+        .sort()
+        .at(-1) ?? null,
+    mistakeReason,
+    mistakeReasonAt,
+  };
+}
+
 /** Keeps the identifiers of this device, which an open page may be using. */
 function withIds(session: CopiedSession, here: CopiedSession): CopiedSession {
   if (session === here) return session;
@@ -236,7 +280,8 @@ function answersOf(session: CopiedSession): Answer[] {
   const isDone = status === 'COMPLETED';
   const isPractice = hasImmediateFeedback(mode);
   return session.questions.flatMap((question): Answer[] => {
-    const { questionId, position, selectedIndex, correctIndex } = question;
+    const { questionId, position, selectedIndex, correctIndex, confidence } =
+      question;
     if (questionId === null) return [];
     const isBlank = selectedIndex === null;
     const isRecorded =
@@ -249,20 +294,16 @@ function answersOf(session: CopiedSession): Answer[] {
         questionId,
         key: `${sessionKey(session)} ${position}`,
         at: isPractice && !isBlank ? (question.answeredAt ?? end) : end,
-        outcome: isBlank
-          ? 'blank'
-          : selectedIndex === correctIndex
-            ? 'correct'
-            : 'wrong',
+        outcome: toOutcome(
+          isBlank ? null : selectedIndex === correctIndex,
+          confidence,
+        ),
       },
     ];
   });
 }
 
-const isSkippedCopy = ({
-  selectedIndex,
-  answeredAt,
-}: CopiedSession['questions'][number]) =>
+const isSkippedCopy = ({ selectedIndex, answeredAt }: Asked) =>
   isSkipped({
     selectedIndex,
     answeredAt: answeredAt === null ? null : new Date(answeredAt),

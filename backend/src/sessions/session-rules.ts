@@ -1,12 +1,13 @@
 import { AppError } from '../common/app-error.js';
 import {
   toNumber,
+  type Confidence,
   type Numeric,
   type SessionMode,
   type SessionStatus,
 } from '../common/domain.js';
 import { scoreExam } from '../exams/scoring.js';
-import type { AnswerOutcome } from '../progress/progress.js';
+import { toOutcome, type AnswerOutcome } from '../progress/progress.js';
 import {
   hasImmediateFeedback,
   isSkipped,
@@ -38,12 +39,17 @@ export interface SessionRequest {
   questionCount?: number;
   randomOrder?: boolean;
   onlyNew?: boolean;
+  fromMemory?: boolean;
   examConfigurationId?: string;
 }
 
 /** The other modes need a number of questions. */
 export const hasFixedLength = (mode: SessionMode) =>
   FIXED_LENGTH.includes(mode);
+
+/** An exam always shows its options, like the real one. */
+export const hidesOptions = ({ mode, fromMemory }: SessionRequest) =>
+  mode !== 'EXAM' && fromMemory === true;
 
 export function sessionTitle(
   { mode, caseName }: SessionRequest,
@@ -86,15 +92,18 @@ export function isExpired({
   );
 }
 
-function toOutcome(isCorrect: boolean | null): AnswerOutcome {
-  if (isCorrect === null) return 'blank';
-  return isCorrect ? 'correct' : 'wrong';
+export interface GivenAnswer {
+  /** Position in the options as shown. Null leaves it blank for now. */
+  selectedIndex: number | null;
+  /** Null if the client did not ask. */
+  confidence: Confidence | null;
 }
 
 export interface AnswerDecision {
   /** What changes in the question. Null if nothing does. */
   changes: {
     selectedIndex?: number | null;
+    confidence?: Confidence | null;
     isCorrect?: boolean;
     answeredAt: Date | null;
   } | null;
@@ -115,7 +124,7 @@ export function decideAnswer(
     correctIndex: number;
     selectedIndex: number | null;
   },
-  selectedIndex: number | null,
+  { selectedIndex, confidence }: GivenAnswer,
   now: Date,
 ): AnswerDecision {
   if (session.status !== 'IN_PROGRESS' || isExpired(session)) {
@@ -128,9 +137,11 @@ export function decideAnswer(
     throw AppError.badRequest('INVALID_OPTION', 'La opción elegida no existe.');
   }
   if (!hasImmediateFeedback(session.mode)) {
-    const answeredAt = selectedIndex === null ? null : now;
     return {
-      changes: { selectedIndex, answeredAt },
+      changes:
+        selectedIndex === null
+          ? { selectedIndex, confidence: null, answeredAt: null }
+          : { selectedIndex, confidence, answeredAt: now },
       outcome: null,
       reveals: false,
     };
@@ -144,15 +155,30 @@ export function decideAnswer(
   }
   const isCorrect = selectedIndex === question.correctIndex;
   return {
-    changes: { selectedIndex, isCorrect, answeredAt: now },
-    outcome: toOutcome(isCorrect),
+    changes: { selectedIndex, confidence, isCorrect, answeredAt: now },
+    outcome: toOutcome(isCorrect, confidence),
     reveals: true,
   };
+}
+
+/** Only what has been corrected, so that asking tells nothing about the rest. */
+export function checkMistake({
+  isCorrect,
+}: {
+  isCorrect: boolean | null;
+}): void {
+  if (isCorrect !== false) {
+    throw AppError.conflict(
+      'NOT_A_MISTAKE',
+      'Solo puedes indicar el motivo de una respuesta fallada.',
+    );
+  }
 }
 
 interface GradedQuestion {
   questionId: string | null;
   selectedIndex: number | null;
+  confidence: Confidence | null;
   correctIndex: number;
   answeredAt: Date | null;
   pointsPerQuestion: Numeric;
@@ -196,9 +222,9 @@ export function gradeSession(
   );
   const { deadlineAt } = session;
   return {
-    answers: recorded.map(({ questionId, isCorrect }) => ({
+    answers: recorded.map(({ questionId, isCorrect, confidence }) => ({
       questionId,
-      outcome: toOutcome(isCorrect),
+      outcome: toOutcome(isCorrect, confidence),
     })),
     result: {
       status: 'COMPLETED' as const,

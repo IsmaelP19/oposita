@@ -1,6 +1,6 @@
 import { NodeDatabase } from '../../test/node-database.js';
 import { LocalEngine } from '../local/engine.js';
-import type { CopiedProgress, Copy } from './copy-format.js';
+import type { CopiedProgress, CopiedSession, Copy } from './copy-format.js';
 import { mergeProgress, resetAfterRestore, sameProgress } from './merge.js';
 
 const SETTINGS = { timeZone: 'Europe/Madrid', consolidationStreak: 3 };
@@ -112,7 +112,11 @@ class Device {
     );
 
   /** `answers`: an option, null to leave it blank or undefined to stop there. */
-  async start(mode: string, answers: (number | null | undefined)[]) {
+  async start(
+    mode: string,
+    answers: (number | null | undefined)[],
+    confidence?: string,
+  ) {
     const session = await this.send<{
       id: string;
       questions: { id: string; questionId: string }[];
@@ -128,10 +132,26 @@ class Device {
       await this.send(
         'PUT',
         `sessions/${session.id}/questions/${question.id}/answer`,
-        { selectedIndex },
+        { selectedIndex, confidence },
       );
     }
     return session;
+  }
+
+  /** Of a wrong answer, or nothing if there is none. */
+  async explain(sessionId: string, reason: string | null) {
+    const { questions } = await this.send<{
+      questions: { id: string; correction: { isCorrect: boolean } | null }[];
+    }>('GET', `sessions/${sessionId}`);
+    const wrong = questions.find(
+      ({ correction }) => correction?.isCorrect === false,
+    );
+    if (!wrong) return;
+    await this.send(
+      'PUT',
+      `sessions/${sessionId}/questions/${wrong.id}/mistake-reason`,
+      { reason },
+    );
   }
 
   finish = (id: string) => this.send('POST', `sessions/${id}/finish`);
@@ -215,7 +235,11 @@ describe('merging the Mac and the iPhone', () => {
             if (choice === 7) return undefined;
             return choice === 6 ? null : choice < 4 ? 0 : 1;
           });
-          const { id } = await device.start(mode, answers);
+          const { id } = await device.start(
+            mode,
+            answers,
+            [undefined, 'SURE', 'UNSURE', 'GUESS'][next(4)],
+          );
           if (next(4) > 0) await device.finish(id);
           else if (next(2)) await device.send('POST', `sessions/${id}/abandon`);
           // An exam is submitted by itself, at an hour that depends on when
@@ -227,6 +251,14 @@ describe('merging the Mac and the iPhone', () => {
         } else if (action < 10) {
           const other = device === mac ? phone : mac;
           await device.merge(other);
+        } else if (next(2)) {
+          // Of any finished test that is here, also from the other device.
+          const { sessions } = await device.progress();
+          const done = sessions.filter(({ status }) => status === 'COMPLETED');
+          const reason = [null, 'UNKNOWN', 'MISREAD', 'CONFUSED'][next(4)];
+          if (done.length > 0) {
+            await device.explain(done[next(done.length)].id, reason);
+          }
         } else {
           const id = uuid(100 + next(12));
           const path = next(2) ? `bookmarks/${id}` : `questions/${id}/report`;
@@ -441,6 +473,51 @@ describe('merging the Mac and the iPhone', () => {
     await settle();
     const [session] = (await mac.progress()).sessions;
     expect(session).toMatchObject({ id, status: 'COMPLETED' });
+  });
+
+  it('takes the last reason of a mistake, also when it is removed', async () => {
+    const { id } = await mac.start('RANDOM', [1], 'SURE');
+    await mac.finish(id);
+    await settle();
+    const reason = async (device: Device) =>
+      (await device.progress()).sessions[0].questions[0].mistakeReason;
+    await mac.explain(id, 'MISREAD');
+    await phone.explain(id, 'CONFUSED');
+    await settle();
+    expect(await reason(mac)).toBe('CONFUSED');
+    await mac.explain(id, null);
+    await settle();
+    expect(await reason(phone)).toBeNull();
+  });
+
+  it('loses nothing through a device that was not updated', async () => {
+    const { id } = await mac.start('RANDOM', [0, 1], 'GUESS');
+    await mac.finish(id);
+    await mac.explain(id, 'MISREAD');
+    const before = await mac.progress();
+    // It drops what it does not know, and counts the guess as known.
+    await phone.merge(mac);
+    const old = await phone.copy();
+    for (const asked of old.progress[0].sessions[0].questions as Partial<
+      CopiedSession['questions'][number]
+    >[]) {
+      delete asked.confidence;
+      delete asked.mistakeReason;
+      delete asked.mistakeReasonAt;
+    }
+    for (const review of old.progress[0].reviews) {
+      if (review.correctCount === 0) continue;
+      review.level = 1;
+      review.updatedAt = '2027-02-01T00:00:00.000Z';
+    }
+    expect(await mac.send('POST', 'copy/merge', old)).toMatchObject({
+      changed: false,
+    });
+    expect(await mac.progress()).toEqual(before);
+    // And once it is updated, it gets everything back.
+    await phone.restore(old);
+    await settle();
+    expect((await phone.progress()).reviews).toEqual(before.reviews);
   });
 
   it('reads the copies of before', async () => {

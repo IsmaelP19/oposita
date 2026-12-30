@@ -1,8 +1,20 @@
 import { AppError } from '../common/app-error.js';
 import { addDays } from '../common/calendar.js';
-import type { ProgressStatus } from '../common/domain.js';
+import type { Confidence, ProgressStatus } from '../common/domain.js';
 
-export type AnswerOutcome = 'correct' | 'wrong' | 'blank';
+/** `doubtful` and `lucky` are right answers given with doubts or at random. */
+export type AnswerOutcome =
+  'correct' | 'doubtful' | 'lucky' | 'wrong' | 'blank';
+
+export function toOutcome(
+  isCorrect: boolean | null,
+  confidence: Confidence | null,
+): AnswerOutcome {
+  if (isCorrect === null) return 'blank';
+  if (!isCorrect) return 'wrong';
+  if (confidence === 'GUESS') return 'lucky';
+  return confidence === 'UNSURE' ? 'doubtful' : 'correct';
+}
 
 /** Days until the next review after reaching each level, from level 1 on. */
 export const REVIEW_INTERVALS = [1, 3, 7, 16, 35] as const;
@@ -61,6 +73,9 @@ export function spreadOf(questionId: string): number {
  * question cannot be consolidated in one afternoon. A mistake starts again
  * today, and so does a blank, which is only counted apart.
  *
+ * A right answer with doubts waits the same days again instead of more. One at
+ * random proves nothing: the level stays and the question is back tomorrow.
+ *
  * A failed question stays FAILED until it reaches `consolidationLevel`.
  */
 export function applyAnswer(
@@ -69,7 +84,7 @@ export function applyAnswer(
   today: Date,
   consolidationLevel: number,
 ): QuestionProgress {
-  if (outcome !== 'correct') {
+  if (outcome === 'wrong' || outcome === 'blank') {
     const isBlank = outcome === 'blank';
     return {
       ...previous,
@@ -83,11 +98,24 @@ export function applyAnswer(
   }
 
   const correctCount = previous.correctCount + 1;
+  if (outcome === 'lucky') {
+    const tomorrow = addDays(today, 1);
+    return {
+      ...previous,
+      status: previous.status === 'FAILED' ? 'FAILED' : 'CORRECT',
+      correctCount,
+      dueOn: tomorrow,
+      idealDueOn: tomorrow,
+    };
+  }
   const isEarly =
     previous.level > 0 && previous.dueOn !== null && previous.dueOn > today;
   if (isEarly) return { ...previous, correctCount };
 
-  const level = Math.min(previous.level + 1, MAX_LEVEL);
+  const level =
+    outcome === 'doubtful'
+      ? Math.max(previous.level, 1)
+      : Math.min(previous.level + 1, MAX_LEVEL);
   const dueOn = addDays(today, REVIEW_INTERVALS[level - 1]);
   let status: ProgressStatus = 'CORRECT';
   if (level >= consolidationLevel) status = 'CONSOLIDATED';

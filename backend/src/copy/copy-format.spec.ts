@@ -115,6 +115,60 @@ describe('parseCopy', () => {
     ]);
   });
 
+  it('reads the tests from before noting how each answer was given', () => {
+    const at = '2026-12-26T10:00:00.000Z';
+    const asked = {
+      id: id(90),
+      position: 0,
+      sectionPosition: 0,
+      questionId: null,
+      questionVersion: 1,
+      topicId: null,
+      topicNumber: 1,
+      topicTitle: 'T',
+      type: 'THEORETICAL',
+      difficulty: 'EASY',
+      statement: '¿?',
+      explanation: null,
+      source: null,
+      reference: null,
+      isGenerated: false,
+      sourcePage: null,
+      seenBefore: false,
+      options: ['a', 'b'],
+      correctIndex: 0,
+      selectedIndex: 1,
+      isCorrect: false,
+      pointsPerQuestion: 1,
+      answeredAt: at,
+    };
+    const test = {
+      id: id(91),
+      mode: 'RANDOM',
+      status: 'COMPLETED',
+      title: 'Test',
+      examRules: null,
+      totalQuestions: 1,
+      correctCount: 0,
+      wrongCount: 1,
+      blankCount: 0,
+      score: null,
+      passed: null,
+      startedAt: at,
+      deadlineAt: null,
+      finishedAt: at,
+      questions: [asked],
+    };
+    const old = valid() as { progress: { sessions: object[] }[] };
+    old.progress[0].sessions = [test];
+    expect(parseCopy(old).progress[0].sessions[0]).toMatchObject({
+      fromMemory: false,
+      questions: [
+        { confidence: null, mistakeReason: null, mistakeReasonAt: null },
+      ],
+    });
+  });
+
   it('reads the copies from before the cards, and checks these', () => {
     const old = valid() as { bank: object[]; progress: object[] };
     const { cards: _, ...bank } = valid().bank[0];

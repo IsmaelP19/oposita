@@ -1,6 +1,10 @@
 import { AppError } from '../common/app-error.js';
 import { formatDay } from '../common/calendar.js';
-import type { SessionMode, SessionStatus } from '../common/domain.js';
+import type {
+  MistakeReason,
+  SessionMode,
+  SessionStatus,
+} from '../common/domain.js';
 import {
   drawExam,
   drawInitial,
@@ -14,12 +18,15 @@ import {
   type QuestionSnapshot,
 } from '../sessions/picking.js';
 import {
+  checkMistake,
   DEADLINE_GRACE_MS,
   decideAnswer,
   gradeSession,
+  hidesOptions,
   isExpired,
   sessionDeadline,
   sessionTitle,
+  type GivenAnswer,
   type SessionRequest,
 } from '../sessions/session-rules.js';
 import {
@@ -48,6 +55,7 @@ type StoredSession = SessionRecord & { questions: StoredQuestion[] };
 
 export const toSession = <T extends SessionRecord>(row: Row): T =>
   decode<T>(row, {
+    fromMemory: 'boolean',
     examRules: 'json',
     passed: 'boolean',
     startedAt: 'date',
@@ -97,6 +105,7 @@ export class LocalSessions {
           mode,
           status: 'IN_PROGRESS',
           title: sessionTitle(request, rules, questions),
+          fromMemory: hidesOptions(request),
           examRules: rules,
           totalQuestions: questions.length,
           correctCount: 0,
@@ -153,11 +162,7 @@ export class LocalSessions {
     return isExpired(session) ? this.finish(id) : this.view(session);
   }
 
-  async answer(
-    id: string,
-    sessionQuestionId: string,
-    selectedIndex: number | null,
-  ) {
+  async answer(id: string, sessionQuestionId: string, given: GivenAnswer) {
     const [row] = await this.db.run('SELECT * FROM session WHERE id = ?', [id]);
     const [asked] = await this.db.run(
       'SELECT * FROM sessionQuestion WHERE id = ? AND sessionId = ?',
@@ -170,7 +175,7 @@ export class LocalSessions {
     const { changes, outcome, reveals } = decideAnswer(
       session,
       question,
-      selectedIndex,
+      given,
       now,
     );
     if (changes) {
@@ -188,8 +193,28 @@ export class LocalSessions {
     const saved = { ...question, ...changes };
     return {
       selectedIndex: saved.selectedIndex,
+      confidence: saved.confidence,
       correction: reveals ? toCorrection(saved) : null,
     };
+  }
+
+  async setMistakeReason(
+    id: string,
+    sessionQuestionId: string,
+    mistakeReason: MistakeReason | null,
+  ): Promise<void> {
+    const [row] = await this.db.run(
+      'SELECT * FROM sessionQuestion WHERE id = ? AND sessionId = ?',
+      [sessionQuestionId, id],
+    );
+    if (!row) throw AppError.notFound('La pregunta');
+    checkMistake(toQuestion(row));
+    await this.db.write([
+      update('sessionQuestion', sessionQuestionId, {
+        mistakeReason,
+        mistakeReasonAt: new Date(),
+      }),
+    ]);
   }
 
   /** Corrects the test. Calling it again returns the same result. */

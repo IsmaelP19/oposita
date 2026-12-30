@@ -315,6 +315,7 @@ export class CopyService {
           mode: session.mode,
           status: session.status,
           title: session.title,
+          fromMemory: session.fromMemory,
           examRules: session.examRules as unknown as ExamRules | null,
           totalQuestions: session.totalQuestions,
           correctCount: session.correctCount,
@@ -330,6 +331,7 @@ export class CopyService {
               ...question,
               pointsPerQuestion: question.pointsPerQuestion.toNumber(),
               answeredAt: question.answeredAt?.toISOString() ?? null,
+              mistakeReasonAt: question.mistakeReasonAt?.toISOString() ?? null,
             }),
           ),
         })),
@@ -587,11 +589,22 @@ export class CopyService {
   ): Promise<void> {
     const { oppositionId } = after;
     const sessions = changes(before.sessions, after.sessions, ({ id }) => id);
+    // The copies say nothing of the material, which is only here.
+    const material = await tx.testSessionQuestion.findMany({
+      where: { sessionId: { in: sessions.removed }, documentId: { not: null } },
+      select: { id: true, documentId: true },
+    });
     await tx.testSession.deleteMany({
       where: { userId, id: { in: sessions.removed } },
     });
     const owner = { userId, oppositionId };
     await this.restoreSessions(tx, owner, sessions.added, (id) => id);
+    for (const { id, documentId } of material) {
+      await tx.testSessionQuestion.updateMany({
+        where: { id },
+        data: { documentId },
+      });
+    }
 
     const key = ({ questionId }: { questionId: string }) => questionId;
     const reviews = changes(before.reviews, after.reviews, key);

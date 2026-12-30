@@ -1,6 +1,6 @@
 import { AppError } from '../common/app-error.js';
 import { calendarDay, formatDay } from '../common/calendar.js';
-import type { ProgressStatus } from '../common/domain.js';
+import type { MistakeReason, ProgressStatus } from '../common/domain.js';
 import type { SessionRecord } from '../sessions/session-view.js';
 import {
   EXAM_HISTORY,
@@ -159,7 +159,18 @@ export class LocalStats {
        ORDER BY finishedAt DESC LIMIT ?`,
       [id, EXAM_HISTORY],
     );
+    const mistakes = await this.db.run(
+      `SELECT sq.mistakeReason AS reason, count(*) AS count
+       FROM sessionQuestion sq JOIN session s ON s.id = sq.sessionId
+       WHERE s.oppositionId = ? AND sq.mistakeReason IS NOT NULL
+       GROUP BY sq.mistakeReason`,
+      [id],
+    );
     return toStatisticsView({
+      mistakes: mistakes as unknown as {
+        reason: MistakeReason;
+        count: number;
+      }[],
       topics: await this.topicProgress(id),
       results: await this.recentResults(id),
       daily: await this.dailyResults(id),

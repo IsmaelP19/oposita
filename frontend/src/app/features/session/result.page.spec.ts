@@ -15,6 +15,8 @@ function question(position: number, isCorrect: boolean | null, seenBefore: boole
     statement: `Enunciado ${position}`,
     options: ['Uno', 'Dos', 'Tres'],
     selectedIndex: isCorrect === null ? null : isCorrect ? 0 : 1,
+    confidence: null,
+    mistakeReason: null,
     leftBlank: isCorrect === null,
     seenBefore,
     bookmarked: false,
@@ -47,6 +49,7 @@ const EXAM = {
   startedAt: '2026-12-26T10:00:00Z',
   finishedAt: '2026-12-26T10:30:00Z',
   rules: null,
+  risk: null,
   questions: [
     question(0, true, false),
     question(1, false, false),
@@ -76,6 +79,28 @@ describe('ResultPage', () => {
     expect(page.text).toContain('Enunciado 1');
     await page.click('Repasar mis errores');
     expect(await page.startedTest()).toMatchObject({ mode: 'REVIEW', questionCount: 20 });
+  });
+
+  it('sets apart what was known, and starts with the mistakes made being sure', async () => {
+    const given = ['UNSURE', 'GUESS', 'SURE', null, 'SURE'] as const;
+    const questions = [...EXAM.questions, question(4, false, false)].map((item, index) => ({
+      ...item,
+      confidence: given[index],
+    }));
+    const page = await open({ ...EXAM, questions, risk: { UNSURE: 0.5, GUESS: -0.33 } });
+    expect(page.text).toContain('Con dudas');
+    expect(page.text).toContain('+0,50 puntos');
+    expect(page.text).toContain('−0,33 puntos');
+    expect(page.text).toContain('1 pregunta que creías saber');
+    await page.click('Errores 2');
+    const [first] = page.element.querySelectorAll('details');
+    expect(first.textContent).toContain('Enunciado 4');
+    expect(first.textContent).toContain('Creías saberla');
+  });
+
+  it('says nothing of it when every answer was sure', async () => {
+    const { text } = await open(EXAM);
+    expect(text).not.toContain('Según cómo respondiste');
   });
 
   it('goes back to a test that is not finished', async () => {

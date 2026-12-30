@@ -61,8 +61,8 @@ type Origin = 'TOPICS' | 'ALL' | 'CASES';
           }
         </div>
 
-        @if (origin() !== 'CASES') {
-          <section class="card mt-3 space-y-5" aria-label="Opciones del test">
+        <section class="card mt-3 space-y-5" aria-label="Opciones del test">
+          @if (origin() !== 'CASES') {
             <fieldset>
               <legend class="label">Número de preguntas</legend>
               <div class="flex flex-wrap gap-2">
@@ -101,8 +101,17 @@ type Origin = 'TOPICS' | 'ALL' | 'CASES';
               <input type="checkbox" class="check" [(ngModel)]="onlyNew" />
               Solo preguntas que no he respondido nunca
             </label>
-          </section>
-        }
+          }
+          <label class="flex min-h-8 items-center gap-3">
+            <input type="checkbox" class="check" [(ngModel)]="fromMemory" />
+            <span>
+              Responder de memoria
+              <span class="block text-sm text-muted"
+                >Las opciones salen tapadas hasta que las pidas.</span
+              >
+            </span>
+          </label>
+        </section>
 
         @if (origin() === 'TOPICS') {
           <section class="mt-6" aria-labelledby="topics-title">
@@ -225,6 +234,7 @@ export class PracticePage {
   protected readonly count = signal<number | null>(20);
   protected readonly randomOrder = signal(true);
   protected readonly onlyNew = signal(false);
+  protected readonly fromMemory = signal(false);
   protected readonly selected = signal<ReadonlySet<string>>(new Set());
 
   protected readonly data = httpResource<Study>(() => {
@@ -309,7 +319,13 @@ export class PracticePage {
   protected start(): void {
     const chosen = this.chosenCase();
     if (this.origin() === 'CASES') {
-      if (chosen) void this.study.start({ mode: 'CASE', caseName: chosen.name });
+      if (chosen) {
+        void this.study.start({
+          mode: 'CASE',
+          caseName: chosen.name,
+          fromMemory: this.fromMemory(),
+        });
+      }
       return;
     }
     void this.study.start({
@@ -318,6 +334,7 @@ export class PracticePage {
       questionCount: this.testSize(),
       randomOrder: this.randomOrder(),
       onlyNew: this.onlyNew(),
+      fromMemory: this.fromMemory(),
     });
   }
 }

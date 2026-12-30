@@ -1,4 +1,4 @@
-import type { CardPlan, Difficulty, QuestionType } from './models';
+import type { CardPlan, Confidence, Difficulty, MistakeReason, QuestionType } from './models';
 
 export const TYPE_LABELS: Record<QuestionType, string> = {
   THEORETICAL: 'Teórica',
@@ -9,6 +9,18 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   EASY: 'Fácil',
   MEDIUM: 'Media',
   HARD: 'Difícil',
+};
+
+export const CONFIDENCE_LABELS: Record<Confidence, string> = {
+  SURE: 'Seguro',
+  UNSURE: 'Dudo',
+  GUESS: 'Al azar',
+};
+
+export const MISTAKE_LABELS: Record<MistakeReason, string> = {
+  UNKNOWN: 'No lo sabía',
+  MISREAD: 'Leí mal',
+  CONFUSED: 'Confundí conceptos',
 };
 
 /** "A", "B", "C"… for the option at the given position. */

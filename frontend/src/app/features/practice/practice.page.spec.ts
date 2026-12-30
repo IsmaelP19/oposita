@@ -17,6 +17,7 @@ describe('PracticePage', () => {
       questionCount: 3,
       randomOrder: true,
       onlyNew: false,
+      fromMemory: false,
     });
   });
 
@@ -40,6 +41,7 @@ describe('PracticePage', () => {
       oppositionId: 'o1',
       mode: 'CASE',
       caseName: 'Caída',
+      fromMemory: false,
     });
   });
 });

@@ -1,11 +1,15 @@
 import {
   toNumber,
+  type Confidence,
   type Difficulty,
+  type MistakeReason,
   type Numeric,
   type QuestionType,
   type SessionMode,
   type SessionStatus,
 } from '../common/domain.js';
+import { riskBalance } from '../exams/scoring.js';
+import { needsOptions } from '../questions/needs-options.js';
 
 /** Copy of the exam configuration stored with each exam session. */
 export interface ExamRules {
@@ -25,6 +29,8 @@ export interface SessionRecord {
   mode: SessionMode;
   status: SessionStatus;
   title: string;
+  /** The options are hidden until the user asks for them. */
+  fromMemory: boolean;
   /** `ExamRules`, or null in practice modes. */
   examRules: unknown;
   totalQuestions: number;
@@ -50,6 +56,9 @@ export interface SessionQuestion {
   statement: string;
   options: string[];
   selectedIndex: number | null;
+  confidence: Confidence | null;
+  mistakeReason: MistakeReason | null;
+  pointsPerQuestion: Numeric;
   seenBefore: boolean;
   answeredAt: Date | null;
   isCorrect: boolean | null;
@@ -106,6 +115,17 @@ export function toSessionView(
     oppositionId: session.oppositionId,
     immediateFeedback,
     rules,
+    risk:
+      rules && session.status === 'COMPLETED'
+        ? riskBalance(
+            session.questions.map((question) => ({
+              points: toNumber(question.pointsPerQuestion),
+              isCorrect: question.isCorrect,
+              confidence: question.confidence,
+            })),
+            rules,
+          )
+        : null,
     // Lets the client correct for a wrong device clock.
     serverTime: new Date(),
     questions: session.questions.map((question) => {
@@ -123,7 +143,10 @@ export function toSessionView(
         difficulty: question.difficulty,
         statement: question.statement,
         options: question.options,
+        hideOptions: session.fromMemory && !needsOptions(question.statement),
         selectedIndex: question.selectedIndex,
+        confidence: question.confidence,
+        mistakeReason: question.mistakeReason,
         seenBefore: question.seenBefore,
         leftBlank: immediateFeedback
           ? isSkipped(question)

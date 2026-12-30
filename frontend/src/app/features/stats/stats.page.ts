@@ -3,8 +3,9 @@ import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
-import { percent, plural } from '../../core/labels';
+import { MISTAKE_LABELS, percent, plural } from '../../core/labels';
 import type {
+  MistakeReason,
   Page,
   SessionMode,
   SessionSummary,
@@ -18,6 +19,22 @@ import { Pager } from '../../shared/pager';
 import { SessionList } from '../../shared/session-list';
 import { Empty, LoadError, Loading } from '../../shared/states';
 import { type ChartPoint, LineChart } from './line-chart';
+
+const MISTAKE_ADVICE: Record<MistakeReason, { text: string; path?: string; link?: string }> = {
+  UNKNOWN: {
+    text: 'Lee el resumen del tema antes de hacer más tests.',
+    path: '/temas',
+    link: 'Ir a los temas',
+  },
+  MISREAD: {
+    text: 'Lee todas las opciones antes de elegir, y fíjate en si piden la correcta o la incorrecta.',
+  },
+  CONFUSED: {
+    text: 'Compara los dos conceptos en la explicación y repásalos con tarjetas.',
+    path: '/tarjetas',
+    link: 'Ir a las tarjetas',
+  },
+};
 
 @Component({
   selector: 'app-stats-page',
@@ -169,6 +186,42 @@ import { type ChartPoint, LineChart } from './line-chart';
           }
         </section>
 
+        <section class="mt-8" aria-labelledby="mistakes-title">
+          <h2 id="mistakes-title" class="text-xl">Por qué fallas</h2>
+          @if (mistakes().length > 0) {
+            <p class="mt-1.5 text-sm text-muted">
+              Cuenta solo los fallos en los que has indicado el motivo.
+            </p>
+            <ul class="mt-3 grid grid-cols-1 gap-2.5 lg:grid-cols-3">
+              @for (item of mistakes(); track item.label) {
+                <li class="card !py-3">
+                  <p class="flex items-baseline justify-between gap-3">
+                    <span class="font-semibold">{{ item.label }}</span>
+                    <span class="tabular text-sm text-muted">{{ item.share }}</span>
+                  </p>
+                  <div class="mt-2 h-2 rounded-r bg-raised" aria-hidden="true">
+                    <div class="h-full rounded-r bg-brand" [style.width.%]="item.percent"></div>
+                  </div>
+                  <p class="mt-2 text-sm text-muted">{{ item.advice.text }}</p>
+                  @if (item.advice.path) {
+                    <a
+                      [routerLink]="item.advice.path"
+                      class="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline"
+                    >
+                      {{ item.advice.link }}
+                    </a>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="mt-1.5 text-muted">
+              Cuando falles una pregunta, indica el motivo debajo de la respuesta. Aquí verás qué te
+              conviene cambiar.
+            </p>
+          }
+        </section>
+
         <section class="mt-8" aria-labelledby="topics-title">
           <h2 id="topics-title" class="text-xl">Aciertos por tema</h2>
           <ol class="mt-3 grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2">
@@ -284,6 +337,20 @@ export class StatsPage {
         detail: isProvisional ? `${answers}. Provisional` : answers,
       };
     });
+  });
+  /** The most frequent first. */
+  protected readonly mistakes = computed(() => {
+    const counts = Object.entries(this.data()?.mistakes ?? {}) as [MistakeReason, number][];
+    const total = counts.reduce((sum, [, count]) => sum + count, 0);
+    return counts
+      .filter(([, count]) => count > 0)
+      .sort(([, a], [, b]) => b - a)
+      .map(([reason, count]) => ({
+        label: MISTAKE_LABELS[reason],
+        percent: percent(count, total),
+        share: `${count} de ${plural(total, 'fallo', 'fallos')}`,
+        advice: MISTAKE_ADVICE[reason],
+      }));
   });
   /** Nothing is known about these, which is not the same as doing well. */
   protected readonly untouchedTopics = computed(() =>

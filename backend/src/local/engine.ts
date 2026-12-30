@@ -1,11 +1,13 @@
 import { MAX_CARDS_AT_ONCE } from '../cards/cards.js';
 import { AppError } from '../common/app-error.js';
 import { formatDay } from '../common/calendar.js';
-import type {
-  Difficulty,
-  QuestionType,
-  SessionMode,
-  SessionStatus,
+import {
+  CONFIDENCES,
+  MISTAKE_REASONS,
+  type Difficulty,
+  type QuestionType,
+  type SessionMode,
+  type SessionStatus,
 } from '../common/domain.js';
 import { MAX_REPORT_NOTE } from '../questions/reports.js';
 import {
@@ -332,13 +334,26 @@ export class LocalEngine {
       route(
         'PUT',
         'sessions/:id/questions/:id/answer',
-        ({ ids: [id, questionId], body: { selectedIndex } }) =>
-          sessions.answer(
+        ({ ids: [id, questionId], body: { selectedIndex, confidence } }) =>
+          sessions.answer(id, questionId, {
+            selectedIndex:
+              selectedIndex === null
+                ? null
+                : integer(selectedIndex, 0, Infinity, 'selectedIndex'),
+            confidence:
+              confidence === undefined || confidence === null
+                ? null
+                : oneOf(CONFIDENCES, confidence, 'confidence'),
+          }),
+      ),
+      route(
+        'PUT',
+        'sessions/:id/questions/:id/mistake-reason',
+        ({ ids: [id, questionId], body: { reason } }) =>
+          sessions.setMistakeReason(
             id,
             questionId,
-            selectedIndex === null
-              ? null
-              : integer(selectedIndex, 0, Infinity, 'selectedIndex'),
+            reason === null ? null : oneOf(MISTAKE_REASONS, reason, 'reason'),
           ),
       ),
       route('POST', 'sessions/:id/finish', ({ ids: [id] }) =>
@@ -458,6 +473,7 @@ function readSessionRequest(body: Call['body']): SessionRequest {
     mode,
     randomOrder: body['randomOrder'] !== false,
     onlyNew: body['onlyNew'] === true,
+    fromMemory: body['fromMemory'] === true,
   };
   if (!hasFixedLength(mode)) {
     request.questionCount = integer(

@@ -14,6 +14,7 @@ import {
   AnswerDto,
   CreateSessionDto,
   ListSessionsQuery,
+  MistakeReasonDto,
 } from './sessions.dto.js';
 import { SessionsService } from './sessions.service.js';
 
@@ -50,6 +51,17 @@ export class SessionsController {
     @Body() dto: AnswerDto,
   ) {
     return this.sessions.answer(user.id, id, questionId, dto);
+  }
+
+  @Put(':id/questions/:questionId/mistake-reason')
+  @HttpCode(204)
+  setMistakeReason(
+    @CurrentUser() user: CurrentUserData,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('questionId', ParseUUIDPipe) questionId: string,
+    @Body() { reason }: MistakeReasonDto,
+  ) {
+    return this.sessions.setMistakeReason(user.id, id, questionId, reason);
   }
 
   @Post(':id/finish')

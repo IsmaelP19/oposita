@@ -15,8 +15,8 @@ import {
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toApiError } from '../../core/errors';
-import { formatClock, plural } from '../../core/labels';
-import type { Correction, Session, SessionQuestion } from '../../core/models';
+import { CONFIDENCE_LABELS, formatClock, plural } from '../../core/labels';
+import type { Confidence, Correction, Session, SessionQuestion } from '../../core/models';
 import { StudyService } from '../../core/study.service';
 import { ToastService } from '../../core/toast.service';
 import { ConfirmDialog } from '../../shared/confirm-dialog';
@@ -26,11 +26,18 @@ import { LoadError, Loading } from '../../shared/states';
 import { ThemeToggle } from '../../shared/theme-toggle';
 import { AnswerQueue } from './answer-queue';
 import { Explanation } from './explanation';
+import { MistakeReasonPicker } from './mistake-reason';
 import { QuestionOptions } from './question-options';
 
 /** Longer tests show a plain bar, since the segments would be too thin. */
 const MAX_SEGMENTS = 60;
 const LOW_TIME_MS = 5 * 60_000;
+
+interface GivenAnswer {
+  selectedIndex: number | null;
+  /** Not for blanks. */
+  confidence?: Confidence;
+}
 
 const isOpen = (question: SessionQuestion) => question.selectedIndex === null;
 /** Neither answered nor skipped. */
@@ -45,6 +52,7 @@ const isNew = (question: SessionQuestion) => isOpen(question) && !question.leftB
     Icon,
     LoadError,
     Loading,
+    MistakeReasonPicker,
     ProgressBar,
     QuestionOptions,
     ThemeToggle,
@@ -154,13 +162,38 @@ const isNew = (question: SessionQuestion) => isOpen(question) && !question.leftB
                 >
                   {{ current.statement }}
                 </h2>
-                <app-question-options
-                  class="mt-5 block"
-                  [question]="current"
-                  [interactive]="!current.correction"
-                  [pending]="pending()"
-                  (choose)="choose($event)"
-                />
+                @if (optionsHidden()) {
+                  <div class="mt-5 rounded-2xl border-2 border-dashed border-line p-5 text-center">
+                    <p class="text-muted">Piensa la respuesta antes de ver las opciones.</p>
+                    <button type="button" class="btn btn-primary mt-4" (click)="reveal()">
+                      Ver opciones
+                    </button>
+                  </div>
+                } @else {
+                  @if (!current.correction) {
+                    <div class="tabs mt-5" role="group" aria-label="Seguridad al responder">
+                      @for (option of confidences; track option.value) {
+                        <button
+                          type="button"
+                          class="tab min-h-11"
+                          [class.tab-active]="confidence() === option.value"
+                          [attr.aria-pressed]="confidence() === option.value"
+                          [disabled]="pending() !== null"
+                          (click)="setConfidence(option.value)"
+                        >
+                          {{ option.label }}
+                        </button>
+                      }
+                    </div>
+                  }
+                  <app-question-options
+                    class="mt-3 block"
+                    [question]="current"
+                    [interactive]="!current.correction"
+                    [pending]="pending()"
+                    (choose)="choose($event)"
+                  />
+                }
               </article>
             }
 
@@ -173,6 +206,23 @@ const isNew = (question: SessionQuestion) => isOpen(question) && !question.leftB
                   >
                     {{ correction.isCorrect ? 'Correcta' : 'Incorrecta' }}
                   </h3>
+                  @if (correction.isCorrect && question.confidence === 'GUESS') {
+                    <p class="mb-3 text-sm text-muted">
+                      Has acertado al azar: no cuenta como sabida y volverá pronto.
+                    </p>
+                  } @else if (correction.isCorrect && question.confidence === 'UNSURE') {
+                    <p class="mb-3 text-sm text-muted">
+                      Como dudabas, el próximo repaso no se aleja más.
+                    </p>
+                  } @else if (correction.isCorrect === false) {
+                    <app-mistake-reason
+                      class="mb-4 border-b border-line pb-4"
+                      [sessionId]="test.id"
+                      [questionId]="question.id"
+                      [reason]="question.mistakeReason"
+                      (reasonChange)="patch(question.id, { mistakeReason: $event })"
+                    />
+                  }
                   <app-explanation
                     [correction]="correction"
                     [questionId]="question.questionId"
@@ -406,6 +456,21 @@ export class SessionPage {
   protected readonly question = computed(() => this.session()?.questions[this.index()]);
   protected readonly pending = signal<number | null>(null);
   protected readonly finishing = signal(false);
+  protected readonly confidences = (Object.keys(CONFIDENCE_LABELS) as Confidence[]).map(
+    (value) => ({ value, label: CONFIDENCE_LABELS[value] }),
+  );
+  /** Chosen in this visit, by question. */
+  private readonly chosen = signal<ReadonlyMap<string, Confidence>>(new Map());
+  protected readonly confidence = computed(() => {
+    const question = this.question();
+    return (question && (this.chosen().get(question.id) ?? question.confidence)) ?? 'SURE';
+  });
+  /** Questions whose options were asked for in this visit. */
+  private readonly revealed = signal<ReadonlySet<string>>(new Set());
+  protected readonly optionsHidden = computed(() => {
+    const question = this.question();
+    return !!question?.hideOptions && isOpen(question) && !this.revealed().has(question.id);
+  });
   private positioned = false;
 
   protected readonly answeredCount = computed(
@@ -462,9 +527,9 @@ export class SessionPage {
     );
   });
 
-  protected readonly queue = new AnswerQueue(async (questionId, selectedIndex) => {
+  protected readonly queue = new AnswerQueue<GivenAnswer>(async (questionId, answer) => {
     try {
-      await this.send(questionId, selectedIndex);
+      await this.send(questionId, answer);
     } catch (error) {
       if (toApiError(error).code === 'SESSION_CLOSED') return this.showResult();
       throw error;
@@ -524,7 +589,24 @@ export class SessionPage {
     setTimeout(() => this.statement()?.nativeElement.focus({ preventScroll: true }));
   }
 
+  protected setConfidence(confidence: Confidence): void {
+    const question = this.question();
+    if (!question) return;
+    this.chosen.update((chosen) => new Map(chosen).set(question.id, confidence));
+    // An exam answer can still change, and so can this.
+    if (question.selectedIndex !== null) this.mark(question.selectedIndex);
+  }
+
+  protected reveal(): void {
+    const question = this.question();
+    if (!question) return;
+    this.revealed.update((revealed) => new Set(revealed).add(question.id));
+    // The button that had the focus is gone.
+    this.statement()?.nativeElement.focus({ preventScroll: true });
+  }
+
   protected choose(option: number): void {
+    if (this.optionsHidden()) return;
     if (this.session()?.immediateFeedback) void this.answer(option);
     else this.mark(option);
   }
@@ -534,7 +616,7 @@ export class SessionPage {
     const question = this.question();
     if (!this.session()?.immediateFeedback || !question || !isNew(question)) return;
     this.patch(question.id, { leftBlank: true });
-    this.queue.set(question.id, null);
+    this.queue.set(question.id, { selectedIndex: null });
   }
 
   /** Practice: waits for the correction. */
@@ -543,7 +625,10 @@ export class SessionPage {
     if (!question || question.correction || this.pending() !== null) return;
     this.pending.set(option);
     try {
-      const reply = await this.send(question.id, option);
+      const reply = await this.send(question.id, {
+        selectedIndex: option,
+        confidence: this.confidence(),
+      });
       this.patch(question.id, { ...reply, leftBlank: false });
       setTimeout(() => this.next()?.nativeElement.focus({ preventScroll: true }));
     } catch (error) {
@@ -559,8 +644,15 @@ export class SessionPage {
   protected mark(option: number | null): void {
     const question = this.question();
     if (!question || this.finishing()) return;
-    this.patch(question.id, { selectedIndex: option });
-    this.queue.set(question.id, option);
+    const confidence = this.confidence();
+    this.patch(question.id, {
+      selectedIndex: option,
+      confidence: option === null ? null : confidence,
+    });
+    this.queue.set(
+      question.id,
+      option === null ? { selectedIndex: null } : { selectedIndex: option, confidence },
+    );
   }
 
   protected async requestFinish(): Promise<void> {
@@ -636,12 +728,13 @@ export class SessionPage {
     await this.router.navigate(['/test', this.id(), 'resultado'], { replaceUrl: true });
   }
 
-  private send(questionId: string, selectedIndex: number | null) {
+  private send(questionId: string, answer: GivenAnswer) {
     return firstValueFrom(
-      this.http.put<{ selectedIndex: number | null; correction: Correction | null }>(
-        `/api/sessions/${this.id()}/questions/${questionId}/answer`,
-        { selectedIndex },
-      ),
+      this.http.put<{
+        selectedIndex: number | null;
+        confidence: Confidence | null;
+        correction: Correction | null;
+      }>(`/api/sessions/${this.id()}/questions/${questionId}/answer`, answer),
     );
   }
 

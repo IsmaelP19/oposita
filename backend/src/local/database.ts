@@ -198,6 +198,12 @@ const MIGRATIONS: string[][] = [
       resolvedAt TEXT
     ) STRICT`,
   ],
+  [
+    'ALTER TABLE session ADD COLUMN fromMemory INTEGER NOT NULL DEFAULT 0',
+    'ALTER TABLE sessionQuestion ADD COLUMN confidence TEXT',
+    'ALTER TABLE sessionQuestion ADD COLUMN mistakeReason TEXT',
+    'ALTER TABLE sessionQuestion ADD COLUMN mistakeReasonAt TEXT',
+  ],
 ];
 
 /** Grows with each kind of data that is added. */

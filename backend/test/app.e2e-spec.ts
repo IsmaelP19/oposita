@@ -265,7 +265,11 @@ describe('practice test', () => {
 
     for (const question of [returned, skipped]) {
       const { body } = await answer(session, question.id, null).expect(200);
-      expect(body).toEqual({ selectedIndex: null, correction: null });
+      expect(body).toEqual({
+        selectedIndex: null,
+        confidence: null,
+        correction: null,
+      });
     }
     const open = await student.get(`/api/sessions/${session.id}`).expect(200);
     expect(JSON.stringify(open.body)).not.toContain('correctIndex');

@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { plural } from '../../core/labels';
 import type { MyQuestion, MyQuestionsFilter, Page, Study } from '../../core/models';
@@ -12,14 +13,14 @@ import { Empty, LoadError, Loading } from '../../shared/states';
 
 @Component({
   selector: 'app-review-page',
-  imports: [DatePipe, Empty, Icon, LoadError, Loading, NoOpposition, Pager],
+  imports: [DatePipe, Empty, FormsModule, Icon, LoadError, Loading, NoOpposition, Pager],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
       <h1 class="page-title">Repaso</h1>
       <p class="mt-1.5 text-muted">
         Cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas o la dejas en
-        blanco, empieza de nuevo.
+        blanco, empieza de nuevo. Si aciertas al azar, vuelve al día siguiente.
       </p>
 
       @if (!auth.oppositionId()) {
@@ -50,6 +51,10 @@ import { Empty, LoadError, Loading } from '../../shared/states';
             >
               {{ study.starting() ? 'Preparando…' : startLabel(page.total) }}
             </button>
+            <label class="mt-2 flex min-h-11 items-center gap-3">
+              <input type="checkbox" class="check" [(ngModel)]="fromMemory" />
+              Responder de memoria, con las opciones tapadas
+            </label>
           }
           @if (page.total === 0) {
             @switch (filter()) {
@@ -138,6 +143,7 @@ export class ReviewPage {
   ];
   protected readonly filter = signal<MyQuestionsFilter>('DUE');
   protected readonly pageNumber = signal(1);
+  protected readonly fromMemory = signal(false);
 
   private readonly studyData = httpResource<Study>(() => {
     const id = this.auth.oppositionId();
@@ -179,6 +185,7 @@ export class ReviewPage {
     void this.study.start({
       mode: this.filter() === 'BOOKMARKED' ? 'BOOKMARKS' : 'REVIEW',
       questionCount: REVIEW_TEST_SIZE,
+      fromMemory: this.fromMemory(),
     });
   }
 

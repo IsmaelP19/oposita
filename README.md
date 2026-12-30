@@ -44,6 +44,10 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 ### Recordar
 
 - **Repaso espaciado:** cada pregunta vuelve 1, 3, 7, 16 y 35 días después de acertarla. Si la fallas, empieza de nuevo.
+- **Seguro, dudo o al azar:** lo dices antes de responder. Lo que aciertas al azar vuelve al día siguiente, y en los simulacros
+  ves cuántos puntos has ganado o perdido al arriesgar.
+- **Responder de memoria:** las opciones salen tapadas hasta que las pides, en los tests y en los repasos.
+- **Motivo del fallo:** no lo sabías, leíste mal o confundiste conceptos. *Progreso* muestra cuál se repite más y qué hacer.
 - **Tarjetas:** un dato en cada una, como un puerto, un plazo o un artículo. Piensas la respuesta, le das la vuelta y dices
   si la sabías. Vuelven con los mismos plazos que las preguntas, hasta 10 nuevas al día, y no cambian tus aciertos. También
   puedes ver 10 o 20 de un tema cuando quieras, o consultarlas todas con un buscador.
@@ -74,7 +78,7 @@ La interfaz está en español. El código y la documentación técnica, en ingl�
 - **Avances en común:** al abrirla se suman los tests y las tarjetas de los otros dispositivos, y el Mac suma los suyos.
 - **Pantallas adaptadas al iPad**, en vertical y en horizontal.
 - **Copia automática** en iCloud Drive al terminar cada test o serie de tarjetas y al salir. Cada dispositivo tiene la suya.
-- **Actualizaciones desde SideStore.** La descarga no lleva preguntas: las recibe de tu Mac por iCloud Drive.
+- **Instalación y actualizaciones con SideInstaller.** La descarga no lleva preguntas: las recibe de tu Mac por iCloud Drive.
 
 Solo en el Mac: añadir, importar, generar, corregir y eliminar preguntas y tarjetas, y leer el material que subes a los temas.
 [Cómo instalarla](#aplicación-para-iphone-y-ipad).
@@ -252,12 +256,14 @@ iCloud Drive.
 
 1. En iCloud Drive, crea la carpeta *Oposita iPhone*. El Mac deja en ella tus preguntas con la tarea de las
    [copias de seguridad](#copias-de-seguridad).
-2. En SideStore, abre *Sources*, añade `https://ismaelp19.github.io/oposita/source.json` e instala Oposita.
+2. En [SideInstaller](https://sideinstaller.net/), abre *Herramientas → Fuentes*, añade
+   `https://ismaelp19.github.io/oposita/source.json` e instala Oposita. La misma fuente sirve en SideStore.
 3. Al abrirla por primera vez, elige esa carpeta y la copia con la que empiezas.
 
 En el iPad se instala igual, con la misma carpeta.
 
-Las versiones nuevas aparecen en SideStore. No borres la aplicación para actualizarla: se perdería lo que aún no esté en
+Las versiones nuevas aparecen en esa misma pantalla. Si la tenías instalada con SideStore, usa el mismo Apple ID: se
+instala encima y conserva tus datos. Con otro quedaría como una aplicación aparte. No borres la aplicación para actualizarla: se perdería lo que aún no esté en
 la copia de iCloud.
 
 Para generar una versión hacen falta Xcode 27 y `gh` con la sesión iniciada:
@@ -272,6 +278,9 @@ subido a GitHub y el repositorio público:
 ```bash
 npm run publish --prefix mobile
 ```
+
+La ficha que se ve al instalarla sale de `mobile/source.mjs`; sus capturas, de `mobile/screenshots`; y las novedades de cada
+versión, de `mobile/notes.mjs`, sin las que no se publica.
 
 El número de versión sube solo. Para cambiar el primero o el segundo, edita `version` en `mobile/package.json`.
 

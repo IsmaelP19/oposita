@@ -1,3 +1,5 @@
+import type { Confidence } from '../common/domain.js';
+
 export interface ScoringRules {
   maxScore: number;
   passScore: number;
@@ -66,4 +68,28 @@ export function scoreExam(
     // The exact mark decides, so rounding can never turn a fail into a pass.
     passed: exact + EPSILON >= passScore,
   };
+}
+
+export type RiskyConfidence = Exclude<Confidence, 'SURE'>;
+
+/**
+ * Points that the answers given with doubts and at random added to the mark, or
+ * took from it, compared with leaving them blank. Null if there were none.
+ */
+export function riskBalance(
+  answers: readonly (ScoredAnswer & { confidence: Confidence | null })[],
+  rules: ScoringRules,
+): Record<RiskyConfidence, number | null> {
+  const { score } = scoreExam(answers, rules);
+  const balance = (risky: RiskyConfidence) => {
+    if (!answers.some(({ confidence }) => confidence === risky)) return null;
+    const cautious = scoreExam(
+      answers.map((answer) =>
+        answer.confidence === risky ? { ...answer, isCorrect: null } : answer,
+      ),
+      rules,
+    );
+    return Math.round((score - cautious.score) * 100) / 100;
+  };
+  return { UNSURE: balance('UNSURE'), GUESS: balance('GUESS') };
 }

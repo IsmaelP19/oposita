@@ -82,9 +82,23 @@ export function withHistory(copy: Copy, seed: number): Copy {
         options: question.options,
         correctIndex: question.correctOptionIndex,
         selectedIndex,
+        confidence: answered
+          ? pick([null, 'SURE', 'SURE', 'UNSURE', 'GUESS'] as const)
+          : null,
         isCorrect: corrected
           ? selectedIndex === question.correctOptionIndex
           : null,
+        ...(corrected && selectedIndex !== question.correctOptionIndex
+          ? {
+              mistakeReason: pick([
+                null,
+                'UNKNOWN',
+                'MISREAD',
+                'CONFUSED',
+              ] as const),
+              mistakeReasonAt: new Date(now - next(10 ** 9)).toISOString(),
+            }
+          : { mistakeReason: null, mistakeReasonAt: null }),
         pointsPerQuestion: 1,
         answeredAt:
           answered || (reached && !isExam)
@@ -104,6 +118,7 @@ export function withHistory(copy: Copy, seed: number): Copy {
       mode,
       status,
       title: `${mode} ${index}`,
+      fromMemory: !isExam && next(3) === 0,
       examRules: isExam
         ? {
             configurationName: name,

@@ -7,19 +7,17 @@ export type SaveState = 'saved' | 'saving' | 'error';
  * question. Nothing is lost when the connection drops: unsent answers wait
  * here until `flush` or the next `set` retries them.
  */
-export class AnswerQueue {
-  private readonly unsaved = new Map<string, number | null>();
+export class AnswerQueue<T> {
+  private readonly unsaved = new Map<string, T>();
   private running: Promise<void> | null = null;
   private readonly current = signal<SaveState>('saved');
 
   readonly state = this.current.asReadonly();
 
-  constructor(
-    private readonly save: (questionId: string, selectedIndex: number | null) => Promise<void>,
-  ) {}
+  constructor(private readonly save: (questionId: string, answer: T) => Promise<void>) {}
 
-  set(questionId: string, selectedIndex: number | null): void {
-    this.unsaved.set(questionId, selectedIndex);
+  set(questionId: string, answer: T): void {
+    this.unsaved.set(questionId, answer);
     void this.flush();
   }
 
@@ -31,19 +29,18 @@ export class AnswerQueue {
   }
 
   private async drain(): Promise<void> {
-    for (const [questionId] of this.unsaved) {
-      const selectedIndex = this.unsaved.get(questionId) ?? null;
+    for (const [questionId, answer] of this.unsaved) {
       this.current.set('saving');
       try {
-        await this.save(questionId, selectedIndex);
+        await this.save(questionId, answer);
       } catch {
         this.current.set('error');
         return;
       }
-      const latest = this.unsaved.get(questionId) ?? null;
+      const latest = this.unsaved.get(questionId) as T;
       this.unsaved.delete(questionId);
       // Changed while it was being sent: goes again, and the loop reaches it.
-      if (latest !== selectedIndex) this.unsaved.set(questionId, latest);
+      if (latest !== answer) this.unsaved.set(questionId, latest);
     }
     this.current.set('saved');
   }

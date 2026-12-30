@@ -1,9 +1,9 @@
 # Plan: iPad, tarjetas y forma de responder
 
 Ampliación de Oposita para el Mac, el iPhone y el iPad. Cada fase deja algo que ya se puede usar y termina con una
-versión publicada en SideStore. Se puede parar después de cualquiera.
+versión publicada para SideInstaller. Se puede parar después de cualquiera.
 
-**Estado:** fases 1 y 2 hechas el 27 de diciembre de 2026. Las demás, por empezar.
+**Estado:** fases 1 y 2 hechas el 27 de diciembre de 2026, y la 3, el 30. Las demás, por empezar.
 
 | Fase | Qué consigue | Depende de |
 | --- | --- | --- |
@@ -58,7 +58,8 @@ Las tres comparten pantalla y se guardan con cada respuesta.
 - En los simulacros, cuántos puntos has ganado o perdido al arriesgar. La nota se calcula como ahora.
 
 **Responder de memoria.** Opción al empezar un test: las opciones salen tapadas hasta tocar «Ver opciones». No está en los
-simulacros, que imitan el examen, ni en las preguntas que no se entienden sin sus opciones («señale la incorrecta»).
+simulacros, que imitan el examen, ni en las preguntas que no se entienden sin sus opciones («señale la incorrecta»). Se
+reconocen por cómo está escrito el enunciado: si alguna se tapa sin deber, basta con tocar «Ver opciones».
 
 **Motivo del fallo.** Tras fallar: «No lo sabía», «Leí mal» o «Confundí conceptos». Es opcional y se puede poner también al
 revisar un simulacro. *Progreso* muestra el reparto y qué hacer con cada uno.
@@ -94,7 +95,7 @@ revisar un simulacro. *Progreso* muestra el reparto y qué hacer con cada uno.
 | Un dispositivo sin actualizar borra los datos nuevos | No los borra: combinar es sumar, y lo que falta en una copia se conserva. Comprobado con copias sin tarjetas |
 | Tarjetas con errores | Fuente obligatoria en cada una y aviso de «Está mal» |
 | Marcar demasiadas cosas en cada pregunta | «Seguro» viene marcado y el motivo es opcional |
-| La firma de SideStore caduca a los 7 días también en el iPad | Renovar en SideStore, sin borrar la aplicación |
+| La firma caduca a los 7 días también en el iPad | Renovar en SideInstaller, sin borrar la aplicación |
 | Mejorar la app en vez de estudiar | Cada fase se puede usar ya. Se puede parar en cualquiera |
 
 ## Fuera de este plan

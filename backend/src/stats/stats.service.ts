@@ -233,18 +233,27 @@ export class StatsService {
       oppositionId,
       status: 'COMPLETED',
     } as const;
-    const [topics, results, daily, blankAnswers, exams] = await Promise.all([
-      this.topicProgress(user.id, oppositionId),
-      this.recentResults(user.id, oppositionId),
-      this.dailyResults(user.id, oppositionId),
-      this.blankAnswers(user.id, oppositionId),
-      this.prisma.testSession.findMany({
-        where: { ...completed, mode: 'EXAM' },
-        orderBy: { finishedAt: 'desc' },
-        take: EXAM_HISTORY,
-      }),
-    ]);
-    return toStatisticsView({ topics, results, daily, blankAnswers, exams });
+    const [topics, results, daily, blankAnswers, mistakes, exams] =
+      await Promise.all([
+        this.topicProgress(user.id, oppositionId),
+        this.recentResults(user.id, oppositionId),
+        this.dailyResults(user.id, oppositionId),
+        this.blankAnswers(user.id, oppositionId),
+        this.mistakes(user.id, oppositionId),
+        this.prisma.testSession.findMany({
+          where: { ...completed, mode: 'EXAM' },
+          orderBy: { finishedAt: 'desc' },
+          take: EXAM_HISTORY,
+        }),
+      ]);
+    return toStatisticsView({
+      topics,
+      results,
+      daily,
+      blankAnswers,
+      mistakes,
+      exams,
+    });
   }
 
   async myQuestions(
@@ -430,6 +439,21 @@ export class StatsService {
         OR: [{ answeredAt: { not: null } }, { session: { mode: 'EXAM' } }],
       },
     });
+  }
+
+  private async mistakes(userId: string, oppositionId: string) {
+    const groups = await this.prisma.testSessionQuestion.groupBy({
+      by: ['mistakeReason'],
+      where: {
+        mistakeReason: { not: null },
+        session: { userId, oppositionId },
+      },
+      _count: true,
+    });
+    return groups.map(({ mistakeReason, _count }) => ({
+      reason: mistakeReason!,
+      count: _count,
+    }));
   }
 
   /** Blanks count as not knowing the answer. */

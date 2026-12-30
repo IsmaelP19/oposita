@@ -10,21 +10,41 @@ import {
   signal,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { formatDuration, percent } from '../../core/labels';
-import type { Session, SessionQuestion } from '../../core/models';
+import { formatDuration, percent, plural } from '../../core/labels';
+import type { Confidence, Session, SessionQuestion } from '../../core/models';
 import { StudyService } from '../../core/study.service';
 import { Icon } from '../../shared/icon';
 import { LoadError, Loading } from '../../shared/states';
 import { Explanation } from './explanation';
+import { MistakeReasonPicker } from './mistake-reason';
 import { QuestionOptions } from './question-options';
 
 type Outcome = 'correct' | 'wrong' | 'blank';
+
+const ANSWERED: Record<Confidence, string> = {
+  SURE: 'Con seguridad',
+  UNSURE: 'Con dudas',
+  GUESS: 'Al azar',
+};
+
+/** A mistake that the user would make again without noticing. */
+const isOverconfident = (question: SessionQuestion) =>
+  question.confidence === 'SURE' && question.correction?.isCorrect === false;
 
 const RING_LENGTH = 2 * Math.PI * 52;
 
 @Component({
   selector: 'app-result-page',
-  imports: [DecimalPipe, Explanation, Icon, LoadError, Loading, QuestionOptions, RouterLink],
+  imports: [
+    DecimalPipe,
+    Explanation,
+    Icon,
+    LoadError,
+    Loading,
+    MistakeReasonPicker,
+    QuestionOptions,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -122,6 +142,39 @@ const RING_LENGTH = 2 * Math.PI * 52;
           </section>
         }
 
+        @if (certainty(); as result) {
+          <section class="card mt-3 !py-3" aria-labelledby="certainty-title">
+            <h2 id="certainty-title" class="font-sans text-base font-semibold tracking-normal">
+              Según cómo respondiste
+            </h2>
+            <dl class="mt-2 divide-y divide-line">
+              @for (row of result.rows; track row.label) {
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 py-2">
+                  <dt>{{ row.label }}</dt>
+                  <dd class="tabular text-sm text-muted">
+                    {{ row.right }}
+                    @if (row.points) {
+                      · <span class="font-semibold text-ink">{{ row.points }}</span>
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+            @if (result.hasPoints) {
+              <p class="mt-1 text-sm text-muted">
+                Los puntos son lo que ganaste o perdiste por responder en vez de dejarlas en blanco.
+              </p>
+            }
+          </section>
+        }
+
+        @if (overconfident(); as count) {
+          <p class="mt-3 rounded-xl bg-warn-soft p-4 text-warn-ink">
+            Has fallado {{ count }} que creías saber. Empieza por ahí: en «Errores» salen las
+            primeras.
+          </p>
+        }
+
         <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           @if (hasMistakes()) {
             <button
@@ -204,6 +257,9 @@ const RING_LENGTH = 2 * Math.PI * 52;
                       {{ question.position + 1 }} · Tema {{ question.topicNumber }}.
                       {{ question.topicTitle }}
                     </span>
+                    @if (noteOf(question); as note) {
+                      <span class="tag my-1">{{ note }}</span>
+                    }
                     <span class="block font-medium break-words group-open:whitespace-pre-line">
                       {{ question.statement }}
                     </span>
@@ -215,6 +271,15 @@ const RING_LENGTH = 2 * Math.PI * 52;
                 </summary>
                 <div class="pb-5 md:pl-11">
                   <app-question-options [question]="question" />
+                  @if (outcome === 'wrong') {
+                    <app-mistake-reason
+                      class="mt-4"
+                      [sessionId]="test.id"
+                      [questionId]="question.id"
+                      [reason]="question.mistakeReason"
+                      (reasonChange)="patch(question.id, { mistakeReason: $event })"
+                    />
+                  }
                   @if (question.correction; as correction) {
                     <app-explanation
                       class="mt-4 rounded-xl bg-raised p-4"
@@ -336,6 +401,28 @@ export class ResultPage {
     };
     return { fresh: describe(false), seen: describe(true) };
   });
+  /** Right answers by how sure the user was. Null if every one was the same. */
+  protected readonly certainty = computed(() => {
+    const session = this.session();
+    const answered = (session?.questions ?? []).filter((q) => q.confidence !== null);
+    if (!answered.some((q) => q.confidence !== 'SURE')) return null;
+    const rows = (Object.keys(ANSWERED) as Confidence[]).flatMap((confidence) => {
+      const questions = answered.filter((q) => q.confidence === confidence);
+      if (questions.length === 0) return [];
+      const right = questions.filter((q) => q.correction?.isCorrect).length;
+      const points = confidence === 'SURE' ? null : (session?.risk?.[confidence] ?? null);
+      return {
+        label: ANSWERED[confidence],
+        right: `${right} de ${questions.length} correctas`,
+        points: points === null ? null : signedPoints(points),
+      };
+    });
+    return { rows, hasPoints: rows.some(({ points }) => points !== null) };
+  });
+  protected readonly overconfident = computed(() => {
+    const count = (this.session()?.questions ?? []).filter(isOverconfident).length;
+    return count === 0 ? null : plural(count, 'pregunta', 'preguntas');
+  });
   protected readonly filters = computed(() => {
     const questions = this.session()?.questions ?? [];
     const count = (outcome: Outcome) =>
@@ -349,9 +436,12 @@ export class ResultPage {
   });
   protected readonly visible = computed(() => {
     const filter = this.filter();
-    return (this.session()?.questions ?? []).filter(
+    const questions = (this.session()?.questions ?? []).filter(
       (question) => filter === 'all' || this.outcomeOf(question) === filter,
     );
+    return filter === 'wrong'
+      ? questions.sort((a, b) => Number(isOverconfident(b)) - Number(isOverconfident(a)))
+      : questions;
   });
 
   constructor() {
@@ -366,6 +456,12 @@ export class ResultPage {
     const isCorrect = question.correction?.isCorrect ?? null;
     if (isCorrect === null) return 'blank';
     return isCorrect ? 'correct' : 'wrong';
+  }
+
+  protected noteOf(question: SessionQuestion): string | null {
+    if (isOverconfident(question)) return 'Creías saberla';
+    if (question.confidence === 'UNSURE') return 'Con dudas';
+    return question.confidence === 'GUESS' ? 'Al azar' : null;
   }
 
   protected async toggleBookmark(question: SessionQuestion): Promise<void> {
@@ -384,4 +480,14 @@ export class ResultPage {
         },
     );
   }
+}
+
+/** "+0,50 puntos" or "−0,33 puntos". */
+function signedPoints(points: number): string {
+  const sign = points > 0 ? '+' : points < 0 ? '−' : '';
+  const amount = Math.abs(points).toLocaleString('es', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${sign}${amount} puntos`;
 }

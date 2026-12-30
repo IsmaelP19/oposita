@@ -15,7 +15,12 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { PageQuery } from '../common/pagination.js';
-import { SessionMode, SessionStatus } from '../generated/prisma/enums.js';
+import {
+  Confidence,
+  MistakeReason,
+  SessionMode,
+  SessionStatus,
+} from '../generated/prisma/enums.js';
 import { TEXT_LIMITS } from '../import/import-validation.js';
 import { hasFixedLength, MAX_PRACTICE_QUESTIONS } from './session-rules.js';
 
@@ -57,6 +62,11 @@ export class CreateSessionDto {
   @IsBoolean()
   onlyNew?: boolean;
 
+  /** Hides the options until the user asks for them. Ignored in exams. */
+  @IsOptional()
+  @IsBoolean()
+  fromMemory?: boolean;
+
   /** The default exam of the opposition when omitted. */
   @IsOptional()
   @IsUUID()
@@ -69,6 +79,17 @@ export class AnswerDto {
   @IsInt()
   @Min(0)
   selectedIndex: number | null;
+
+  @IsOptional()
+  @IsEnum(Confidence)
+  confidence?: Confidence | null;
+}
+
+export class MistakeReasonDto {
+  /** Null removes it. */
+  @ValidateIf((dto: MistakeReasonDto) => dto.reason !== null)
+  @IsEnum(MistakeReason)
+  reason: MistakeReason | null;
 }
 
 export class ListSessionsQuery extends PageQuery {

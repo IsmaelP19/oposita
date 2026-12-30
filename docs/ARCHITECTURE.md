@@ -75,7 +75,7 @@ erDiagram
 
 ## Copy as JSON
 
-`copy-format.ts` defines the file and checks it whole before anything is written. It has no dependencies, because the
+`copy-format.ts` defines the file and checks it whole before anything is written. It depends only on `common/domain.ts`, because the
 iPhone and the iPad use the same source. A change that an older version could not read needs a new `COPY_VERSION`.
 
 - `GET /api/copy` and `POST /api/copy` are for administrators: the file has the answer key.
@@ -91,6 +91,9 @@ does it, in which order or how many times. `merge.spec.ts` checks it with random
 
 - **Tests** are the same if they started at the same instant with the same mode: ids may change when a copy is restored.
   One in progress is not taken, but its answers count for the reviews.
+- **Notes of an answer.** If both have the same test, the confidence is taken from whichever has it, and the reason of a
+  mistake from the last change (`mistakeReasonAt`, also set when it is removed). A device with an older version drops
+  both, and gets them back when it is updated.
 - **Reviews.** Each answer of the tests is an event. If one side knows all the events of a question, its review is taken.
   If not, `recordAnswer` is run again with all of them in order.
 - **Cards.** Every answer is kept (`CardAnswer`) and joining them is a union, so there is no state to reconcile.
@@ -206,10 +209,17 @@ Example with the Mairena rules: 30 right, 9 wrong and 11 blank give (30 − 3) /
 - A right answer on that day or later raises the level. The next review is 1, 3, 7, 16 and then 35 days away.
 - An early right answer counts in the statistics and changes nothing else. With the default of 3, consolidating takes
   at least 4 days.
+- A right answer with doubts (`confidence` `UNSURE`) keeps the level and waits the same days again. One at random (`GUESS`)
+  keeps the level too, and the question is due the next day. Null, from before it was asked, counts as sure.
 - A mistake sends the question back to level 0 and *Failed*, due the same day.
 - A blank does the same as a mistake once the test ends, but is counted apart and does not affect the mark. In practice,
   a skipped question reveals nothing and can still be answered until then: it has `answeredAt` but no `selectedIndex`.
   Questions that a practice test ended early never reached stay as they were.
+
+In an exam, `riskBalance` (`scoring.ts`) compares the mark with the one of leaving blank what was answered with doubts or
+at random. The mark itself never depends on the confidence. In a test from memory, `hideOptions` says which questions
+start with their options hidden: all but those that `questions/needs-options.ts` finds in the wording. The options are in the
+response anyway; only the page hides them.
 
 With an exam date, no review is left for after it. One that would be goes to a day of the final week, different for each
 question. `idealDueOn` keeps the day it would have without an exam, so moving or removing the date undoes it.

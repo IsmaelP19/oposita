@@ -3,6 +3,7 @@ import {
   applyAnswer,
   EMPTY_PROGRESS,
   fitToExam,
+  toOutcome,
   type AnswerOutcome,
   type QuestionProgress,
 } from './progress.js';
@@ -104,6 +105,61 @@ describe('applyAnswer', () => {
       level: 0,
       dueOn: day(5),
     });
+  });
+});
+
+describe('right answers without being sure', () => {
+  it('tells them apart, and only them', () => {
+    expect(toOutcome(true, null)).toBe('correct');
+    expect(toOutcome(true, 'SURE')).toBe('correct');
+    expect(toOutcome(true, 'UNSURE')).toBe('doubtful');
+    expect(toOutcome(true, 'GUESS')).toBe('lucky');
+    expect(toOutcome(false, 'GUESS')).toBe('wrong');
+    expect(toOutcome(null, null)).toBe('blank');
+  });
+
+  it('waits the same days again after a doubt', () => {
+    expect(play([0, 'doubtful'])).toMatchObject({ level: 1, dueOn: day(1) });
+    const second = play([0, 'correct'], [1, 'correct'], [4, 'doubtful']);
+    expect(second).toMatchObject({
+      status: 'CORRECT',
+      correctCount: 3,
+      level: 2,
+      dueOn: day(7),
+    });
+    // An early one is only counted, like any other.
+    expect(play([0, 'correct'], [0, 'doubtful'])).toMatchObject({
+      correctCount: 2,
+      dueOn: day(1),
+    });
+  });
+
+  it('asks again the next day after a guess, without raising the level', () => {
+    expect(play([0, 'lucky'])).toMatchObject({
+      status: 'CORRECT',
+      level: 0,
+      dueOn: day(1),
+    });
+    expect(play([0, 'lucky'], [1, 'correct'])).toMatchObject({ level: 1 });
+    const third = play([0, 'correct'], [1, 'correct'], [2, 'lucky']);
+    expect(third).toMatchObject({
+      level: 2,
+      dueOn: day(3),
+      idealDueOn: day(3),
+    });
+  });
+
+  it('is no longer consolidated nor stops being a mistake by guessing', () => {
+    const known = [
+      [0, 'correct'],
+      [1, 'correct'],
+      [4, 'correct'],
+    ] as [number, AnswerOutcome][];
+    expect(play(...known).status).toBe('CONSOLIDATED');
+    expect(play(...known, [11, 'lucky']).status).toBe('CORRECT');
+    expect(play([0, 'wrong'], [0, 'lucky'], [1, 'lucky']).status).toBe(
+      'FAILED',
+    );
   });
 });
 

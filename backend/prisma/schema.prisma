@@ -34,6 +34,19 @@ enum SessionMode {
   INITIAL
 }
 
+/// How sure the user was when answering.
+enum Confidence {
+  SURE
+  UNSURE
+  GUESS
+}
+
+enum MistakeReason {
+  UNKNOWN
+  MISREAD
+  CONFUSED
+}
+
 enum SessionStatus {
   IN_PROGRESS
   COMPLETED
@@ -316,6 +329,8 @@ model TestSession {
   mode           SessionMode
   status         SessionStatus         @default(IN_PROGRESS)
   title          String
+  /// The options are hidden until the user asks for them.
+  fromMemory     Boolean               @default(false)
   /// Copy of the exam rules at the time the session started. Null in practice modes.
   examRules      Json?
   totalQuestions Int
@@ -364,8 +379,14 @@ model TestSessionQuestion {
   options           String[]
   correctIndex      Int
   selectedIndex     Int?
+  /// Null for blanks and for the answers from before it was asked.
+  confidence        Confidence?
   /// Null until corrected, and for blank answers.
   isCorrect         Boolean?
+  /// Why it was failed, if the user says so.
+  mistakeReason     MistakeReason?
+  /// Last change of the reason, also when it was removed.
+  mistakeReasonAt   DateTime?      @db.Timestamptz(3)
   pointsPerQuestion Decimal        @default(1) @db.Decimal(8, 4)
   answeredAt        DateTime?      @db.Timestamptz(3)
 

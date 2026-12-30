@@ -1,6 +1,13 @@
+import {
+  CONFIDENCES,
+  MISTAKE_REASONS,
+  type Confidence,
+  type MistakeReason,
+} from '../common/domain.js';
+
 /**
  * File that carries the question bank and the progress of one user between the
- * Mac and the iPhone. It has no dependencies because both have to read it.
+ * Mac and the iPhone. It depends on nothing of either because both read it.
  *
  * Any change that an older version could not read needs a new COPY_VERSION.
  */
@@ -228,7 +235,13 @@ const sessionQuestion = object({
   options: list(text),
   correctIndex: count,
   selectedIndex: nullable(count),
+  confidence: missing<Confidence | null>(null, nullable(oneOf(...CONFIDENCES))),
   isCorrect: nullable(flag),
+  mistakeReason: missing<MistakeReason | null>(
+    null,
+    nullable(oneOf(...MISTAKE_REASONS)),
+  ),
+  mistakeReasonAt: missing<string | null>(null, nullable(instant)),
   pointsPerQuestion: amount,
   answeredAt: nullable(instant),
 });
@@ -246,6 +259,7 @@ const session = object({
   ),
   status: oneOf('IN_PROGRESS', 'COMPLETED', 'ABANDONED'),
   title: text,
+  fromMemory: missing(false, flag),
   examRules: nullable(
     object({
       configurationName: text,

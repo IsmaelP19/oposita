@@ -31,6 +31,7 @@ describe('ReviewPage', () => {
       oppositionId: 'o1',
       mode: 'REVIEW',
       questionCount: 20,
+      fromMemory: false,
     });
   });
 
